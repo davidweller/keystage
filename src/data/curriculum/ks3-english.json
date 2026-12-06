@@ -1,0 +1,526 @@
+{
+  "subject": {
+    "slug": "ks3-english",
+    "name": "English",
+    "short_name": "English",
+    "tree_layout_type": "thematic_clusters",
+    "phase": "phase_2",
+    "school": "TGGS",
+    "description": "TGGS KS3 English (Years 7–9): Literature, Poetry, Non-Fiction Rhetoric, Creative Writing, and Drama structured around What-How-Why (WHW) analytical essays.",
+    "strands": [
+      "Novels & Prose",
+      "Drama & Shakespeare",
+      "Poetry",
+      "Non-Fiction & Rhetoric"
+    ],
+    "sources": [
+      "docs/curriculum/tggs/text/subjectenglishks3.md",
+      "docs/curriculum/tggs/text/subjectenglish.md",
+      "docs/curriculum/tggs/assessment criteria/Y7 - English Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y8 - English Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y9 - English Assessment Criteria.pdf"
+    ]
+  },
+  "topics": [
+    {
+      "slug": "y7-eng-powerful-women",
+      "title": "Powerful Women (Transactional Letter Writing)",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn 1",
+      "order_index": 1,
+      "strand": "Non-Fiction & Rhetoric",
+      "recap_markdown": "Explore literary and historical female figures across time, questioning how power is exercised and whose voices are marginalised. Apply formal **letter-writing conventions** and clear Purpose, Audience, Form (PAF) to express an informed opinion.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": ["y7-eng-greatest-showman"],
+      "reference_materials": [
+        {
+          "material_type": "historical_source",
+          "title": "Powerful Women Anthology (Literary & Historical Figures)",
+          "author_or_source": "TGGS English Department"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "paf-and-formal-letter",
+          "prompt": "What does PAF stand for in non-fiction writing, and why does it govern tone?",
+          "answer": "Purpose, Audience, and Form — they determine register, vocabulary, structural conventions, and rhetorical choices.",
+          "worked_example": "A persuasive letter to the Head of English uses formal register, clear paragraphing, and polite sign-off."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "formal-letter-writing-and-context",
+          "description": "Articulate contextual viewpoints on power and write structured formal persuasive letters.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["paf-and-formal-letter"],
+          "misconception_tags": ["informal-register-in-formal-letter", "missing-counterargument"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-eng-frankenstein",
+      "title": "Frankenstein (Play & Novel Extracts)",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn 2",
+      "order_index": 2,
+      "strand": "Drama & Shakespeare",
+      "recap_markdown": "Study the play adaptation alongside Mary Shelley's Gothic novel extracts. Secure the **What, How, Why (WHW)** analytical essay structure: clear focus on the question, embedded quotations, analysis of language & dramatic structure, and Gothic/19th-century context.",
+      "prerequisite_slugs": ["y7-eng-powerful-women"],
+      "confusable_with_slugs": ["y7-eng-ruby-in-the-smoke"],
+      "reference_materials": [
+        {
+          "material_type": "set_text",
+          "title": "Frankenstein (Play Adaptation & Novel Extracts)",
+          "author_or_source": "Mary Shelley / Play adaptation"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "whw-analytical-paragraph",
+          "prompt": "Explain the three parts of a What–How–Why (WHW) analytical paragraph.",
+          "answer": "What: clear conceptual point answering the question; How: embedded quotation + writer's language/structural method; Why: deeper effect on the reader/audience linked to writer's intent and context.",
+          "worked_example": "Move beyond technique-spotting by explaining WHY a dramatic pause creates tension or sympathy."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "whw-drama-analysis-frankenstein",
+          "description": "Write WHW analytical essays analysing plot, characterisation, dramatic structure, and Gothic context, plus linked creative writing.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["whw-analytical-paragraph"],
+          "misconception_tags": ["feature-spotting-without-effect", "bolted-on-historical-context"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-eng-ruby-in-the-smoke",
+      "title": "The Ruby in the Smoke (Victorian Novel & Review Writing)",
+      "year_group": 7,
+      "school_term": "Year 7 Spring",
+      "order_index": 3,
+      "strand": "Novels & Prose",
+      "recap_markdown": "Explore Philip Pullman's Victorian London mystery alongside the BBC adaptation. Analyse **characterisation, atmospheric setting, and tension** through WHW essays, drama hot-seating/monologues, and craft a mature **critical review** comparing text and screen.",
+      "prerequisite_slugs": ["y7-eng-frankenstein"],
+      "confusable_with_slugs": ["y8-eng-charles-dickens"],
+      "reference_materials": [
+        {
+          "material_type": "set_text",
+          "title": "The Ruby in the Smoke",
+          "author_or_source": "Philip Pullman (+ BBC Adaptation)"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "atmospheric-setting-and-review-voice",
+          "prompt": "How does a strong review differ from a plot summary?",
+          "answer": "A review evaluates specific artistic choices (acting, pacing, atmosphere, fidelity to the novel) with a distinct critical voice rather than retelling events.",
+          "worked_example": "Evaluate how lighting and fog translate Pullman's oppressive Victorian London onto screen."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "prose-craft-and-media-review",
+          "description": "Analyse authorial craft in prose via WHW and compose a sophisticated evaluative review of an adaptation.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["atmospheric-setting-and-review-voice"],
+          "misconception_tags": ["retold-plot-instead-of-evaluating"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-eng-greatest-showman",
+      "title": "The Greatest Showman (Media, Diversity & Speech Writing)",
+      "year_group": 7,
+      "school_term": "Year 7 Summer 1",
+      "order_index": 4,
+      "strand": "Non-Fiction & Rhetoric",
+      "recap_markdown": "Analyse themes of **diversity, belonging, and representation** in media and historical context. Develop a critical voice in **speech writing** using direct address, rhetorical questions, emotive language, and structural pacing.",
+      "prerequisite_slugs": ["y7-eng-powerful-women"],
+      "confusable_with_slugs": ["y9-eng-art-of-rhetoric"],
+      "reference_materials": [
+        {
+          "material_type": "set_text",
+          "title": "The Greatest Showman (Media Text)",
+          "author_or_source": "Media study"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "persuasive-speech-techniques",
+          "prompt": "Name four rhetorical devices that help a speech engage and persuade a live audience.",
+          "answer": "Direct address, rhetorical questions, anaphora/repetition, emotive vocabulary, and rule of three (tricolon).",
+          "worked_example": "Opening with a direct question immediately involves listeners."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "media-context-and-speech-writing",
+          "description": "Analyse media representations in context and write persuasive speeches questioning social issues.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["persuasive-speech-techniques"],
+          "misconception_tags": ["wrote-essay-instead-of-spoken-speech-register"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-eng-poetry-intro",
+      "title": "Explorative Poetry (Y7 Anthology)",
+      "year_group": 7,
+      "school_term": "Year 7 Summer 2",
+      "order_index": 5,
+      "strand": "Poetry",
+      "recap_markdown": "Move from KS2 technique-spotting to **explorative KS3 poetry analysis**: examine imagery (metaphor, simile, personification), sound (alliteration, sibilance, rhythm), and structure (stanzas, enjambment, caesura, volta) to uncover how poets convey ideas and feelings.",
+      "prerequisite_slugs": ["y7-eng-frankenstein"],
+      "confusable_with_slugs": ["y8-eng-protest-poetry"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "poetic-form-and-enjambment",
+          "prompt": "What are enjambment and caesura in poetry?",
+          "answer": "Enjambment is a sentence running over a line break without punctuation (creating momentum or overflow); caesura is a pause/punctuation mid-line (creating hesitation, shock, or emphasis).",
+          "worked_example": "Always connect the structural pause or flow to the poem's emotion."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "explorative-poetry-analysis",
+          "description": "Interpret multiple meanings in poems and write structured WHW reading responses on poetic language and form.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["poetic-form-and-enjambment"],
+          "misconception_tags": ["confused-speaker-with-poet", "named-metaphor-without-analysing-connotations"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-eng-travel-writing",
+      "title": "Non-Fiction Travel Writing (Initial & Revisited)",
+      "year_group": 8,
+      "school_term": "Year 8 Autumn 1 & Spring 1",
+      "order_index": 6,
+      "strand": "Non-Fiction & Rhetoric",
+      "recap_markdown": "Craft vivid, original **non-fiction travel writing** (revisited in Spring with a nuanced perspective post-*Bone Sparrow*). Master PAF, skilful paragraphing, varied sentence lengths/structures for control, sensory & rhetorical devices, and ambitious punctuation/SPAG.",
+      "prerequisite_slugs": ["y7-eng-powerful-women", "y7-eng-greatest-showman"],
+      "confusable_with_slugs": ["y8-eng-charles-dickens"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "sentence-manipulation-and-perspective",
+          "prompt": "How do writers convey perspective in travel writing?",
+          "answer": "Through deliberate lexical connotations, tone, structural contrasts, and manipulated sentence lengths (e.g. short minor sentences for shock vs complex sentences for immersive description).",
+          "worked_example": "Contrasting glossy tourist brochure imagery of Australia with lived reality shifts perspective."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "craft-travel-and-transactional-writing",
+          "description": "Analyse writers' perspectives and produce engaging, technically accurate travel & transactional non-fiction.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["sentence-manipulation-and-perspective"],
+          "misconception_tags": ["comma-splicing", "repetitive-sentence-openers"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-eng-bone-sparrow",
+      "title": "The Bone Sparrow (Modern Novel & Contextual Essay)",
+      "year_group": 8,
+      "school_term": "Year 8 Autumn 2",
+      "order_index": 7,
+      "strand": "Novels & Prose",
+      "recap_markdown": "Study Zana Fraillon's novel about a Rohingya refugee child in an Australian detention centre. Contrast setting against travel-writing expectations, track dual narratives & motifs (the Night Sea, the Bone Sparrow), and write perceptive WHW essays with embedded context.",
+      "prerequisite_slugs": ["y7-eng-ruby-in-the-smoke", "y8-eng-travel-writing"],
+      "confusable_with_slugs": ["y9-eng-great-gatsby"],
+      "reference_materials": [
+        {
+          "material_type": "set_text",
+          "title": "The Bone Sparrow",
+          "author_or_source": "Zana Fraillon"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "symbolism-and-dual-narrative",
+          "prompt": "Why does Fraillon use dual narrative voices and recurring symbols in The Bone Sparrow?",
+          "answer": "Dual perspectives juxtapose Subhi's confined life inside the detention centre with Jimmie's world outside, building empathy while symbols (the Night Sea, the Bone Sparrow) represent hope, memory, and identity.",
+          "worked_example": "Embed context about refugee detention policies directly into your analysis of Subhi's voice."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "perceptive-novel-essay-bone-sparrow",
+          "description": "Build sustained, integrated-evidence WHW essays evaluating character, themes, structure, and historicist context.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["symbolism-and-dual-narrative"],
+          "misconception_tags": ["disconnected-paragraph-transitions", "overlong-unembedded-quotes"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-eng-protest-poetry",
+      "title": "Political & Social Protest Poetry",
+      "year_group": 8,
+      "school_term": "Year 8 Spring 2",
+      "order_index": 8,
+      "strand": "Poetry",
+      "recap_markdown": "Examine poetry as an act of **political and social protest** across history. Analyse how poets deploy tone, irony, imagery, rhythm, and structural form to challenge injustice and provoke societal change.",
+      "prerequisite_slugs": ["y7-eng-poetry-intro"],
+      "confusable_with_slugs": ["y9-eng-poetry-comparison"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "poetry-as-social-protest",
+          "prompt": "What distinguishes protest poetry when analysing writer's intent?",
+          "answer": "Protest poets intentionally use persona, tone (anger, satire, elegy), and form to critique power structures, expose injustice, and galvanise readers.",
+          "worked_example": "Link specific word choices directly to the political issue and target audience of the poem."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "analyse-protest-poetry-in-context",
+          "description": "Craft analytical essays connecting poetic methods to historical/political protest contexts.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["poetry-as-social-protest"],
+          "misconception_tags": ["ignored-historical-context-of-protest"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-eng-charles-dickens",
+      "title": "Charles Dickens & Victorian Creative Writing",
+      "year_group": 8,
+      "school_term": "Year 8 Summer 1",
+      "order_index": 9,
+      "strand": "Novels & Prose",
+      "recap_markdown": "Explore extracts across Dickens' novels set in **Victorian London** — vivid caricature, pathetic fallacy, social critique of poverty, and sensory prose. Apply Dickensian craft to original **descriptive/narrative creative writing** for the Year 8 exam.",
+      "prerequisite_slugs": ["y7-eng-ruby-in-the-smoke", "y8-eng-travel-writing"],
+      "confusable_with_slugs": ["y8-eng-travel-writing"],
+      "reference_materials": [
+        {
+          "material_type": "set_text",
+          "title": "Charles Dickens Extracts (Victorian London)",
+          "author_or_source": "Charles Dickens"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "pathetic-fallacy-and-caricature",
+          "prompt": "How does Dickens use pathetic fallacy and caricature to convey atmosphere and character?",
+          "answer": "Pathetic fallacy projects human mood onto weather/setting (e.g. choking London fog reflecting moral decay); caricature exaggerates physical/behavioural traits to expose social types.",
+          "worked_example": "Zoom in on small sensory details before zooming out to the wider streetscape."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "dickens-analysis-and-creative-writing",
+          "description": "Analyse 19th-century prose extracts and craft atmospheric Dickens-inspired creative writing.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["pathetic-fallacy-and-caricature"],
+          "misconception_tags": ["overstuffed-action-instead-of-descriptive-depth"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-eng-the-tempest",
+      "title": "Shakespeare's The Tempest",
+      "year_group": 8,
+      "school_term": "Year 8 Summer 2",
+      "order_index": 10,
+      "strand": "Drama & Shakespeare",
+      "recap_markdown": "Study Shakespeare's late play *The Tempest*: power, colonialism, freedom vs servitude (Prospero, Ariel, Caliban), illusion, and forgiveness. Analyse Shakespearean dramatic devices (**soliloquy, blank verse vs prose, stagecraft**) in WHW essays.",
+      "prerequisite_slugs": ["y7-eng-frankenstein"],
+      "confusable_with_slugs": ["y9-eng-romeo-and-juliet"],
+      "reference_materials": [
+        {
+          "material_type": "set_text",
+          "title": "The Tempest",
+          "author_or_source": "William Shakespeare"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "blank-verse-prose-and-soliloquy",
+          "prompt": "Why does Shakespeare switch between blank verse (iambic pentameter) and prose, and what is a soliloquy?",
+          "answer": "Noble/elevated moments typically use blank verse while comic or lower-status scenes often use prose (though Caliban's verse elevates his dignity). A soliloquy reveals a character's private thoughts directly to the audience.",
+          "worked_example": "Caliban's 'Be not afeard; the isle is full of noises' uses poetic verse to challenge colonial stereotypes."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "shakespeare-drama-whw-tempest",
+          "description": "Analyse Shakespeare's language, characterisation, and theatrical craft in WHW essays.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["blank-verse-prose-and-soliloquy"],
+          "misconception_tags": ["treated-play-as-novel-ignoring-audience-and-staging"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-eng-romeo-and-juliet",
+      "title": "Shakespeare's Romeo and Juliet",
+      "year_group": 9,
+      "school_term": "Year 9 Autumn 1",
+      "order_index": 11,
+      "strand": "Drama & Shakespeare",
+      "gcse_bridge": true,
+      "recap_markdown": "Explore tragedy, fate, honour, patriarchal authority, and love vs conflict in Elizabethan context. Analyse Shakespeare's structural mastery — including the **sonnet form** (Prologue & Act 1 Scene 5 shared sonnet), **dramatic irony**, oxymoron, and foreshadowing.",
+      "prerequisite_slugs": ["y8-eng-the-tempest"],
+      "confusable_with_slugs": ["y9-eng-intertextual-r-and-j"],
+      "reference_materials": [
+        {
+          "material_type": "set_text",
+          "title": "Romeo and Juliet",
+          "author_or_source": "William Shakespeare"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "shakespearean-sonnet-and-dramatic-irony",
+          "prompt": "Why is the shared sonnet in Act 1 Scene 5 structurally significant, and what is dramatic irony?",
+          "answer": "Romeo and Juliet completing a 14-line Shakespearean sonnet together symbolises spiritual harmony and fated love (framed in religious imagery). Dramatic irony occurs when the audience knows crucial fate/events (from the Prologue) that characters do not.",
+          "worked_example": "The Prologue reveals their deaths at the start, intensifying tension whenever Romeo ignores ominous dreams."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "gcse-style-shakespeare-essay-r-and-j",
+          "description": "Write assured, perceptive analytical essays integrating textual evidence, sonnet/structural analysis, and Elizabethan context.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["shakespearean-sonnet-and-dramatic-irony"],
+          "misconception_tags": ["summarised-plot-instead-of-analysing-tragic-structure"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-eng-intertextual-r-and-j",
+      "title": "Texts Inspired by Romeo & Juliet (GCSE Language Analysis Prep)",
+      "year_group": 9,
+      "school_term": "Year 9 Autumn 2",
+      "order_index": 12,
+      "strand": "Novels & Prose",
+      "gcse_bridge": true,
+      "recap_markdown": "Examine modern reimaginings (*Noughts and Crosses*, *Fair Rosaline*, *These Violent Delights*) across cultures and eras. Practise **intertextuality** (how modern writers subvert or echo Shakespeare) and GCSE-level unseen language analysis + creative writing.",
+      "prerequisite_slugs": ["y9-eng-romeo-and-juliet"],
+      "confusable_with_slugs": ["y9-eng-romeo-and-juliet"],
+      "reference_materials": [
+        {
+          "material_type": "set_text",
+          "title": "Noughts and Crosses / Fair Rosaline / These Violent Delights",
+          "author_or_source": "Malorie Blackman, Natasha Solomons, Chloe Gong"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "intertextuality-and-gcse-language",
+          "prompt": "What is intertextuality, and what makes GCSE-level language analysis effective?",
+          "answer": "Intertextuality is how a text echoes, adapts, or subverts an earlier text to create fresh meaning. Effective language analysis zooms in on individual words/connotations and patterns across an extract.",
+          "worked_example": "Noughts and Crosses reframes the Montague/Capulet feud around systemic racial division."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "gcse-language-analysis-and-intertextuality",
+          "description": "Connect intertextual adaptations across cultures and execute focused GCSE-style language analysis and creative writing.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["intertextuality-and-gcse-language"],
+          "misconception_tags": ["vague-effect-like-makes-the-reader-want-to-read-on"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-eng-poetry-comparison",
+      "title": "Poetry Comparison: Identity & Belonging",
+      "year_group": 9,
+      "school_term": "Year 9 Spring 1",
+      "order_index": 13,
+      "strand": "Poetry",
+      "gcse_bridge": true,
+      "recap_markdown": "Compare two poems themed around **identity and belonging** side-by-side. Structure integrated comparative paragraphs using **comparative connectives** (*similarly, whereas, conversely*) to compare BOTH poets' attitudes/perspectives AND their language/structural methods.",
+      "prerequisite_slugs": ["y8-eng-protest-poetry"],
+      "confusable_with_slugs": ["y8-eng-protest-poetry"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "integrated-poetry-comparison",
+          "prompt": "Why is an integrated comparison structure better than writing about Poem A completely and then Poem B?",
+          "answer": "Weaving both poems together around shared themes or contrasting methods sustains direct comparison throughout rather than leaving comparison to one brief paragraph at the end.",
+          "worked_example": "Compare both poets' attitudes first, then contrast how each uses form or imagery to express belonging."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "comparative-poetry-essay",
+          "description": "Compare similarities and differences in poets' perspectives, language, and structural choices across two poems.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["integrated-poetry-comparison"],
+          "misconception_tags": ["wrote-two-separate-mini-essays-without-comparing"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-eng-art-of-rhetoric",
+      "title": "The Art of Rhetoric (Non-Fiction & Spoken Language)",
+      "year_group": 9,
+      "school_term": "Year 9 Spring 2",
+      "order_index": 14,
+      "strand": "Non-Fiction & Rhetoric",
+      "gcse_bridge": true,
+      "recap_markdown": "Master Aristotelian rhetoric (**Ethos, Pathos, Logos**) across adverts, articles, and great speeches. Combine persuasive transactional writing with confident **Speaking & Listening** delivery (vocal projection, pacing, eye contact, audience engagement).",
+      "prerequisite_slugs": ["y7-eng-greatest-showman", "y8-eng-travel-writing"],
+      "confusable_with_slugs": ["y7-eng-greatest-showman"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "ethos-pathos-logos",
+          "prompt": "Define Aristotle's three rhetorical appeals: ethos, pathos, and logos.",
+          "answer": "Ethos appeals to credibility/authority; Pathos appeals to emotion/empathy; Logos appeals to logic, statistics, and reasoned evidence.",
+          "worked_example": "A balanced speech establishes ethos early, backs claims with logos, and closes with pathos."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "rhetorical-writing-and-speech-delivery",
+          "description": "Analyse rhetoric in adverts/articles/speeches, write compelling transactional pieces, and deliver an engaging speech.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["ethos-pathos-logos"],
+          "misconception_tags": ["overused-rhetorical-questions-without-logical-argument"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-eng-great-gatsby",
+      "title": "The Great Gatsby (Classic Literature & GCSE Step-Up)",
+      "year_group": 9,
+      "school_term": "Year 9 Summer",
+      "order_index": 15,
+      "strand": "Novels & Prose",
+      "gcse_bridge": true,
+      "recap_markdown": "Study F. Scott Fitzgerald's modernist classic set in the **Roaring 1920s**. Analyse **unreliable narration** (Nick Carraway), the illusion vs corruption of the **American Dream**, class divides (East vs West Egg, Valley of Ashes), and key symbols (the **green light**, Eyes of T.J. Eckleburg).",
+      "prerequisite_slugs": ["y8-eng-bone-sparrow", "y9-eng-intertextual-r-and-j"],
+      "confusable_with_slugs": ["y8-eng-bone-sparrow"],
+      "reference_materials": [
+        {
+          "material_type": "set_text",
+          "title": "The Great Gatsby",
+          "author_or_source": "F. Scott Fitzgerald"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "american-dream-and-unreliable-narrator",
+          "prompt": "What does the green light symbolise in The Great Gatsby, and why is Nick Carraway considered a complex/unreliable narrator?",
+          "answer": "The green light symbolises Gatsby's unattainable hope for Daisy and the broader allure and corruption of the American Dream. Nick claims to be non-judgemental yet selectively judges and admires Gatsby, shaping our sympathies.",
+          "worked_example": "Contrast the glittering wealth of East/West Egg with the industrial decay of the Valley of Ashes."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "gatsby-thematic-and-contextual-essay",
+          "description": "Analyse complex symbolism, narrative perspective, and 1920s American context at GCSE Literature bridge level.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["american-dream-and-unreliable-narrator"],
+          "misconception_tags": ["took-nick-carraway-at-face-value"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2929 @@
+import type { DifficultyTier, GeneratedQuestion } from "@/lib/types";
+
+/**
+ * Safe, version-controlled TypeScript question generator registry.
+ * Replaces arbitrary DB-stored JS `template_code` with deterministic,
+ * unit-tested generators keyed by `template_id` + seeded parameters.
+ */
+
+function mulberry32(seed: number) {
+  let a = seed >>> 0;
+  return function next() {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function randInt(rng: () => number, min: number, max: number): number {
+  return Math.floor(rng() * (max - min + 1)) + min;
+}
+
+function pick<T>(rng: () => number, items: readonly T[]): T {
+  return items[Math.floor(rng() * items.length)];
+}
+
+function gcd(a: number, b: number): number {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y !== 0) {
+    const t = y;
+    y = x % y;
+    x = t;
+  }
+  return x || 1;
+}
+
+function lcmPair(a: number, b: number): number {
+  return Math.abs(a * b) / gcd(a, b);
+}
+
+interface RawDistractor {
+  latex: string;
+  misconception_tag: string;
+  feedback: string;
+}
+
+function dedupeDistractors(
+  expectedLatex: string,
+  candidates: RawDistractor[],
+  limit = 3
+): RawDistractor[] {
+  const seen = new Set<string>([expectedLatex.trim()]);
+  const out: RawDistractor[] = [];
+  for (const cand of candidates) {
+    const key = cand.latex.trim();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(cand);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+export type TemplateGenerator = (
+  difficulty: DifficultyTier,
+  seed?: number
+) => GeneratedQuestion;
+
+export const TEMPLATE_REGISTRY: Record<string, TemplateGenerator> = {
+  /**
+   * 1. Angles in Parallel Lines (Year 8 Geometry)
+   */
+  "parallel-lines-angle": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const relationships =
+      difficulty === 1
+        ? (["alternate", "corresponding"] as const)
+        : (["alternate", "corresponding", "co_interior"] as const);
+    const rel = pick(rng, relationships);
+    const given = randInt(rng, 35, 140);
+    // Avoid 90° so alternate (90) and co-interior (90) distractors never collide!
+    const safeGiven = given === 90 ? 65 : given;
+    const expected = rel === "co_interior" ? 180 - safeGiven : safeGiven;
+    const otherRule = rel === "co_interior" ? safeGiven : 180 - safeGiven;
+
+    const ruleName =
+      rel === "alternate"
+        ? "alternate (Z)"
+        : rel === "corresponding"
+          ? "corresponding (F)"
+          : "co-interior (C)";
+
+    const ruleStatement =
+      rel === "co_interior"
+        ? `Co-interior angles add up to 180°, so x = 180° − ${safeGiven}° = ${expected}°.`
+        : `${ruleName[0].toUpperCase() + ruleName.slice(1)} angles are equal, so x = ${expected}°.`;
+
+    const distractors = dedupeDistractors(String(expected), [
+      {
+        latex: String(otherRule),
+        misconception_tag: "confused-alternate-cointerior",
+        feedback:
+          rel === "co_interior"
+            ? "Careful! Co-interior (C) angles add to 180°—they aren't equal."
+            : `Careful! ${ruleName[0].toUpperCase() + ruleName.slice(1)} angles are equal—you don't subtract from 180°.`,
+      },
+      ...(safeGiven < 90
+        ? [
+            {
+              latex: String(90 - safeGiven),
+              misconception_tag: "assumed-angles-add-to-90",
+              feedback: "Parallel line angle rules use equality or 180°, not 90°.",
+            },
+          ]
+        : [
+            {
+              latex: String(360 - safeGiven),
+              misconception_tag: "subtracted-from-360",
+              feedback: "Co-interior angles sum to 180°, not 360°.",
+            },
+          ]),
+      {
+        latex: String(Math.abs(180 - expected) === 0 ? expected + 15 : 180),
+        misconception_tag: "stated-straight-line-total",
+        feedback: "180° is the total of a straight line, not the single missing angle.",
+      },
+      {
+        latex: String(expected + 10),
+        misconception_tag: "arithmetic-slip",
+        feedback: "Double-check your subtraction carefully.",
+      },
+    ]);
+
+    return {
+      id: `tpl-parallel-${seed}`,
+      primary_skill_slug: "find-missing-angle-parallel-lines",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: difficulty === 3 ? 2 : 1,
+      template_id: "parallel-lines-angle",
+      template_params_json: { given_angle: safeGiven, relationship: rel, seed },
+      prompt_markdown: `Lines AB and CD are parallel. Calculate the value of x.`,
+      diagram_spec: {
+        type: "parallel_lines_transversal",
+        params: {
+          given_angle: safeGiven,
+          unknown_label: "x",
+          relationship: rel,
+        },
+      },
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "°",
+        require_unit: false,
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Identify the angle pair: x and ${safeGiven}° are ${ruleName} angles.`,
+          expected_expression: null,
+          flawed_explanation: `Identify the angle pair: x and ${safeGiven}° are ${
+            rel === "co_interior" ? "alternate (Z)" : "co-interior (C)"
+          } angles.`,
+          is_flawed_step: true,
+          mistake_reason: `Look at the shape made by the lines—these are ${ruleName} angles, not ${
+            rel === "co_interior" ? "alternate" : "co-interior"
+          } angles.`,
+        },
+        {
+          step_number: 2,
+          explanation: ruleStatement,
+          expected_expression: String(expected),
+          flawed_explanation:
+            rel === "co_interior"
+              ? `So x = ${safeGiven}°.`
+              : `So x = 180° − ${safeGiven}° = ${180 - safeGiven}°.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: distractors,
+      hint_principle:
+        "Remember: Z-angles (alternate) and F-angles (corresponding) are equal; C-angles (co-interior) add to 180°.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 2. Solving Two-Step Linear Equations (Year 8 Algebra)
+   */
+  "linear-equation-two-step": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const a = difficulty === 1 ? randInt(rng, 2, 5) : randInt(rng, 3, 9);
+    const x =
+      difficulty === 1
+        ? randInt(rng, 2, 10)
+        : difficulty === 2
+          ? randInt(rng, -6, 12)
+          : randInt(rng, -12, 15);
+    const safeX = x === 0 ? 4 : x;
+    const b = randInt(rng, 2, 15);
+    const isPlus = rng() > 0.5;
+    const c = isPlus ? a * safeX + b : a * safeX - b;
+    const eqText = `${a}x ${isPlus ? "+" : "−"} ${b} = ${c}`;
+    const afterStep1 = isPlus ? c - b : c + b;
+    const wrongSignStep1 = isPlus ? c + b : c - b;
+
+    const distractors = dedupeDistractors(String(safeX), [
+      {
+        latex: String(Number((wrongSignStep1 / a).toFixed(2))),
+        misconception_tag: "added-instead-of-subtracted",
+        feedback: `Check your inverse operation: to undo "${isPlus ? "+" : "−"} ${b}", ${
+          isPlus ? "subtract" : "add"
+        } ${b} on both sides.`,
+      },
+      {
+        latex: String(afterStep1),
+        misconception_tag: "forgot-final-division",
+        feedback: `You found ${a}x = ${afterStep1}, now divide both sides by ${a}!`,
+      },
+      {
+        latex: String(-safeX),
+        misconception_tag: "sign-error-solving",
+        feedback: "Watch your negative sign when solving!",
+      },
+      {
+        latex: String(safeX + a),
+        misconception_tag: "arithmetic-slip",
+        feedback: "Check each inverse step carefully.",
+      },
+    ]);
+
+    return {
+      id: `tpl-linear-${seed}`,
+      primary_skill_slug: "solve-two-step-linear-equation",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Solve",
+      mark_value: 2,
+      template_id: "linear-equation-two-step",
+      template_params_json: { a, b, c, isPlus, seed },
+      prompt_markdown: `Solve the equation: ${eqText}`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(safeX),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `${isPlus ? "Subtract" : "Add"} ${b} ${isPlus ? "from" : "to"} both sides: ${a}x = ${afterStep1}`,
+          expected_expression: String(afterStep1),
+          flawed_explanation: `${isPlus ? "Add" : "Subtract"} ${b} on both sides: ${a}x = ${wrongSignStep1}`,
+          is_flawed_step: true,
+          mistake_reason: `To undo ${isPlus ? `+ ${b}` : `− ${b}`}, you must use the inverse operation (${isPlus ? `− ${b}` : `+ ${b}`}).`,
+        },
+        {
+          step_number: 2,
+          explanation: `Divide both sides by ${a}: x = ${safeX}`,
+          expected_expression: String(safeX),
+          flawed_explanation: `Divide both sides by ${a}: x = ${(wrongSignStep1 / a).toFixed(1)}`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: distractors,
+      hint_principle:
+        "Undo operations in reverse BIDMAS order: clear the constant term first, then divide by the coefficient of x.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 3. Factorising Single Brackets (Year 8 Algebra — tests structural AST grading!)
+   */
+  "factorise-single-bracket": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const hcf = difficulty === 1 ? randInt(rng, 2, 5) : randInt(rng, 3, 8);
+    let m = difficulty === 1 ? 1 : randInt(rng, 1, 4);
+    let k = randInt(rng, 2, 7);
+    // Ensure m and k are coprime so `hcf` is strictly the HIGHEST common factor
+    while (gcd(m, k) > 1) {
+      k += 1;
+    }
+    const isPlus = difficulty === 1 ? true : rng() > 0.4;
+    const term1Coeff = hcf * m;
+    const term2 = hcf * k;
+    const innerX = m === 1 ? "x" : `${m}x`;
+    const sign = isPlus ? "+" : "-";
+    const expanded = `${term1Coeff}x ${isPlus ? "+" : "−"} ${term2}`;
+    const expectedLatex = `${hcf}(${innerX}${sign}${k})`;
+
+    return {
+      id: `tpl-factorise-${seed}`,
+      primary_skill_slug: "factorise-single-bracket-linear",
+      secondary_skill_slugs: [],
+      question_type: "free_response",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Factorise fully",
+      mark_value: 2,
+      template_id: "factorise-single-bracket",
+      template_params_json: { hcf, m, k, isPlus, seed },
+      prompt_markdown: `Factorise fully: ${expanded}`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "factorised",
+        expected_latex: expectedLatex,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Find the highest common factor (HCF) of ${term1Coeff} and ${term2}, which is ${hcf}.`,
+          expected_expression: String(hcf),
+          flawed_explanation: `Take out 1 as the common factor.`,
+          is_flawed_step: true,
+          mistake_reason: `The HCF of ${term1Coeff} and ${term2} is ${hcf}.`,
+        },
+        {
+          step_number: 2,
+          explanation: `Divide each term by ${hcf}: ${term1Coeff}x ÷ ${hcf} = ${innerX} and ${term2} ÷ ${hcf} = ${k}, giving ${expectedLatex}.`,
+          expected_expression: expectedLatex,
+          flawed_explanation: `Write ${hcf}(${innerX} ${sign} ${term2}).`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(expectedLatex, [
+        {
+          latex: `${hcf}(${innerX}${sign}${term2})`,
+          misconception_tag: "forgot-to-divide-second-term",
+          feedback: `Remember to divide BOTH terms by ${hcf}—including ${term2}!`,
+        },
+        {
+          latex: `${hcf}(${innerX}${isPlus ? "-" : "+"}${k})`,
+          misconception_tag: "sign-error-factorising",
+          feedback: "Check the sign inside the bracket matches the original expression.",
+        },
+        {
+          latex: `${hcf}(${term1Coeff}x${sign}${k})`,
+          misconception_tag: "forgot-to-divide-first-term",
+          feedback: `Remember to divide ${term1Coeff}x by ${hcf} too!`,
+        },
+      ]),
+      hint_principle:
+        "Find the highest common factor (HCF) of both numbers, write it outside the bracket, and divide both terms by it.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 4. Adding Fractions with Unlike Denominators (Year 7 Prerequisite — tests simplified_fraction & classic misconception!)
+   */
+  "fraction-add-unlike": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const pairs: [number, number][] =
+      difficulty === 1
+        ? [
+            [2, 4],
+            [3, 6],
+            [4, 8],
+            [2, 6],
+          ]
+        : [
+            [3, 4],
+            [2, 5],
+            [3, 5],
+            [4, 6],
+            [3, 8],
+          ];
+    const [d1, d2] = pick(rng, pairs);
+    const n1 = randInt(rng, 1, d1 - 1);
+    const n2 = randInt(rng, 1, d2 - 1);
+
+    const rawNum = n1 * d2 + n2 * d1;
+    const rawDen = d1 * d2;
+    const g = gcd(rawNum, rawDen);
+    const simpNum = rawNum / g;
+    const simpDen = rawDen / g;
+    const expectedLatex =
+      simpDen === 1 ? String(simpNum) : `\\frac{${simpNum}}{${simpDen}}`;
+
+    // Classic KS3 misconception: adding numerators and denominators directly!
+    const badNum = n1 + n2;
+    const badDen = d1 + d2;
+    const badG = gcd(badNum, badDen);
+    const badLatex = `\\frac{${badNum / badG}}{${badDen / badG}}`;
+
+    const lcm = (d1 * d2) / gcd(d1, d2);
+    const c1 = n1 * (lcm / d1);
+    const c2 = n2 * (lcm / d2);
+
+    return {
+      id: `tpl-frac-${seed}`,
+      primary_skill_slug: "add-fractions-unlike-denominators",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "fraction-add-unlike",
+      template_params_json: { n1, d1, n2, d2, seed },
+      prompt_markdown: `Calculate ${n1}/${d1} + ${n2}/${d2}. Give your answer in its simplest form.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "simplified_fraction",
+        expected_latex: expectedLatex,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Find the lowest common denominator of ${d1} and ${d2}, which is ${lcm}: ${c1}/${lcm} + ${c2}/${lcm}.`,
+          expected_expression: null,
+          flawed_explanation: `Add the numerators and add the denominators: (${n1} + ${n2}) / (${d1} + ${d2}) = ${badNum}/${badDen}.`,
+          is_flawed_step: true,
+          mistake_reason: "You can never add denominators directly—find a common denominator first!",
+        },
+        {
+          step_number: 2,
+          explanation: `Add the numerators to get ${c1 + c2}/${lcm}${
+            simpDen !== lcm ? `, then simplify to ${simpDen === 1 ? simpNum : `${simpNum}/${simpDen}`}` : ""
+          }.`,
+          expected_expression: expectedLatex,
+          flawed_explanation: `Simplify ${badNum}/${badDen}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(expectedLatex, [
+        {
+          latex: badLatex,
+          misconception_tag: "added-denominators-directly",
+          feedback: "Watch out! Never add the denominators—convert both fractions to a common denominator first.",
+        },
+        {
+          latex: `\\frac{${n1 + n2}}{${lcm}}`,
+          misconception_tag: "forgot-to-scale-numerators",
+          feedback: "When you scale a denominator to the LCM, multiply its numerator by the same factor!",
+        },
+        {
+          latex: `\\frac{${c1 + c2 + 1}}{${lcm}}`,
+          misconception_tag: "arithmetic-slip-numerator",
+          feedback: "Double-check your numerator addition after finding the common denominator.",
+        },
+        {
+          latex: `\\frac{${Math.max(1, c1 + c2 - 1)}}{${lcm}}`,
+          misconception_tag: "arithmetic-slip-numerator",
+          feedback: "Double-check your numerator addition after finding the common denominator.",
+        },
+      ]),
+      hint_principle:
+        "Find a common denominator first, convert both numerators, add the numerators only, and simplify.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 5. Standard Form Conversion (Year 9 — tests standard_form AST check!)
+   */
+  "standard-form-convert": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const digits = difficulty === 1 ? randInt(rng, 2, 9) : randInt(rng, 12, 95);
+    const mantissa = digits < 10 ? digits : Number((digits / 10).toFixed(1));
+    const power = difficulty === 3 ? -randInt(rng, 2, 5) : randInt(rng, 3, 6);
+    const ordinary =
+      power > 0
+        ? Math.round(mantissa * 10 ** power).toLocaleString("en-GB")
+        : (mantissa * 10 ** power).toFixed(Math.abs(power) + (digits >= 10 ? 1 : 0));
+
+    const expectedLatex = `${mantissa} \\times 10^{${power}}`;
+
+    return {
+      id: `tpl-stdform-${seed}`,
+      primary_skill_slug: "convert-to-standard-form",
+      secondary_skill_slugs: [],
+      question_type: "free_response",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Write",
+      mark_value: 1,
+      template_id: "standard-form-convert",
+      template_params_json: { mantissa, power, seed },
+      prompt_markdown: `Write ${ordinary} in standard form.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "standard_form",
+        expected_latex: expectedLatex,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Move the decimal point so the first number is between 1 and 10: ${mantissa}.`,
+          expected_expression: String(mantissa),
+        },
+        {
+          step_number: 2,
+          explanation: `Count how many places the decimal point moved (${Math.abs(power)} places ${
+            power > 0 ? "left → positive power" : "right → negative power"
+          }): ${mantissa} × 10^${power}.`,
+          expected_expression: expectedLatex,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(expectedLatex, [
+        {
+          latex: `${mantissa} \\times 10^{${power + 1}}`,
+          misconception_tag: "counted-zeros-instead-of-place-value",
+          feedback: "Count place-value shifts from the decimal point, not just the number of zeros.",
+        },
+        {
+          latex: `${mantissa} \\times 10^{${power - 1}}`,
+          misconception_tag: "off-by-one-power-of-10",
+          feedback: "Count the exact number of places the decimal point moved.",
+        },
+        {
+          latex: `${mantissa} \\times 10^{${-power}}`,
+          misconception_tag: "wrong-sign-exponent",
+          feedback:
+            power > 0
+              ? "Numbers bigger than 10 use a positive power of 10."
+              : "Small decimals between 0 and 1 use a negative power of 10.",
+        },
+      ]),
+      hint_principle: "Standard form is a × 10ⁿ where 1 ≤ a < 10 and n is an integer.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 6. Angles on a Straight Line (Year 7 Geometry — uses straight_line_angles SVG)
+   */
+  "straight-line-angle": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const given =
+      difficulty === 1
+        ? randInt(rng, 4, 28) * 5
+        : difficulty === 2
+          ? randInt(rng, 25, 155)
+          : randInt(rng, 18, 162);
+    const safeGiven = given === 90 ? 68 : given;
+    const expected = 180 - safeGiven;
+
+    const distractors = dedupeDistractors(String(expected), [
+      {
+        latex: String(safeGiven),
+        misconception_tag: "assumed-angles-equal",
+        feedback: "Angles on a straight line add up to 180°—they are only equal when both are 90°.",
+      },
+      {
+        latex: String(Math.abs(90 - safeGiven) || 35),
+        misconception_tag: "assumed-angles-add-to-90",
+        feedback: "A straight line is 180°, not a 90° right angle.",
+      },
+      {
+        latex: String(360 - safeGiven),
+        misconception_tag: "subtracted-from-360",
+        feedback: "360° is a full turn around a point; a straight line is half a turn (180°).",
+      },
+    ]);
+
+    return {
+      id: `tpl-straight-line-${seed}`,
+      primary_skill_slug: "angles-on-straight-line-and-shapes",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 1,
+      template_id: "straight-line-angle",
+      template_params_json: { given: safeGiven, seed },
+      prompt_markdown: `The angles lie on a straight line. Calculate the value of x.`,
+      diagram_spec: {
+        type: "straight_line_angles",
+        params: {
+          given_angle: safeGiven,
+          unknown_label: "x",
+        },
+      },
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "°",
+        require_unit: false,
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: "Angles on a straight line sum to 180°.",
+          expected_expression: "180",
+          flawed_explanation: "Angles on a straight line sum to 360°.",
+          is_flawed_step: true,
+          mistake_reason: "Angles around a full point sum to 360°; angles on a straight line sum to 180°.",
+        },
+        {
+          step_number: 2,
+          explanation: `Subtract ${safeGiven}° from 180°: x = 180° − ${safeGiven}° = ${expected}°.`,
+          expected_expression: String(expected),
+          flawed_explanation: `x = 360° − ${safeGiven}° = ${360 - safeGiven}°.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: distractors,
+      hint_principle: "Angles on a straight line always add up to 180°.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 7. Pythagoras' Theorem (Year 7 Intro + Year 8 Shorter Sides — uses right_triangle SVG)
+   */
+  "pythagoras-right-triangle": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const triples: [number, number, number][] = [
+      [3, 4, 5],
+      [6, 8, 10],
+      [5, 12, 13],
+      [8, 15, 17],
+      [9, 12, 15],
+    ];
+    const [a, b, c] = pick(rng, triples);
+    const findHypotenuse = difficulty === 1 ? true : difficulty === 2 ? rng() > 0.5 : false;
+
+    if (findHypotenuse) {
+      const expected = c;
+      const sumSides = a + b;
+      const sumSquares = a * a + b * b;
+      const distractors = dedupeDistractors(String(expected), [
+        {
+          latex: String(sumSides),
+          misconception_tag: "added-sides-without-squaring",
+          feedback: "Remember Pythagoras uses squares: a² + b² = c², not a + b = c.",
+        },
+        {
+          latex: String(sumSquares),
+          misconception_tag: "forgot-square-root",
+          feedback: `You found x² = ${sumSquares}—don't forget the final square root!`,
+        },
+        {
+          latex: String(Math.abs(b - a) || a),
+          misconception_tag: "subtracted-instead-of-added",
+          feedback: "The hypotenuse is the longest side, so add the squares of the two shorter sides.",
+        },
+      ]);
+
+      return {
+        id: `tpl-pyth-${seed}`,
+        primary_skill_slug: "pythagoras-find-hypotenuse",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: difficulty === 3,
+        command_word: "Calculate",
+        mark_value: 2,
+        template_id: "pythagoras-right-triangle",
+        template_params_json: { a, b, c, findHypotenuse, seed },
+        prompt_markdown: `Use Pythagoras' theorem to calculate the length of the hypotenuse x (in cm).`,
+        diagram_spec: {
+          type: "right_triangle",
+          params: {
+            height_label: `${a} cm`,
+            base_label: `${b} cm`,
+            hypotenuse_label: "x",
+          },
+        },
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          unit: "cm",
+          require_unit: false,
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Square both shorter sides and add them: x² = ${a}² + ${b}² = ${a * a} + ${b * b} = ${sumSquares}.`,
+            expected_expression: String(sumSquares),
+            flawed_explanation: `Add the two shorter sides: x = ${a} + ${b} = ${sumSides}.`,
+            is_flawed_step: true,
+            mistake_reason: "Pythagoras' theorem relates the SQUARES of the sides (a² + b² = c²).",
+          },
+          {
+            step_number: 2,
+            explanation: `Take the square root: x = √${sumSquares} = ${expected} cm.`,
+            expected_expression: String(expected),
+            flawed_explanation: `So x = ${sumSides} cm.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: distractors,
+        hint_principle: "For a right-angled triangle, a² + b² = c², where c is the hypotenuse (opposite the right angle).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Find shorter side (Year 8 / Tier 2–3)
+    const expected = a;
+    const diffSquares = c * c - b * b;
+    const wrongAdd = Number(Math.sqrt(c * c + b * b).toFixed(1));
+    const distractors = dedupeDistractors(String(expected), [
+      {
+        latex: String(c - b),
+        misconception_tag: "subtracted-sides-without-squaring",
+        feedback: "Square each side before subtracting: x² = c² − b².",
+      },
+      {
+        latex: String(diffSquares),
+        misconception_tag: "forgot-square-root",
+        feedback: `You found x² = ${diffSquares}—take the square root to find x!`,
+      },
+      {
+        latex: String(wrongAdd),
+        misconception_tag: "added-squares-for-shorter-side",
+        feedback: "You are finding a shorter side, so SUBTRACT from the hypotenuse squared: c² − b².",
+      },
+    ]);
+
+    return {
+      id: `tpl-pyth-short-${seed}`,
+      primary_skill_slug: "pythagoras-multi-step-and-coordinates",
+      secondary_skill_slugs: ["pythagoras-find-hypotenuse"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: difficulty === 3,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "pythagoras-right-triangle",
+      template_params_json: { a, b, c, findHypotenuse, seed },
+      prompt_markdown: `Calculate the length of the shorter side x (in cm).`,
+      diagram_spec: {
+        type: "right_triangle",
+        params: {
+          height_label: "x",
+          base_label: `${b} cm`,
+          hypotenuse_label: `${c} cm`,
+        },
+      },
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "cm",
+        require_unit: false,
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Since x is a shorter side, subtract from the hypotenuse squared: x² = ${c}² − ${b}² = ${c * c} − ${b * b} = ${diffSquares}.`,
+          expected_expression: String(diffSquares),
+          flawed_explanation: `Add the squares: x² = ${c}² + ${b}² = ${c * c + b * b}.`,
+          is_flawed_step: true,
+          mistake_reason: "When finding a shorter side, rearrange a² + b² = c² to subtract from the hypotenuse squared.",
+        },
+        {
+          step_number: 2,
+          explanation: `Take the square root: x = √${diffSquares} = ${expected} cm.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Take the square root of ${c * c + b * b}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: distractors,
+      hint_principle: "To find a shorter side, subtract the known shorter side squared from the hypotenuse squared, then square root.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 8. Percentage Change & Repeated Percentage Multipliers (Year 8 Spring / Year 9)
+   */
+  "percentage-change-multiplier": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty === 3) {
+      // Compound percentage increase over 2 years (clean exact result!)
+      const base = pick(rng, [200, 400, 500, 800, 1000]);
+      const pct = pick(rng, [10, 20, 5]);
+      const mult = 1 + pct / 100;
+      const expected = Number((base * mult * mult).toFixed(2));
+      const simpleInterest = Number((base + 2 * base * (pct / 100)).toFixed(2));
+      const oneYear = Number((base * mult).toFixed(2));
+      const decTwoYears = Number((base * (1 - pct / 100) ** 2).toFixed(2));
+
+      return {
+        id: `tpl-pct-comp-${seed}`,
+        primary_skill_slug: "repeated-percentage-change",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: true,
+        command_word: "Calculate",
+        mark_value: 3,
+        template_id: "percentage-change-multiplier",
+        template_params_json: { base, pct, years: 2, seed },
+        prompt_markdown: `£${base} is invested at ${pct}% compound interest per year for 2 years. Calculate the total value after 2 years (in £).`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          tolerance: 0.005,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `The decimal multiplier for a ${pct}% increase is ${mult}.`,
+            expected_expression: String(mult),
+            flawed_explanation: `Find ${pct}% of £${base} (= £${(base * pct) / 100}) and add it twice: £${base} + 2 × £${(base * pct) / 100}.`,
+            is_flawed_step: true,
+            mistake_reason: "That calculates simple interest! Compound interest earns interest on the previous year's interest too.",
+          },
+          {
+            step_number: 2,
+            explanation: `Multiply by ${mult}²: £${base} × ${mult}² = £${expected}.`,
+            expected_expression: String(expected),
+            flawed_explanation: `Total = £${simpleInterest}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(expected), [
+          {
+            latex: String(simpleInterest),
+            misconception_tag: "used-simple-instead-of-compound",
+            feedback: "You calculated simple interest—for compound interest, multiply by the multiplier raised to the number of years.",
+          },
+          {
+            latex: String(oneYear),
+            misconception_tag: "only-calculated-one-year",
+            feedback: "That's the amount after 1 year—remember to apply the multiplier for 2 years!",
+          },
+          {
+            latex: String(decTwoYears),
+            misconception_tag: "decreased-instead-of-increased",
+            feedback: "Interest increases the value, so use 1 + r rather than 1 − r.",
+          },
+        ]),
+        hint_principle: "Compound change: New Value = Original × (multiplier)^(number of years).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    const base =
+      difficulty === 1
+        ? pick(rng, [40, 60, 80, 120, 200])
+        : pick(rng, [50, 80, 120, 160, 240]);
+    const pct =
+      difficulty === 1 ? pick(rng, [10, 20, 25, 50]) : pick(rng, [15, 25, 35, 5]);
+    const isIncrease = rng() > 0.45;
+    const change = (base * pct) / 100;
+    const expected = isIncrease ? base + change : base - change;
+    const opposite = isIncrease ? base - change : base + change;
+    const mult = isIncrease ? 1 + pct / 100 : 1 - pct / 100;
+
+    return {
+      id: `tpl-pct-${seed}`,
+      primary_skill_slug: "repeated-percentage-change",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "percentage-change-multiplier",
+      template_params_json: { base, pct, isIncrease, seed },
+      prompt_markdown: `${isIncrease ? "Increase" : "Decrease"} ${base} by ${pct}%.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Find ${pct}% of ${base}: (${pct} ÷ 100) × ${base} = ${change} (or use multiplier ${mult}).`,
+          expected_expression: String(change),
+          flawed_explanation: `${isIncrease ? "Add" : "Subtract"} ${pct} directly: ${base} ${isIncrease ? "+" : "−"} ${pct}.`,
+          is_flawed_step: true,
+          mistake_reason: `${pct}% means ${pct} per hundred of ${base}, not literally the number ${pct}.`,
+        },
+        {
+          step_number: 2,
+          explanation: `${isIncrease ? "Add to" : "Subtract from"} ${base}: ${base} ${isIncrease ? "+" : "−"} ${change} = ${expected}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Result = ${isIncrease ? base + pct : base - pct}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(change),
+          misconception_tag: "stopped-at-percentage-amount",
+          feedback: `You found ${pct}% of ${base} (${change})—don't forget to ${isIncrease ? "add it to" : "subtract it from"} ${base}!`,
+        },
+        {
+          latex: String(opposite),
+          misconception_tag: "wrong-percentage-direction",
+          feedback: `Check whether the question asks to increase or decrease!`,
+        },
+        {
+          latex: String(isIncrease ? base + pct : base - pct),
+          misconception_tag: "added-percent-as-number",
+          feedback: `Find ${pct}% of ${base} first rather than ${isIncrease ? "adding" : "subtracting"} ${pct} directly.`,
+        },
+      ]),
+      hint_principle: "Percentage increase multiplier = 1 + (p/100); decrease multiplier = 1 − (p/100).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 9. Ratio Simplifying & Sharing (Year 7 Summer — exercises check_mode: "ratio" and "numeric")
+   */
+  "ratio-share-simplify": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty === 1) {
+      let r1 = randInt(rng, 2, 7);
+      let r2 = randInt(rng, 2, 9);
+      while (gcd(r1, r2) > 1 || r1 === r2) {
+        r2 = randInt(rng, 2, 9);
+      }
+      const scale = randInt(rng, 3, 7);
+      const a = r1 * scale;
+      const b = r2 * scale;
+      const expectedLatex = `${r1}:${r2}`;
+
+      return {
+        id: `tpl-ratio-simp-${seed}`,
+        primary_skill_slug: "simplify-and-share-ratio",
+        secondary_skill_slugs: [],
+        question_type: "free_response",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Simplify",
+        mark_value: 1,
+        template_id: "ratio-share-simplify",
+        template_params_json: { a, b, scale, seed },
+        prompt_markdown: `Write the ratio ${a}:${b} in its simplest form.`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "ratio",
+          expected_latex: expectedLatex,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Find the highest common factor (HCF) of ${a} and ${b}, which is ${scale}.`,
+            expected_expression: String(scale),
+            flawed_explanation: `Subtract ${Math.min(a, b)} from both sides of the ratio.`,
+            is_flawed_step: true,
+            mistake_reason: "Ratios simplify by dividing both sides by a common factor, never by subtracting!",
+          },
+          {
+            step_number: 2,
+            explanation: `Divide both parts by ${scale}: ${a} ÷ ${scale} = ${r1} and ${b} ÷ ${scale} = ${r2}, giving ${expectedLatex}.`,
+            expected_expression: expectedLatex,
+            flawed_explanation: `Result is ${Math.max(1, a - Math.min(a, b))}:${Math.max(1, b - Math.min(a, b))}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(expectedLatex, [
+          {
+            latex: `${r2}:${r1}`,
+            misconception_tag: "reversed-ratio-order",
+            feedback: "Order matters in a ratio—keep the parts in the same order as the question.",
+          },
+          {
+            latex: `${r1}:${r2 + 1}`,
+            misconception_tag: "division-slip-ratio",
+            feedback: "Divide both numbers by their highest common factor carefully.",
+          },
+          {
+            latex: `${r1 + 1}:${r2}`,
+            misconception_tag: "division-slip-ratio",
+            feedback: "Check your division on both sides of the colon.",
+          },
+        ]),
+        hint_principle: "Divide every part of a ratio by the highest common factor (HCF).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 2–3: Share an amount in a ratio
+    const p1 = randInt(rng, 2, 5);
+    let p2 = randInt(rng, 3, 7);
+    while (p2 === p1) p2 = randInt(rng, 3, 7);
+    const totalParts = p1 + p2;
+    const onePart = randInt(rng, 4, difficulty === 2 ? 10 : 16);
+    const total = totalParts * onePart;
+    const askLarger = rng() > 0.5;
+    const targetParts = askLarger ? Math.max(p1, p2) : Math.min(p1, p2);
+    const otherParts = askLarger ? Math.min(p1, p2) : Math.max(p1, p2);
+    const expected = targetParts * onePart;
+
+    return {
+      id: `tpl-ratio-share-${seed}`,
+      primary_skill_slug: "simplify-and-share-ratio",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "ratio-share-simplify",
+      template_params_json: { p1, p2, total, askLarger, seed },
+      prompt_markdown: `£${total} is shared in the ratio ${p1}:${p2}. Calculate the ${
+        askLarger ? "larger" : "smaller"
+      } share (in £).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Add the parts: ${p1} + ${p2} = ${totalParts} total parts. One part = £${total} ÷ ${totalParts} = £${onePart}.`,
+          expected_expression: String(onePart),
+          flawed_explanation: `Divide £${total} by ${targetParts} to find the share.`,
+          is_flawed_step: true,
+          mistake_reason: "First divide the total by the SUM of all parts in the ratio, not just one side.",
+        },
+        {
+          step_number: 2,
+          explanation: `Multiply ${targetParts} parts × £${onePart} = £${expected}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Share = £${Number((total / targetParts).toFixed(1))}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(otherParts * onePart),
+          misconception_tag: "picked-wrong-share",
+          feedback: `That's the ${askLarger ? "smaller" : "larger"} share—re-read which share the question asks for!`,
+        },
+        {
+          latex: String(onePart),
+          misconception_tag: "stopped-at-one-part",
+          feedback: `£${onePart} is 1 part—now multiply by ${targetParts}!`,
+        },
+        {
+          latex: String(Math.round(total / 2)),
+          misconception_tag: "halved-instead-of-ratio",
+          feedback: "The ratio parts aren't equal, so divide by the total number of parts first.",
+        },
+      ]),
+      hint_principle: "Add the parts → Divide the total by total parts → Multiply by the share you need.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 10. Linear Sequences: Finding the nth Term (Year 7 Summer & Year 9 Spring — algebraic check!)
+   */
+  "linear-nth-term": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const d =
+      difficulty === 3
+        ? -randInt(rng, 2, 6)
+        : randInt(rng, 2, difficulty === 1 ? 6 : 9);
+    const c =
+      difficulty === 1
+        ? randInt(rng, 1, 9)
+        : difficulty === 2
+          ? -randInt(rng, 1, 8)
+          : randInt(rng, 18, 35);
+    const terms = [1, 2, 3, 4].map((n) => d * n + c);
+    const expectedLatex =
+      d > 0
+        ? c > 0
+          ? `${d}n+${c}`
+          : `${d}n-${Math.abs(c)}`
+        : `${c}-${Math.abs(d)}n`;
+    const prettyExpected =
+      d > 0
+        ? c > 0
+          ? `${d}n + ${c}`
+          : `${d}n − ${Math.abs(c)}`
+        : `${c} − ${Math.abs(d)}n`;
+
+    return {
+      id: `tpl-nth-${seed}`,
+      primary_skill_slug: "find-linear-nth-term-and-plot-table",
+      secondary_skill_slugs: [],
+      question_type: "free_response",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Find",
+      mark_value: 2,
+      template_id: "linear-nth-term",
+      template_params_json: { d, c, terms, seed },
+      prompt_markdown: `Find an expression for the nth term of the linear sequence: ${terms.join(", ")}, ...`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "algebraic",
+        expected_latex: expectedLatex,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Find the common difference between terms: ${terms[1]} − ${terms[0]} = ${d}, so the rule starts with ${d}n.`,
+          expected_expression: `${d}n`,
+          flawed_explanation: `Use the first term ${terms[0]} as the coefficient of n: ${terms[0]}n + ${d}.`,
+          is_flawed_step: true,
+          mistake_reason: "The coefficient of n is always the common difference, not the first term!",
+        },
+        {
+          step_number: 2,
+          explanation: `Find the 0th term (step back from ${terms[0]}): ${terms[0]} − (${d}) = ${c}, giving ${prettyExpected}.`,
+          expected_expression: expectedLatex,
+          flawed_explanation: `So the nth term is ${terms[0]}n + ${d}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(expectedLatex, [
+        {
+          latex: `${d}n+${terms[0]}`,
+          misconception_tag: "added-first-term-instead-of-zeroth",
+          feedback: "Add the 0th term (before the 1st term), not the 1st term itself!",
+        },
+        {
+          latex: `${terms[0]}n+${d}`,
+          misconception_tag: "swapped-difference-and-first-term",
+          feedback: "The number in front of n is the step size (common difference), not the first term.",
+        },
+        {
+          latex: `${d}n${c >= 0 ? `-${Math.abs(c) || 1}` : `+${Math.abs(c)}`}`,
+          misconception_tag: "sign-error-zeroth-term",
+          feedback: "Test your rule with n = 1 to check the sign of the constant!",
+        },
+      ]),
+      hint_principle: "Linear nth term = (common difference) × n + (0th term). Always check by substituting n = 1 and n = 2.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 11. Number System: BIDMAS, HCF & LCM (Year 7 Autumn)
+   */
+  "hcf-lcm-bidmas": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty === 1) {
+      const a = randInt(rng, 2, 9);
+      const b = randInt(rng, 2, 6);
+      const c = randInt(rng, 2, 7);
+      const expected = a + b * c;
+      const leftToRight = (a + b) * c;
+
+      return {
+        id: `tpl-bidmas-${seed}`,
+        primary_skill_slug: "negative-numbers-bidmas",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Calculate",
+        mark_value: 1,
+        template_id: "hcf-lcm-bidmas",
+        template_params_json: { a, b, c, seed },
+        prompt_markdown: `Calculate: ${a} + ${b} × ${c}`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Follow BIDMAS: multiply before adding, so ${b} × ${c} = ${b * c}.`,
+            expected_expression: String(b * c),
+            flawed_explanation: `Work left to right: ${a} + ${b} = ${a + b}.`,
+            is_flawed_step: true,
+            mistake_reason: "BIDMAS means Multiplication comes before Addition—don't just work left to right!",
+          },
+          {
+            step_number: 2,
+            explanation: `Now add ${a}: ${a} + ${b * c} = ${expected}.`,
+            expected_expression: String(expected),
+            flawed_explanation: `Then multiply by ${c}: ${a + b} × ${c} = ${leftToRight}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(expected), [
+          {
+            latex: String(leftToRight),
+            misconception_tag: "ignored-bidmas-left-to-right",
+            feedback: "Remember BIDMAS: do the multiplication before the addition!",
+          },
+          {
+            latex: String(a + b + c),
+            misconception_tag: "added-instead-of-multiplied",
+            feedback: "Check the operation symbols—multiply before adding.",
+          },
+          {
+            latex: String(a * b + c),
+            misconception_tag: "multiplied-wrong-pair",
+            feedback: `Multiply ${b} × ${c} first, then add ${a}.`,
+          },
+        ]),
+        hint_principle: "BIDMAS: Brackets, Indices, Division & Multiplication (left to right), Addition & Subtraction.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    const pairs: [number, number][] = [
+      [12, 18],
+      [16, 24],
+      [18, 30],
+      [20, 30],
+      [24, 36],
+      [15, 25],
+      [14, 21],
+    ];
+    const [x, y] = pick(rng, pairs);
+    const hcf = gcd(x, y);
+    const lcm = lcmPair(x, y);
+    const askHcf = difficulty === 2;
+    const expected = askHcf ? hcf : lcm;
+
+    return {
+      id: `tpl-hcflcm-${seed}`,
+      primary_skill_slug: "prime-factorisation-hcf-lcm",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Find",
+      mark_value: 2,
+      template_id: "hcf-lcm-bidmas",
+      template_params_json: { x, y, askHcf, seed },
+      prompt_markdown: `Find the ${
+        askHcf ? "Highest Common Factor (HCF)" : "Lowest Common Multiple (LCM)"
+      } of ${x} and ${y}.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: askHcf
+            ? `List the common factors of ${x} and ${y}, or find the intersection of their prime factors.`
+            : `List multiples of ${y} (${y}, ${y * 2}, ${y * 3}...) and find the first one divisible by ${x}.`,
+          expected_expression: null,
+          flawed_explanation: askHcf
+            ? `Find the Lowest Common Multiple (${lcm}) instead of the Highest Common Factor.`
+            : `Find the Highest Common Factor (${hcf}) instead of the Lowest Common Multiple.`,
+          is_flawed_step: true,
+          mistake_reason: "Factors are ≤ the numbers (HCF); Multiples are ≥ the numbers (LCM)!",
+        },
+        {
+          step_number: 2,
+          explanation: `The ${askHcf ? "HCF" : "LCM"} of ${x} and ${y} is ${expected}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Answer = ${askHcf ? lcm : hcf}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(askHcf ? lcm : hcf),
+          misconception_tag: "confused-hcf-and-lcm",
+          feedback: askHcf
+            ? "That's the LCM! Factors divide into the numbers (smaller than or equal to them)."
+            : "That's the HCF! Multiples are in the times tables (greater than or equal to the numbers).",
+        },
+        {
+          latex: String(askHcf ? Math.max(1, hcf / 2) : x * y),
+          misconception_tag: askHcf ? "not-highest-common-factor" : "multiplied-numbers-for-lcm",
+          feedback: askHcf
+            ? "That is a common factor, but there is a bigger one!"
+            : `${x} × ${y} is a common multiple, but not the LOWEST common multiple.`,
+        },
+        {
+          latex: String(Math.abs(y - x) === expected ? expected + 2 : Math.abs(y - x)),
+          misconception_tag: "subtracted-numbers",
+          feedback: "Use factor lists or a prime-factor Venn diagram rather than subtracting.",
+        },
+      ]),
+      hint_principle: "HCF = product of shared prime factors (intersection); LCM = product of all prime factors in the Venn diagram.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 12. Averages: Mean, Median & Reverse Mean (Year 7 & Year 8 Data)
+   */
+  "averages-mean-median-range": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty === 1) {
+      // Construct 4 numbers with exact integer mean
+      const mean = randInt(rng, 5, 14);
+      const d1 = randInt(rng, 1, 4);
+      const d2 = randInt(rng, 1, 3);
+      const nums = [mean - d1, mean + d2, mean + d1, mean - d2];
+      const sum = nums.reduce((acc, v) => acc + v, 0);
+      const range = Math.max(...nums) - Math.min(...nums);
+
+      return {
+        id: `tpl-mean-${seed}`,
+        primary_skill_slug: "calculate-averages-and-pie-charts",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Calculate",
+        mark_value: 2,
+        template_id: "averages-mean-median-range",
+        template_params_json: { nums, mean, seed },
+        prompt_markdown: `Calculate the mean of these numbers: ${nums.join(", ")}.`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(mean),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Add all 4 numbers: ${nums.join(" + ")} = ${sum}.`,
+            expected_expression: String(sum),
+            flawed_explanation: `Subtract the smallest from the largest: ${Math.max(...nums)} − ${Math.min(...nums)} = ${range}.`,
+            is_flawed_step: true,
+            mistake_reason: "Largest minus smallest is the RANGE, not the mean!",
+          },
+          {
+            step_number: 2,
+            explanation: `Divide the total by how many numbers there are (4): ${sum} ÷ 4 = ${mean}.`,
+            expected_expression: String(mean),
+            flawed_explanation: `Mean = ${range}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(mean), [
+          {
+            latex: String(sum),
+            misconception_tag: "forgot-to-divide-for-mean",
+            feedback: "You added the numbers—now divide by how many numbers there are (4)!",
+          },
+          {
+            latex: String(range),
+            misconception_tag: "confused-range-and-mean",
+            feedback: "Largest minus smallest gives the range, not the mean.",
+          },
+          {
+            latex: String(mean + 2),
+            misconception_tag: "arithmetic-slip",
+            feedback: "Re-check your addition and division by 4.",
+          },
+        ]),
+        hint_principle: "Mean = (sum of all values) ÷ (number of values).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    if (difficulty === 2) {
+      // Median of 5 unsorted numbers where the middle unsorted value != median
+      const base = randInt(rng, 4, 15);
+      const sorted = [base - 3, base - 1, base + 2, base + 5, base + 9];
+      // Unsorted order puts base + 5 in the middle position!
+      const unsorted = [sorted[0], sorted[4], sorted[3], sorted[1], sorted[2]];
+      const expected = sorted[2];
+
+      return {
+        id: `tpl-median-${seed}`,
+        primary_skill_slug: "calculate-averages-and-pie-charts",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Find",
+        mark_value: 2,
+        template_id: "averages-mean-median-range",
+        template_params_json: { unsorted, expected, seed },
+        prompt_markdown: `Find the median of these numbers: ${unsorted.join(", ")}.`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Put the numbers in ascending order first: ${sorted.join(", ")}.`,
+            expected_expression: null,
+            flawed_explanation: `Pick the middle number of the original list (${unsorted[2]}) without ordering.`,
+            is_flawed_step: true,
+            mistake_reason: "You MUST order the numbers from smallest to largest before picking the middle value!",
+          },
+          {
+            step_number: 2,
+            explanation: `The middle (3rd) value in the ordered list is ${expected}.`,
+            expected_expression: String(expected),
+            flawed_explanation: `Median = ${unsorted[2]}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(expected), [
+          {
+            latex: String(unsorted[2]),
+            misconception_tag: "forgot-to-order-for-median",
+            feedback: "Always put the data in size order before picking the middle value!",
+          },
+          {
+            latex: String(sorted[4] - sorted[0]),
+            misconception_tag: "confused-range-and-median",
+            feedback: "That's the range (max − min), not the median.",
+          },
+          {
+            latex: String(sorted[1]),
+            misconception_tag: "wrong-middle-position",
+            feedback: "For 5 ordered numbers, the median is the 3rd value.",
+          },
+        ]),
+        hint_principle: "Median = the middle value AFTER sorting the numbers from smallest to largest.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3: Reverse mean (find missing 4th number)
+    const targetMean = randInt(rng, 8, 16);
+    const total = targetMean * 4;
+    const n1 = targetMean - randInt(rng, 2, 5);
+    const n2 = targetMean + randInt(rng, 1, 4);
+    const n3 = targetMean - randInt(rng, 1, 3);
+    const expected = total - (n1 + n2 + n3);
+    const sum3 = n1 + n2 + n3;
+
+    return {
+      id: `tpl-revmean-${seed}`,
+      primary_skill_slug: "stem-leaf-scatter-and-critique-graphs",
+      secondary_skill_slugs: ["calculate-averages-and-pie-charts"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "averages-mean-median-range",
+      template_params_json: { n1, n2, n3, targetMean, expected, seed },
+      prompt_markdown: `Four numbers have a mean of ${targetMean}. Three of the numbers are ${n1}, ${n2}, and ${n3}. Find the fourth number.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Total of all 4 numbers = mean × 4 = ${targetMean} × 4 = ${total}.`,
+          expected_expression: String(total),
+          flawed_explanation: `Total of the numbers = ${targetMean} × 3 = ${targetMean * 3}.`,
+          is_flawed_step: true,
+          mistake_reason: "There are 4 numbers in total, so multiply the mean by 4 (not 3).",
+        },
+        {
+          step_number: 2,
+          explanation: `Subtract the known 3 numbers (${sum3}): ${total} − ${sum3} = ${expected}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Missing number = ${targetMean * 3 - sum3}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(Math.max(1, targetMean * 3 - sum3)),
+          misconception_tag: "multiplied-by-3-instead-of-4",
+          feedback: "There are 4 numbers altogether, so multiply the mean by 4!",
+        },
+        {
+          latex: String(targetMean),
+          misconception_tag: "assumed-missing-equals-mean",
+          feedback: "The fourth number balances the others so the overall mean equals " + targetMean + ".",
+        },
+        {
+          latex: String(total),
+          misconception_tag: "stopped-at-total",
+          feedback: `${total} is the total of all 4 numbers—now subtract ${sum3}!`,
+        },
+      ]),
+      hint_principle: "Reverse mean: Total = Mean × Count, then subtract the known values.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 13. Single-Event Probability (Year 7 Spring — simplified_fraction)
+   */
+  "probability-single-event": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const red = randInt(rng, 2, 5);
+    const blue = randInt(rng, 2, 5);
+    const green = randInt(rng, 2, 4);
+    const total = red + blue + green;
+
+    const fav = difficulty === 1 ? red : difficulty === 2 ? total - red : red + blue;
+    const g = gcd(fav, total);
+    const expectedLatex = `\\frac{${fav / g}}{${total / g}}`;
+    const eventLabel =
+      difficulty === 1
+        ? "a red counter"
+        : difficulty === 2
+          ? "a counter that is NOT red"
+          : "a red OR blue counter";
+
+    const wrongOther = difficulty === 1 ? total - red : difficulty === 2 ? red : green;
+    const wg = gcd(wrongOther, total);
+
+    return {
+      id: `tpl-prob-${seed}`,
+      primary_skill_slug: "theoretical-experimental-probability",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Find",
+      mark_value: 2,
+      template_id: "probability-single-event",
+      template_params_json: { red, blue, green, difficulty, seed },
+      prompt_markdown: `A bag contains ${red} red, ${blue} blue, and ${green} green counters. One counter is picked at random. Find the probability of picking ${eventLabel}. Give your answer as a simplified fraction.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "simplified_fraction",
+        expected_latex: expectedLatex,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Find the total number of counters: ${red} + ${blue} + ${green} = ${total}.`,
+          expected_expression: String(total),
+          flawed_explanation: `Use the number of remaining colours (${total - fav}) as the denominator.`,
+          is_flawed_step: true,
+          mistake_reason: "Probability is favourable ÷ TOTAL outcomes, not favourable ÷ unfavourable (which is odds).",
+        },
+        {
+          step_number: 2,
+          explanation: `Favourable outcomes = ${fav}, so P = ${fav}/${total}${
+            g > 1 ? ` = ${fav / g}/${total / g}` : ""
+          }.`,
+          expected_expression: expectedLatex,
+          flawed_explanation: `P = ${fav}/${total - fav}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(expectedLatex, [
+        {
+          latex: `\\frac{${wrongOther / wg}}{${total / wg}}`,
+          misconception_tag: "complement-confusion",
+          feedback: "Re-check which colour(s) count as favourable outcomes!",
+        },
+        {
+          latex: `\\frac{${fav}}{${total - fav}}`,
+          misconception_tag: "used-odds-instead-of-probability",
+          feedback: "The denominator of a probability must be the TOTAL number of counters, not the remaining ones.",
+        },
+        {
+          latex: `\\frac{1}{3}`,
+          misconception_tag: "assumed-equally-likely-colours",
+          feedback: "There are unequal numbers of each colour, so the probability is not simply 1/3.",
+        },
+      ]),
+      hint_principle: "P(event) = (favourable outcomes) ÷ (total equally likely outcomes). Simplify your fraction!",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 14. Direct & Inverse Proportion (Year 8 Spring)
+   */
+  "direct-inverse-proportion": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty === 3) {
+      // Inverse proportion: workers & hours
+      const pairs: [number, number, number][] = [
+        [4, 6, 8],
+        [3, 8, 6],
+        [6, 4, 8],
+        [5, 6, 10],
+        [4, 9, 6],
+      ];
+      const [w1, h1, w2] = pick(rng, pairs);
+      const totalWorkerHours = w1 * h1;
+      const expected = totalWorkerHours / w2;
+      const wrongDirect = Number(((h1 * w2) / w1).toFixed(1));
+
+      return {
+        id: `tpl-invprop-${seed}`,
+        primary_skill_slug: "solve-direct-and-inverse-proportion",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Calculate",
+        mark_value: 2,
+        template_id: "direct-inverse-proportion",
+        template_params_json: { w1, h1, w2, seed },
+        prompt_markdown: `It takes ${w1} painters ${h1} hours to paint a hall. Assuming they all work at the same rate, how many hours would it take ${w2} painters?`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          unit: "hours",
+          require_unit: false,
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `This is INVERSE proportion (more painters → less time). Total work = ${w1} × ${h1} = ${totalWorkerHours} painter-hours.`,
+            expected_expression: String(totalWorkerHours),
+            flawed_explanation: `Scale up proportionally: ${h1} × (${w2} ÷ ${w1}) = ${wrongDirect} hours.`,
+            is_flawed_step: true,
+            mistake_reason: "More painters should take LESS time, not more! Multiply to find total painter-hours first.",
+          },
+          {
+            step_number: 2,
+            explanation: `Divide by ${w2} painters: ${totalWorkerHours} ÷ ${w2} = ${expected} hours.`,
+            expected_expression: String(expected),
+            flawed_explanation: `So it takes ${wrongDirect} hours.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(expected), [
+          {
+            latex: String(wrongDirect),
+            misconception_tag: "used-direct-instead-of-inverse-proportion",
+            feedback: "More painters finish faster! Use inverse proportion (product stays constant).",
+          },
+          {
+            latex: String(totalWorkerHours),
+            misconception_tag: "stopped-at-one-worker-time",
+            feedback: `${totalWorkerHours} hours is for 1 painter—now divide by ${w2}!`,
+          },
+          {
+            latex: String(Math.max(1, h1 - (w2 - w1))),
+            misconception_tag: "additive-instead-of-multiplicative",
+            feedback: "Proportion is multiplicative, not additive!",
+          },
+        ]),
+        hint_principle: "Inverse proportion: x × y is constant. Find the time for 1 worker first, then divide by the new number of workers.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Direct proportion (Unitary method)
+    const unitCost = difficulty === 1 ? randInt(rng, 2, 6) : pick(rng, [1.5, 2.5, 3.5]);
+    const qty1 = randInt(rng, 3, 6);
+    let qty2 = randInt(rng, 5, 10);
+    while (qty2 === qty1) qty2 = randInt(rng, 5, 10);
+    const cost1 = Number((qty1 * unitCost).toFixed(2));
+    const expected = Number((qty2 * unitCost).toFixed(2));
+
+    return {
+      id: `tpl-dirprop-${seed}`,
+      primary_skill_slug: "solve-direct-and-inverse-proportion",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "direct-inverse-proportion",
+      template_params_json: { qty1, cost1, qty2, unitCost, seed },
+      prompt_markdown: `${qty1} notebooks cost £${cost1}. How much do ${qty2} of the same notebooks cost (in £)?`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Find the cost of 1 notebook: £${cost1} ÷ ${qty1} = £${unitCost}.`,
+          expected_expression: String(unitCost),
+          flawed_explanation: `Add the difference (${qty2 - qty1}) to £${cost1}.`,
+          is_flawed_step: true,
+          mistake_reason: "Use the unitary method (divide then multiply), never add the difference in quantities!",
+        },
+        {
+          step_number: 2,
+          explanation: `Multiply by ${qty2}: ${qty2} × £${unitCost} = £${expected}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Cost = £${cost1 + (qty2 - qty1)}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(unitCost),
+          misconception_tag: "stopped-at-unit-cost",
+          feedback: `£${unitCost} is the cost of 1 notebook—now multiply by ${qty2}!`,
+        },
+        {
+          latex: String(Number((cost1 + (qty2 - qty1)).toFixed(2))),
+          misconception_tag: "additive-instead-of-multiplicative",
+          feedback: "Direct proportion scales multiplicatively—find the cost of 1 item first.",
+        },
+        {
+          latex: String(Number((expected + unitCost).toFixed(2))),
+          misconception_tag: "multiplication-slip",
+          feedback: `Check ${qty2} × ${unitCost} carefully.`,
+        },
+      ]),
+      hint_principle: "Unitary method: divide to find the value of 1 unit, then multiply by the target quantity.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 15. Straight-Line Graphs: Gradient & Intercept (Year 8 Summer & Year 9 Summer)
+   */
+  "linear-graph-gradient": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty === 1) {
+      const m = pick(rng, [2, 3, 4, 5, -2, -3]);
+      let c = randInt(rng, 2, 9);
+      if (c === m) c += 1;
+      const eq = `y = ${m}x + ${c}`;
+
+      return {
+        id: `tpl-grad-read-${seed}`,
+        primary_skill_slug: "plot-and-interpret-linear-real-life-graphs",
+        secondary_skill_slugs: [],
+        question_type: "free_response",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "State",
+        mark_value: 1,
+        template_id: "linear-graph-gradient",
+        template_params_json: { m, c, seed },
+        prompt_markdown: `What is the gradient of the straight line ${eq}?`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(m),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Compare ${eq} with y = mx + c: m is the gradient and c is the y-intercept.`,
+            expected_expression: null,
+            flawed_explanation: `Read the constant term ${c} as the gradient.`,
+            is_flawed_step: true,
+            mistake_reason: `In y = mx + c, the constant c (${c}) is the y-intercept; the coefficient of x (${m}) is the gradient.`,
+          },
+          {
+            step_number: 2,
+            explanation: `The coefficient of x is ${m}, so the gradient is ${m}.`,
+            expected_expression: String(m),
+            flawed_explanation: `Gradient = ${c}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(m), [
+          {
+            latex: String(c),
+            misconception_tag: "confused-gradient-and-intercept",
+            feedback: `${c} is the y-intercept (c); the gradient is the coefficient of x (m)!`,
+          },
+          {
+            latex: String(-m),
+            misconception_tag: "wrong-sign-gradient",
+            feedback: "Check the sign in front of the x term carefully.",
+          },
+          {
+            latex: String(m + c),
+            misconception_tag: "added-m-and-c",
+            feedback: "Just read m directly from y = mx + c—don't add m and c.",
+          },
+        ]),
+        hint_principle: "In y = mx + c, m is the gradient (steepness) and (0, c) is the y-intercept.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 2–3: Gradient between two coordinates
+    const x1 = randInt(rng, 1, 4);
+    const dx = randInt(rng, 2, 5);
+    const m = difficulty === 2 ? randInt(rng, 2, 5) : pick(rng, [-4, -3, -2, 3, 4]);
+    const y1 = randInt(rng, 1, 8);
+    const x2 = x1 + dx;
+    const y2 = y1 + m * dx;
+    const dy = y2 - y1;
+
+    return {
+      id: `tpl-grad-pts-${seed}`,
+      primary_skill_slug: "find-equations-of-lines-and-parallel-lines",
+      secondary_skill_slugs: ["plot-and-interpret-linear-real-life-graphs"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "linear-graph-gradient",
+      template_params_json: { x1, y1, x2, y2, m, seed },
+      prompt_markdown: `Calculate the gradient of the straight line passing through (${x1}, ${y1}) and (${x2}, ${y2}).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(m),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Find change in y and change in x: Δy = ${y2} − ${y1} = ${dy}, and Δx = ${x2} − ${x1} = ${dx}.`,
+          expected_expression: String(dy),
+          flawed_explanation: `Divide change in x by change in y: (${x2} − ${x1}) ÷ (${y2} − ${y1}).`,
+          is_flawed_step: true,
+          mistake_reason: "Gradient is RISE over RUN (change in y ÷ change in x), never Δx ÷ Δy!",
+        },
+        {
+          step_number: 2,
+          explanation: `Gradient m = Δy ÷ Δx = ${dy} ÷ ${dx} = ${m}.`,
+          expected_expression: String(m),
+          flawed_explanation: `m = ${Number((dx / dy).toFixed(2))}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(m), [
+        {
+          latex: String(Number((dx / dy).toFixed(2))),
+          misconception_tag: "inverted-gradient-dx-over-dy",
+          feedback: "Gradient is change in y divided by change in x (rise ÷ run), not Δx ÷ Δy!",
+        },
+        {
+          latex: String(-m),
+          misconception_tag: "wrong-sign-gradient",
+          feedback: "Subtract the coordinates in the same order for both y and x!",
+        },
+        {
+          latex: String(dy),
+          misconception_tag: "forgot-to-divide-by-dx",
+          feedback: `You found Δy = ${dy}—now divide by Δx (${dx})!`,
+        },
+      ]),
+      hint_principle: "Gradient m = (y₂ − y₁) ÷ (x₂ − x₁), often remembered as Rise ÷ Run.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 16. Area of Triangles, Trapezia & Volume of Triangular Prisms (Year 7 Summer & Year 8 Summer)
+   */
+  "area-perimeter-prism": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty === 1) {
+      const base = randInt(rng, 4, 12) * 2;
+      const height = randInt(rng, 3, 11);
+      const expected = (base * height) / 2;
+
+      return {
+        id: `tpl-tri-area-${seed}`,
+        primary_skill_slug: "area-perimeter-volume-2d-3d",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Calculate",
+        mark_value: 2,
+        template_id: "area-perimeter-prism",
+        template_params_json: { base, height, seed },
+        prompt_markdown: `A triangle has base ${base} cm and perpendicular height ${height} cm. Calculate its area (in cm²).`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          unit: "cm^2",
+          require_unit: false,
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Multiply base by height: ${base} × ${height} = ${base * height}.`,
+            expected_expression: String(base * height),
+            flawed_explanation: `Area of a triangle = base × height = ${base} × ${height} = ${base * height} cm².`,
+            is_flawed_step: true,
+            mistake_reason: "Base × height is a rectangle/parallelogram—for a triangle, you must halve it!",
+          },
+          {
+            step_number: 2,
+            explanation: `Divide by 2: ${base * height} ÷ 2 = ${expected} cm².`,
+            expected_expression: String(expected),
+            flawed_explanation: `Area = ${base * height} cm².`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(expected), [
+          {
+            latex: String(base * height),
+            misconception_tag: "forgot-to-halve-triangle-area",
+            feedback: "A triangle is half a rectangle—remember to divide base × height by 2!",
+          },
+          {
+            latex: String(base + height),
+            misconception_tag: "added-dimensions-for-area",
+            feedback: "Area multiplies dimensions (½ × base × height), not adds them.",
+          },
+          {
+            latex: String(2 * (base + height)),
+            misconception_tag: "calculated-perimeter-instead-of-area",
+            feedback: "That's a rectangle's perimeter—use ½ × base × height for triangle area.",
+          },
+        ]),
+        hint_principle: "Area of a triangle = ½ × base × perpendicular height.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 2–3: Volume of a triangular prism
+    const base = randInt(rng, 3, 7) * 2;
+    const height = randInt(rng, 3, 8);
+    const length = randInt(rng, 4, difficulty === 2 ? 9 : 14);
+    const crossArea = (base * height) / 2;
+    const expected = crossArea * length;
+
+    return {
+      id: `tpl-prism-vol-${seed}`,
+      primary_skill_slug: "plans-elevations-and-prism-volume-sa",
+      secondary_skill_slugs: ["area-perimeter-volume-2d-3d"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 3,
+      template_id: "area-perimeter-prism",
+      template_params_json: { base, height, length, seed },
+      prompt_markdown: `A triangular prism has a triangular cross-section of base ${base} cm and height ${height} cm, and the prism is ${length} cm long. Calculate its volume (in cm³).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "cm^3",
+        require_unit: false,
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Find the area of the triangular cross-section: ½ × ${base} × ${height} = ${crossArea} cm².`,
+          expected_expression: String(crossArea),
+          flawed_explanation: `Cross-sectional area = ${base} × ${height} = ${base * height} cm².`,
+          is_flawed_step: true,
+          mistake_reason: "Don't forget the ½ when finding the area of the triangular face!",
+        },
+        {
+          step_number: 2,
+          explanation: `Multiply cross-sectional area by length: ${crossArea} × ${length} = ${expected} cm³.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Volume = ${base * height * length} cm³.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(base * height * length),
+          misconception_tag: "forgot-to-halve-triangle-cross-section",
+          feedback: "That's a cuboid's volume! A triangular prism has a triangle cross-section, so halve base × height.",
+        },
+        {
+          latex: String(crossArea),
+          misconception_tag: "stopped-at-cross-section-area",
+          feedback: `You found the cross-section area (${crossArea} cm²)—now multiply by the length (${length} cm)!`,
+        },
+        {
+          latex: String(crossArea + length),
+          misconception_tag: "added-length-instead-of-multiplied",
+          feedback: "Volume of a prism = cross-sectional area × length.",
+        },
+      ]),
+      hint_principle: "Volume of any prism = Area of cross-section × length.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 17. Circles: Circumference & Area (Year 8 Summer — exact in terms of π or 1 d.p.)
+   */
+  "circle-circumference-area": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const r = randInt(rng, 3, 12);
+    const askArea = difficulty >= 2;
+    const rawVal = askArea ? Math.PI * r * r : 2 * Math.PI * r;
+    const expected = Number(rawVal.toFixed(1));
+    const wrongFormulaVal = Number((askArea ? 2 * Math.PI * r : Math.PI * r * r).toFixed(1));
+    const usedDiamAsRad = Number((askArea ? Math.PI * (2 * r) * (2 * r) : Math.PI * r).toFixed(1));
+
+    const givenDiameter = difficulty === 3;
+    const promptDimension = givenDiameter
+      ? `diameter ${2 * r} cm`
+      : `radius ${r} cm`;
+
+    return {
+      id: `tpl-circle-${seed}`,
+      primary_skill_slug: "circles-and-cylinders-calculations",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "circle-circumference-area",
+      template_params_json: { r, askArea, givenDiameter, seed },
+      prompt_markdown: `A circle has ${promptDimension}. Calculate its ${
+        askArea ? "area (in cm²)" : "circumference (in cm)"
+      }, giving your answer to 1 decimal place.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        decimal_places: 1,
+        tolerance: 0.1,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: givenDiameter
+            ? `Halve the diameter to get the radius: r = ${2 * r} ÷ 2 = ${r} cm.`
+            : askArea
+              ? `Use the area formula A = πr² with r = ${r}: A = π × ${r}² = ${r * r}π.`
+              : `Use the circumference formula C = 2πr with r = ${r}: C = 2 × π × ${r} = ${2 * r}π.`,
+          expected_expression: givenDiameter ? String(r) : null,
+          flawed_explanation: givenDiameter
+            ? `Substitute the diameter ${2 * r} directly into A = πr².`
+            : askArea
+              ? `Use A = 2πr = 2 × π × ${r}.`
+              : `Use C = πr² = π × ${r}².`,
+          is_flawed_step: true,
+          mistake_reason: givenDiameter
+            ? "Always halve the diameter to find the radius before using A = πr²!"
+            : "Don't swap the circle formulae: Circumference = πd = 2πr, Area = πr².",
+        },
+        {
+          step_number: 2,
+          explanation: askArea
+            ? `Evaluate π × ${r}² ≈ ${rawVal.toFixed(3)}, which rounds to ${expected} cm² (1 d.p.).`
+            : `Evaluate 2 × π × ${r} ≈ ${rawVal.toFixed(3)}, which rounds to ${expected} cm (1 d.p.).`,
+          expected_expression: String(expected),
+          flawed_explanation: `Rounding gives ${givenDiameter ? usedDiamAsRad : wrongFormulaVal}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(wrongFormulaVal),
+          misconception_tag: "swapped-area-and-circumference-formula",
+          feedback: "Careful! Circumference = 2πr (or πd) and Area = πr².",
+        },
+        {
+          latex: String(usedDiamAsRad),
+          misconception_tag: "confused-radius-and-diameter",
+          feedback: "Check whether you used radius or diameter (diameter = 2 × radius)!",
+        },
+        {
+          latex: String(askArea ? r * r : 2 * r),
+          misconception_tag: "forgot-to-multiply-by-pi",
+          feedback: "Remember to multiply by π (≈ 3.14159)!",
+        },
+      ]),
+      hint_principle: "Circumference = πd = 2πr; Area = πr². Remember: radius = diameter ÷ 2.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 18. Year 9: Fractional & Negative Indices + Product Rule for Counting
+   */
+  "indices-and-counting": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty === 1) {
+      const m = randInt(rng, 3, 7);
+      const n = randInt(rng, 4, 8);
+      const p = randInt(rng, 2, 4);
+      const expected = m * n * p;
+      const sumAll = m + n + p;
+
+      return {
+        id: `tpl-count-${seed}`,
+        primary_skill_slug: "apply-product-rule-for-counting",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Calculate",
+        mark_value: 2,
+        template_id: "indices-and-counting",
+        template_params_json: { m, n, p, seed },
+        prompt_markdown: `A café menu offers ${m} starters, ${n} main courses, and ${p} desserts. How many different 3-course meal combinations are possible?`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Use the product rule for counting: multiply the number of choices for each independent stage (${m} × ${n} × ${p}).`,
+            expected_expression: String(m * n),
+            flawed_explanation: `Add the menu options together: ${m} + ${n} + ${p} = ${sumAll}.`,
+            is_flawed_step: true,
+            mistake_reason: "When combining independent stages, MULTIPLY the counts rather than adding them!",
+          },
+          {
+            step_number: 2,
+            explanation: `${m} × ${n} × ${p} = ${expected} combinations.`,
+            expected_expression: String(expected),
+            flawed_explanation: `Total = ${sumAll}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(expected), [
+          {
+            latex: String(sumAll),
+            misconception_tag: "added-choices-instead-of-multiplying",
+            feedback: "Multiply the choices at each stage (product rule), don't add them!",
+          },
+          {
+            latex: String(m * n),
+            misconception_tag: "forgot-third-stage",
+            feedback: `Don't forget to multiply by the ${p} dessert choices too!`,
+          },
+          {
+            latex: String(m * n + p),
+            misconception_tag: "added-last-stage",
+            feedback: "Multiply all three independent choice counts together.",
+          },
+        ]),
+        hint_principle: "Product rule for counting: multiply the number of options at each independent choice.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    if (difficulty === 2) {
+      const cases: Array<{ label: string; base: number; root: number; power: number; expected: number }> = [
+        { label: "8^(2/3)", base: 8, root: 2, power: 2, expected: 4 },
+        { label: "27^(2/3)", base: 27, root: 3, power: 2, expected: 9 },
+        { label: "16^(3/4)", base: 16, root: 2, power: 3, expected: 8 },
+        { label: "25^(3/2)", base: 25, root: 5, power: 3, expected: 125 },
+        { label: "64^(2/3)", base: 64, root: 4, power: 2, expected: 16 },
+      ];
+      const item = pick(rng, cases);
+
+      return {
+        id: `tpl-fracidx-${seed}`,
+        primary_skill_slug: "evaluate-negative-fractional-indices-and-surds",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Evaluate",
+        mark_value: 2,
+        template_id: "indices-and-counting",
+        template_params_json: { ...item, seed },
+        prompt_markdown: `Evaluate ${item.label} without a calculator.`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(item.expected),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Take the root from the denominator first, giving ${item.root}.`,
+            expected_expression: String(item.root),
+            flawed_explanation: `Multiply ${item.base} by the fraction in the power.`,
+            is_flawed_step: true,
+            mistake_reason: "A fractional index is a root and a power—never multiply the base by the exponent!",
+          },
+          {
+            step_number: 2,
+            explanation: `Raise ${item.root} to the power ${item.power}: ${item.root}^${item.power} = ${item.expected}.`,
+            expected_expression: String(item.expected),
+            flawed_explanation: `Result = ${Math.round(item.base * 0.5)}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(item.expected), [
+          {
+            latex: String(item.root),
+            misconception_tag: "forgot-numerator-power",
+            feedback: `You found the root (${item.root})—now raise it to the power ${item.power}!`,
+          },
+          {
+            latex: String(item.root * item.power),
+            misconception_tag: "multiplied-instead-of-power",
+            feedback: `Raise ${item.root} to the power ${item.power}, don't multiply ${item.root} × ${item.power}.`,
+          },
+          {
+            latex: String(item.base * item.power),
+            misconception_tag: "ignored-denominator-root",
+            feedback: "The denominator of a fractional index tells you which root to take first.",
+          },
+        ]),
+        hint_principle: "a^(m/n) = (ⁿ√a)^m: take the nth root first (denominator), then raise to the power m (numerator).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3: Negative integer index -> simplified_fraction
+    const base = pick(rng, [2, 3, 4, 5]);
+    const pow = base <= 3 ? pick(rng, [2, 3]) : 2;
+    const denom = base ** pow;
+    const expectedLatex = `\\frac{1}{${denom}}`;
+
+    return {
+      id: `tpl-negidx-${seed}`,
+      primary_skill_slug: "evaluate-negative-fractional-indices-and-surds",
+      secondary_skill_slugs: [],
+      question_type: "free_response",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Evaluate",
+      mark_value: 2,
+      template_id: "indices-and-counting",
+      template_params_json: { base, pow, denom, seed },
+      prompt_markdown: `Evaluate ${base}⁻${pow === 2 ? "²" : "³"} as a simplified fraction.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "simplified_fraction",
+        expected_latex: expectedLatex,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `A negative index means take the reciprocal: ${base}^(-${pow}) = 1 / (${base}^${pow}).`,
+          expected_expression: null,
+          flawed_explanation: `Make the result negative: −(${base}^${pow}) = −${denom}.`,
+          is_flawed_step: true,
+          mistake_reason: "A negative index gives the RECIPROCAL (1 over aⁿ), NOT a negative number!",
+        },
+        {
+          step_number: 2,
+          explanation: `Since ${base}^${pow} = ${denom}, the answer is 1/${denom}.`,
+          expected_expression: expectedLatex,
+          flawed_explanation: `Answer = −${denom}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(expectedLatex, [
+        {
+          latex: String(-denom),
+          misconception_tag: "treated-negative-index-as-negative-number",
+          feedback: "A negative power takes the reciprocal (1 / aⁿ)—it doesn't make the answer negative!",
+        },
+        {
+          latex: `\\frac{1}{${base * pow}}`,
+          misconception_tag: "multiplied-base-by-exponent",
+          feedback: `${base}^${pow} is ${denom}, not ${base} × ${pow}.`,
+        },
+        {
+          latex: String(-base * pow),
+          misconception_tag: "multiplied-by-negative-exponent",
+          feedback: "Use a⁻ⁿ = 1 / aⁿ rather than multiplying by −n.",
+        },
+      ]),
+      hint_principle: "Negative index rule: a⁻ⁿ = 1 / aⁿ (the reciprocal).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 19. Year 9: Expanding & Factorising Quadratics (expanded & factorised AST checks!)
+   */
+  "quadratic-expand-factorise": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const a = randInt(rng, 2, 6);
+    const b = randInt(rng, 1, 7);
+    const sum = a + b;
+    const prod = a * b;
+
+    if (difficulty <= 2) {
+      const signB = difficulty === 2 ? -1 : 1;
+      const bVal = b * signB;
+      const safeB = bVal === -a ? -(b + 1) : bVal;
+      const s = a + safeB;
+      const p = a * safeB;
+      const factorPrompt = `(x + ${a})(x ${safeB >= 0 ? `+ ${safeB}` : `− ${Math.abs(safeB)}`})`;
+      const midTerm = s === 0 ? "" : s === 1 ? "+x" : s === -1 ? "-x" : s > 0 ? `+${s}x` : `${s}x`;
+      const constTerm = p >= 0 ? `+${p}` : `${p}`;
+      const expectedLatex = `x^2${midTerm}${constTerm}`;
+
+      return {
+        id: `tpl-quad-exp-${seed}`,
+        primary_skill_slug: "expand-and-factorise-quadratics-and-triples",
+        secondary_skill_slugs: [],
+        question_type: "free_response",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Expand and simplify",
+        mark_value: 2,
+        template_id: "quadratic-expand-factorise",
+        template_params_json: { a, safeB, s, p, seed },
+        prompt_markdown: `Expand and simplify: ${factorPrompt}`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "expanded",
+          expected_latex: expectedLatex,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Multiply every term in the first bracket by every term in the second: x² + ${safeB >= 0 ? `${safeB}x` : `(${safeB}x)`} + ${a}x + (${p}).`,
+            expected_expression: null,
+            flawed_explanation: `Square x and multiply the numbers only: x² ${constTerm}.`,
+            is_flawed_step: true,
+            mistake_reason: "Don't forget the middle cross-terms (Outer + Inner in FOIL)!",
+          },
+          {
+            step_number: 2,
+            explanation: `Collect the x terms (${a} + ${safeB} = ${s}) to get ${expectedLatex.replace(/\+/g, " + ").replace(/-/g, " − ")}.`,
+            expected_expression: expectedLatex,
+            flawed_explanation: `Result: x² ${constTerm}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(expectedLatex, [
+          {
+            latex: `x^2${constTerm}`,
+            misconception_tag: "omitted-middle-term-expanding",
+            feedback: "You missed the middle x term! Multiply all 4 pairs (FOIL).",
+          },
+          {
+            latex: `x^2+${Math.abs(a) + Math.abs(safeB)}x+${Math.abs(a) + Math.abs(safeB)}`,
+            misconception_tag: "added-constants-instead-of-multiplying",
+            feedback: "The constant term is the PRODUCT of the two numbers, not their sum!",
+          },
+          {
+            latex: `2x${midTerm}${constTerm}`,
+            misconception_tag: "x-times-x-as-2x",
+            feedback: "x × x is x², not 2x!",
+          },
+        ]),
+        hint_principle: "Multiply all four pairs (FOIL) and collect the like x terms: (x + a)(x + b) = x² + (a + b)x + ab.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3: Factorise monic quadratic x^2 + sum*x + prod
+    const expectedLatex = `(x+${a})(x+${b})`;
+    return {
+      id: `tpl-quad-fac-${seed}`,
+      primary_skill_slug: "expand-and-factorise-quadratics-and-triples",
+      secondary_skill_slugs: [],
+      question_type: "free_response",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Factorise",
+      mark_value: 2,
+      template_id: "quadratic-expand-factorise",
+      template_params_json: { a, b, sum, prod, seed },
+      prompt_markdown: `Factorise fully: x² + ${sum}x + ${prod}`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "factorised",
+        expected_latex: expectedLatex,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Find two numbers that multiply to ${prod} and add to ${sum}: ${a} and ${b}.`,
+          expected_expression: null,
+          flawed_explanation: `Pick ${sum} and ${prod} directly inside the brackets: (x + ${sum})(x + ${prod}).`,
+          is_flawed_step: true,
+          mistake_reason: "Find two numbers whose PRODUCT is the constant term and whose SUM is the x coefficient.",
+        },
+        {
+          step_number: 2,
+          explanation: `Write as a product of two brackets: (x + ${a})(x + ${b}).`,
+          expected_expression: expectedLatex,
+          flawed_explanation: `(x + ${sum})(x + ${prod}).`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(expectedLatex, [
+        {
+          latex: `(x+${sum})(x+${prod})`,
+          misconception_tag: "put-b-and-c-directly-in-brackets",
+          feedback: `Find two numbers that multiply to ${prod} and add to ${sum}.`,
+        },
+        {
+          latex: `(x-${a})(x-${b})`,
+          misconception_tag: "sign-error-factorising-quadratic",
+          feedback: "Both signs in the quadratic are positive, so both brackets use +.",
+        },
+        {
+          latex: `(x+${a + 1})(x+${b})`,
+          misconception_tag: "wrong-factor-pair",
+          feedback: `Check your factor pair: their product must equal ${prod} and sum must equal ${sum}.`,
+        },
+      ]),
+      hint_principle: "For x² + bx + c, find two numbers that multiply to c and add to b.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 20. Year 9: Rearranging Formulae (Changing the Subject — algebraic check!)
+   */
+  "rearrange-linear-formula": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const a = randInt(rng, 2, 7);
+    const b = randInt(rng, 2, 9);
+    const isPlus = difficulty === 1 ? true : rng() > 0.5;
+    const eqPrompt = `y = ${a}x ${isPlus ? "+" : "−"} ${b}`;
+    const expectedLatex = `\\frac{y${isPlus ? "-" : "+"}${b}}{${a}}`;
+    const prettyAns = `(y ${isPlus ? "−" : "+"} ${b}) / ${a}`;
+
+    return {
+      id: `tpl-rearr-${seed}`,
+      primary_skill_slug: "rearrange-formulae-including-powers-roots",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Rearrange",
+      mark_value: 2,
+      template_id: "rearrange-linear-formula",
+      template_params_json: { a, b, isPlus, seed },
+      prompt_markdown: `Make x the subject of the formula: ${eqPrompt}`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "algebraic",
+        expected_latex: expectedLatex,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `${isPlus ? "Subtract" : "Add"} ${b} on both sides: y ${isPlus ? "−" : "+"} ${b} = ${a}x.`,
+          expected_expression: `y${isPlus ? "-" : "+"}${b}`,
+          flawed_explanation: `Divide y by ${a} only, leaving ${b} untouched: x = y/${a} ${isPlus ? "−" : "+"} ${b}.`,
+          is_flawed_step: true,
+          mistake_reason: `Clear the constant term (${isPlus ? `+ ${b}` : `− ${b}`}) first, or divide EVERY term by ${a}!`,
+        },
+        {
+          step_number: 2,
+          explanation: `Divide both sides by ${a}: x = ${prettyAns}.`,
+          expected_expression: expectedLatex,
+          flawed_explanation: `x = y/${a} ${isPlus ? "−" : "+"} ${b}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(expectedLatex, [
+        {
+          latex: `\\frac{y${isPlus ? "+" : "-"}${b}}{${a}}`,
+          misconception_tag: "wrong-inverse-sign-rearranging",
+          feedback: `Use the inverse operation to move ${b} to the other side!`,
+        },
+        {
+          latex: `\\frac{y}{${a}}${isPlus ? "-" : "+"}${b}`,
+          misconception_tag: "divided-only-first-term",
+          feedback: `Divide the ENTIRE side (y ${isPlus ? "−" : "+"} ${b}) by ${a}, not just y!`,
+        },
+        {
+          latex: `${a}(y${isPlus ? "-" : "+"}${b})`,
+          misconception_tag: "multiplied-instead-of-divided",
+          feedback: `To undo multiplying by ${a}, divide by ${a}.`,
+        },
+      ]),
+      hint_principle: "Undo operations in reverse order (just like solving an equation): clear +/− terms first, then divide.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 21. Year 9: Right-Angled Trigonometry (SOHCAHTOA — uses right_triangle SVG!)
+   */
+  "sohcahtoa-trig": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const angle = pick(rng, [25, 30, 35, 40, 50, 55, 60]);
+    const rad = (angle * Math.PI) / 180;
+    const hyp = randInt(rng, 8, 18);
+    const useSin = difficulty === 1 ? true : rng() > 0.5;
+    const rawExpected = useSin ? hyp * Math.sin(rad) : hyp * Math.cos(rad);
+    const expected = Number(rawExpected.toFixed(1));
+    const wrongTrig = Number(
+      (useSin ? hyp * Math.cos(rad) : hyp * Math.sin(rad)).toFixed(1)
+    );
+    const wrongDivide = Number(
+      (useSin ? hyp / Math.sin(rad) : hyp / Math.cos(rad)).toFixed(1)
+    );
+    const wrongTan = Number((hyp * Math.tan(rad)).toFixed(1));
+
+    const ratioName = useSin ? "sin" : "cos";
+    const sideRole = useSin ? "opposite" : "adjacent";
+
+    return {
+      id: `tpl-trig-${seed}`,
+      primary_skill_slug: "right-angled-trigonometry-sides-angles",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 3,
+      template_id: "sohcahtoa-trig",
+      template_params_json: { angle, hyp, useSin, seed },
+      prompt_markdown: `In a right-angled triangle, the hypotenuse is ${hyp} cm and the angle at the base is ${angle}°. Calculate the length of the ${sideRole} side x (in cm), correct to 1 decimal place.`,
+      diagram_spec: {
+        type: "right_triangle",
+        params: {
+          height_label: useSin ? "x" : `${angle}°`,
+          base_label: useSin ? `${angle}°` : "x",
+          hypotenuse_label: `${hyp} cm`,
+        },
+      },
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        decimal_places: 1,
+        tolerance: 0.1,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Label O, A, H: we have H = ${hyp} cm and want ${sideRole[0].toUpperCase()} = x, so use ${ratioName}(${angle}°) = x / ${hyp}.`,
+          expected_expression: null,
+          flawed_explanation: `Use ${useSin ? "cos" : "sin"}(${angle}°) = x / ${hyp}.`,
+          is_flawed_step: true,
+          mistake_reason: `Remember SOHCAHTOA: Sin = O/H, Cos = A/H, Tan = O/A.`,
+        },
+        {
+          step_number: 2,
+          explanation: `Multiply both sides by ${hyp}: x = ${hyp} × ${ratioName}(${angle}°) ≈ ${rawExpected.toFixed(3)} → ${expected} cm (1 d.p.).`,
+          expected_expression: String(expected),
+          flawed_explanation: `x ≈ ${wrongTrig} cm.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(wrongTrig),
+          misconception_tag: "wrong-trig-ratio-sohcahtoa",
+          feedback: `Check SOHCAHTOA! ${useSin ? "Opposite & Hypotenuse uses SIN" : "Adjacent & Hypotenuse uses COS"}.`,
+        },
+        {
+          latex: String(wrongDivide),
+          misconception_tag: "divided-instead-of-multiplied-trig",
+          feedback: `x is on top of the fraction (x / ${hyp}), so MULTIPLY by ${hyp}!`,
+        },
+        {
+          latex: String(wrongTan),
+          misconception_tag: "used-tan-with-hypotenuse",
+          feedback: "Tan uses Opposite and Adjacent—when you know the Hypotenuse, use Sin or Cos.",
+        },
+      ]),
+      hint_principle: "SOHCAHTOA: sin θ = O/H, cos θ = A/H, tan θ = O/A. Make sure your calculator is in DEG mode!",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 22. Year 9: Accuracy of Measures — Upper & Lower Bounds
+   */
+  "error-interval-bounds": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty === 1) {
+      const m = randInt(rng, 12, 45);
+      const askUpper = rng() > 0.5;
+      const expected = askUpper ? m + 0.5 : m - 0.5;
+      const opposite = askUpper ? m - 0.5 : m + 0.5;
+
+      return {
+        id: `tpl-bound-int-${seed}`,
+        primary_skill_slug: "error-intervals-and-sectors",
+        secondary_skill_slugs: [],
+        question_type: "free_response",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Find",
+        mark_value: 1,
+        template_id: "error-interval-bounds",
+        template_params_json: { m, askUpper, seed },
+        prompt_markdown: `A ribbon has length ${m} cm, rounded to the nearest centimetre. Write down the ${
+          askUpper ? "upper" : "lower"
+        } bound of its length (in cm).`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          unit: "cm",
+          require_unit: false,
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Halve the rounding unit (1 cm ÷ 2 = 0.5 cm).`,
+            expected_expression: "0.5",
+            flawed_explanation: `Use 0.4 cm (since .4 rounds down and .5 rounds up).`,
+            is_flawed_step: true,
+            mistake_reason: "Even though 12.5 rounds up, the upper bound is ALWAYS written as +0.5 (strict inequality < 12.5), never .4 or .49!",
+          },
+          {
+            step_number: 2,
+            explanation: `${askUpper ? "Add" : "Subtract"} 0.5 cm: ${m} ${askUpper ? "+" : "−"} 0.5 = ${expected} cm.`,
+            expected_expression: String(expected),
+            flawed_explanation: `${askUpper ? m + 0.4 : m - 0.4} cm.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(expected), [
+          {
+            latex: String(askUpper ? m + 0.4 : m - 0.4),
+            misconception_tag: "wrote-point-4-instead-of-point-5",
+            feedback: "Upper/lower bounds always add or subtract HALF the degree of accuracy (0.5), never 0.4!",
+          },
+          {
+            latex: String(opposite),
+            misconception_tag: "swapped-upper-and-lower-bound",
+            feedback: `Check whether the question asks for the ${askUpper ? "upper (+0.5)" : "lower (−0.5)"} bound!`,
+          },
+          {
+            latex: String(askUpper ? m + 1 : m - 1),
+            misconception_tag: "forgot-to-halve-accuracy-unit",
+            feedback: "Halve the rounding unit (1 cm ÷ 2 = 0.5 cm) before adding/subtracting.",
+          },
+        ]),
+        hint_principle: "Bounds = rounded value ± (half the degree of accuracy). Never write .49 or .99 for an upper bound.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 2–3: Rounded to nearest 10 cm or 0.1 m -> upper/lower bound
+    const isTen = difficulty === 2;
+    const base = isTen ? randInt(rng, 4, 15) * 10 : Number((randInt(rng, 32, 88) / 10).toFixed(1));
+    const halfUnit = isTen ? 5 : 0.05;
+    const askUpper = rng() > 0.5;
+    const expected = Number((askUpper ? base + halfUnit : base - halfUnit).toFixed(2));
+    const opposite = Number((askUpper ? base - halfUnit : base + halfUnit).toFixed(2));
+
+    return {
+      id: `tpl-bound-adv-${seed}`,
+      primary_skill_slug: "error-intervals-and-sectors",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Find",
+      mark_value: 2,
+      template_id: "error-interval-bounds",
+      template_params_json: { base, halfUnit, askUpper, seed },
+      prompt_markdown: `A measurement is recorded as ${base}${isTen ? " cm, rounded to the nearest 10 cm" : " m, rounded to 1 decimal place"}. Find its ${
+        askUpper ? "upper" : "lower"
+      } bound.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 1e-6,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Half the degree of accuracy (${isTen ? "10" : "0.1"} ÷ 2) = ${halfUnit}.`,
+          expected_expression: String(halfUnit),
+          flawed_explanation: `Add/subtract the full rounding unit (${isTen ? "10" : "0.1"}).`,
+          is_flawed_step: true,
+          mistake_reason: "Always HALVE the rounding unit first before adding or subtracting!",
+        },
+        {
+          step_number: 2,
+          explanation: `${base} ${askUpper ? "+" : "−"} ${halfUnit} = ${expected}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `${Number((askUpper ? base + halfUnit * 2 : base - halfUnit * 2).toFixed(2))}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(opposite),
+          misconception_tag: "swapped-upper-and-lower-bound",
+          feedback: `Double-check whether you need the ${askUpper ? "upper" : "lower"} bound.`,
+        },
+        {
+          latex: String(Number((askUpper ? base + halfUnit * 2 : base - halfUnit * 2).toFixed(2))),
+          misconception_tag: "forgot-to-halve-accuracy-unit",
+          feedback: `Remember to halve ${isTen ? "10" : "0.1"} to get ${halfUnit}!`,
+        },
+        {
+          latex: String(Number((askUpper ? base + 0.5 : base - 0.5).toFixed(2))),
+          misconception_tag: "always-used-0-point-5",
+          feedback: `0.5 is only for nearest whole number—here half the accuracy unit is ${halfUnit}.`,
+        },
+      ]),
+      hint_principle: "Bounds = rounded value ± (½ × rounding unit).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 23. Year 9: Transformations — Vector Translations & Enlargements (coordinate check!)
+   */
+  "vector-translation-enlargement": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty <= 2) {
+      const x = randInt(rng, -4, 6);
+      const y = randInt(rng, -4, 6);
+      const dx = difficulty === 1 ? randInt(rng, 2, 6) : pick(rng, [-5, -4, -3, 3, 4, 5]);
+      const dy = difficulty === 1 ? randInt(rng, 1, 5) : pick(rng, [-5, -3, -2, 2, 4, 6]);
+      const nx = x + dx;
+      const ny = y + dy;
+      const expectedLatex = `(${nx}, ${ny})`;
+
+      return {
+        id: `tpl-trans-${seed}`,
+        primary_skill_slug: "perform-describe-transformations-and-constructions",
+        secondary_skill_slugs: [],
+        question_type: "free_response",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Find",
+        mark_value: 2,
+        template_id: "vector-translation-enlargement",
+        template_params_json: { x, y, dx, dy, seed },
+        prompt_markdown: `Point P(${x}, ${y}) is translated by the column vector (${dx} across, ${dy} up). Write the coordinates of its image P' in the form (x, y).`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "coordinate",
+          expected_latex: expectedLatex,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Add the horizontal shift to x: ${x} + (${dx}) = ${nx}.`,
+            expected_expression: String(nx),
+            flawed_explanation: `Subtract the vector instead of adding: (${x} − ${dx}, ${y} − ${dy}).`,
+            is_flawed_step: true,
+            mistake_reason: "To apply a translation vector, ADD its components to the original coordinates!",
+          },
+          {
+            step_number: 2,
+            explanation: `Add the vertical shift to y: ${y} + (${dy}) = ${ny}, giving P'${expectedLatex}.`,
+            expected_expression: expectedLatex,
+            flawed_explanation: `P'(${x - dx}, ${y - dy}).`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(expectedLatex, [
+          {
+            latex: `(${x - dx}, ${y - dy})`,
+            misconception_tag: "subtracted-translation-vector",
+            feedback: "Add the translation vector components to (x, y)—don't subtract them!",
+          },
+          {
+            latex: `(${x + dy}, ${y + dx})`,
+            misconception_tag: "swapped-vector-x-and-y",
+            feedback: "Top number moves x (left/right); bottom number moves y (up/down).",
+          },
+          {
+            latex: `(${ny}, ${nx})`,
+            misconception_tag: "swapped-coordinate-order",
+            feedback: "Coordinates are always written (x, y) — along the corridor, up the stairs!",
+          },
+        ]),
+        hint_principle: "Translation by vector (a, b) moves point (x, y) to (x + a, y + b).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3: Enlargement from origin (including negative scale factor!)
+    const x = pick(rng, [-3, -2, 2, 3, 4]);
+    const y = pick(rng, [-4, -2, 1, 3, 5]);
+    const k = pick(rng, [-2, -3, 2, 3]);
+    const nx = x * k;
+    const ny = y * k;
+    const expectedLatex = `(${nx}, ${ny})`;
+
+    return {
+      id: `tpl-enlarge-${seed}`,
+      primary_skill_slug: "perform-describe-transformations-and-constructions",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Find",
+      mark_value: 2,
+      template_id: "vector-translation-enlargement",
+      template_params_json: { x, y, k, seed },
+      prompt_markdown: `Point A(${x}, ${y}) is enlarged by scale factor ${k} with centre of enlargement (0, 0). Write the coordinates of A' in the form (x, y).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "coordinate",
+        expected_latex: expectedLatex,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `From the origin (0, 0), multiply both coordinates by scale factor ${k}: x' = ${x} × (${k}) = ${nx}.`,
+          expected_expression: String(nx),
+          flawed_explanation: `Add ${k} to each coordinate: (${x + k}, ${y + k}).`,
+          is_flawed_step: true,
+          mistake_reason: "Enlargement MULTIPLIES distances from the centre by the scale factor—never adds!",
+        },
+        {
+          step_number: 2,
+          explanation: `Multiply y by ${k}: y' = ${y} × (${k}) = ${ny}, giving A'${expectedLatex}.`,
+          expected_expression: expectedLatex,
+          flawed_explanation: `A'(${x + k}, ${y + k}).`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(expectedLatex, [
+        {
+          latex: `(${x + k}, ${y + k})`,
+          misconception_tag: "added-scale-factor-instead-of-multiplying",
+          feedback: "Multiply coordinates by the scale factor rather than adding it!",
+        },
+        {
+          latex: `(${-nx}, ${-ny})`,
+          misconception_tag: "sign-error-negative-enlargement",
+          feedback: "Watch the sign of the scale factor—a negative scale factor inverts the point through the origin.",
+        },
+        {
+          latex: `(${ny}, ${nx})`,
+          misconception_tag: "swapped-coordinate-order",
+          feedback: "Keep coordinates in (x, y) order!",
+        },
+      ]),
+      hint_principle: "Enlargement from (0, 0) by scale factor k maps (x, y) → (kx, ky).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+};
+
+export function generateFromTemplate(
+  templateId: string,
+  difficulty: DifficultyTier = 2,
+  seed?: number
+): GeneratedQuestion {
+  const gen = TEMPLATE_REGISTRY[templateId];
+  if (!gen) {
+    throw new Error(`Unknown template_id: "${templateId}"`);
+  }
+  return gen(difficulty, seed);
+}
+
+export function listTemplateIds(): string[] {
+  return Object.keys(TEMPLATE_REGISTRY);
+}

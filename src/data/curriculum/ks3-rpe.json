@@ -1,0 +1,229 @@
+{
+  "subject": {
+    "slug": "ks3-rpe",
+    "name": "Religion, Philosophy & Ethics",
+    "short_name": "RPE",
+    "tree_layout_type": "thematic_clusters",
+    "phase": "phase_2",
+    "school": "TGGS",
+    "description": "TGGS KS3 Religion, Philosophy & Ethics (Years 7–8) transitioning into compulsory GCSE Religious Studies in Year 9 (Crime & Punishment, Christian Beliefs, Human Rights, Jewish Beliefs).",
+    "strands": [
+      "World Religions & Worldviews",
+      "Philosophy & Ethics",
+      "GCSE RS Bridge"
+    ],
+    "sources": [
+      "docs/curriculum/tggs/text/subjectreks3.md",
+      "docs/curriculum/tggs/assessment criteria/Y7 - Religion Philosophy & Ethics Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y8 - Religion Philosophy & Ethics Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y9 - Religion Philosophy & Ethics Assessment Criteria.pdf"
+    ]
+  },
+  "topics": [
+    {
+      "slug": "y7-rpe-a-to-z-and-sikhi",
+      "title": "A–Z of Religion & Sikhi Beliefs and Practices",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn–Spring",
+      "order_index": 1,
+      "strand": "World Religions & Worldviews",
+      "recap_markdown": "Build foundational religious, philosophical, and ethical vocabulary, then explore how **Sikhi** teachings on **equality and selfless service (sewa)** — including the **langar**, **5 Ks**, and Guru Granth Sahib — are lived out in the UK today.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": ["y7-rpe-jesus-and-non-religious"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "sikhi-equality-and-sewa",
+          "prompt": "How does the Sikh practice of langar demonstrate core Sikhi teachings?",
+          "answer": "Everyone sits together on the floor sharing a free vegetarian meal regardless of caste, gender, wealth, or faith, putting equality and sewa (selfless service) into daily action.",
+          "worked_example": "Connect beliefs (Ik Onkar — one God) directly to practices (langar, sewa)."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "explain-sikhi-beliefs-in-practice",
+          "description": "Use key RPE terminology and explain how Sikhi teachings on equality and service shape UK Sikh practice.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["sikhi-equality-and-sewa"],
+          "misconception_tags": ["described-practice-without-linking-to-belief"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-rpe-jesus-and-non-religious",
+      "title": "Life & Teachings of Jesus and Non-Religious Worldviews",
+      "year_group": 7,
+      "school_term": "Year 7 Summer",
+      "order_index": 2,
+      "strand": "World Religions & Worldviews",
+      "recap_markdown": "Compare Christian and non-Christian perspectives on the **life and teachings of Jesus** (parables, agape, forgiveness), alongside **non-religious worldviews** (**Atheism, Agnosticism, Humanism**) and how people find meaning without faith.",
+      "prerequisite_slugs": ["y7-rpe-a-to-z-and-sikhi"],
+      "confusable_with_slugs": ["y8-rpe-truth-and-morality"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "atheism-agnosticism-humanism",
+          "prompt": "Distinguish between atheism, agnosticism, and humanism.",
+          "answer": "Atheism is disbelief in gods; agnosticism holds that God's existence is unknown/unknowable; humanism is a positive worldview grounded in reason, empathy, science, and human welfare without supernatural belief.",
+          "worked_example": "Both Christian ethics (Golden Rule) and Humanism value compassion, though from different foundations."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "compare-christian-and-non-religious-views",
+          "description": "Explain Christian and non-Christian views of Jesus and compare religious vs non-religious worldviews respectfully.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["atheism-agnosticism-humanism"],
+          "misconception_tags": ["assumed-atheists-have-no-moral-framework"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-rpe-truth-and-morality",
+      "title": "What Is Truth? & Moral Decision-Making",
+      "year_group": 8,
+      "school_term": "Year 8 Autumn",
+      "order_index": 3,
+      "strand": "Philosophy & Ethics",
+      "recap_markdown": "Investigate epistemology (**Plato's Cave, Descartes**, empirical science vs religious truth) and ethical frameworks (**religious & non-religious moral decision-making** — duty, consequences/utilitarianism, conscience, scripture).",
+      "prerequisite_slugs": ["y7-rpe-jesus-and-non-religious"],
+      "confusable_with_slugs": ["y8-rpe-buddhism-god-arguments"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "absolute-vs-relative-morality",
+          "prompt": "How does absolute morality differ from relative (situational/utilitarian) morality?",
+          "answer": "Absolute morality holds that certain actions are always right or wrong regardless of context; relative morality weighs the situation or outcomes (e.g. greatest happiness for the greatest number).",
+          "worked_example": "Apply both religious and secular ethical theories to a real moral dilemma."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "philosophical-argument-truth-and-ethics",
+          "description": "Evaluate philosophical theories of truth (Plato, Descartes, science/religion) and apply ethical frameworks to dilemmas.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["absolute-vs-relative-morality"],
+          "misconception_tags": ["stated-personal-opinion-without-reasoned-justification"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-rpe-buddhism-god-arguments",
+      "title": "Buddhist Beliefs (Organ Donation) & Arguments for God's Existence",
+      "year_group": 8,
+      "school_term": "Year 8 Spring",
+      "order_index": 4,
+      "strand": "Philosophy & Ethics",
+      "recap_markdown": "Apply **Buddhist beliefs** (compassion/karuna, non-harm/ahimsa, rebirth) to **organ donation**, evaluate classic **philosophical arguments for and against God's existence** (Design, First Cause, Problem of Evil), and conduct an independent study on a minor religion/cult.",
+      "prerequisite_slugs": ["y8-rpe-truth-and-morality"],
+      "confusable_with_slugs": ["y8-rpe-truth-and-morality"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "design-causation-and-problem-of-evil",
+          "prompt": "Summarise the Design Argument and the Problem of Evil.",
+          "answer": "Design (Teleological) Argument: complex order in the universe implies an intelligent designer (God). Problem of Evil: challenges how an all-loving, all-powerful God coexists with widespread suffering.",
+          "worked_example": "A strong evaluation states the argument, offers a counter-argument (e.g. evolution or free will), and reaches a justified conclusion."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "evaluate-buddhist-ethics-and-theism-arguments",
+          "description": "Apply Buddhist teachings to organ donation and evaluate arguments for and against the existence of God.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["design-causation-and-problem-of-evil"],
+          "misconception_tags": ["listed-arguments-without-evaluating-strength"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-rpe-islam-uk-environment",
+      "title": "Being a Muslim in the UK & Environment / Animal Rights",
+      "year_group": 8,
+      "school_term": "Year 8 Summer",
+      "order_index": 5,
+      "strand": "World Religions & Worldviews",
+      "recap_markdown": "Explore the **benefits and challenges of being a Muslim in the UK** (co-written by TGGS Muslim students) alongside **religious and ethical attitudes to the environment and animal rights** (stewardship, dominion, khalifah, ahimsa).",
+      "prerequisite_slugs": ["y7-rpe-a-to-z-and-sikhi"],
+      "confusable_with_slugs": ["y9-rpe-gcse-human-rights-judaism"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "stewardship-vs-dominion",
+          "prompt": "Contrast stewardship (and Islamic khalifah) with dominion regarding the environment.",
+          "answer": "Stewardship / khalifah teaches humans are caretakers accountable to God for protecting creation; dominion stresses human authority over nature, which can be interpreted responsibly or exploitatively.",
+          "worked_example": "Connect stewardship beliefs to practical action on climate change and animal welfare."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "british-muslim-perspectives-and-environmental-ethics",
+          "description": "Explain lived Muslim experiences in the UK and evaluate religious/secular views on environmental & animal rights.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["stewardship-vs-dominion"],
+          "misconception_tags": ["treated-all-followers-of-a-religion-as-holding-one-view"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-rpe-gcse-crime-and-christianity",
+      "title": "GCSE RS: Crime & Punishment and Christian Beliefs",
+      "year_group": 9,
+      "school_term": "Year 9 Autumn (GCSE Start)",
+      "order_index": 6,
+      "strand": "GCSE RS Bridge",
+      "gcse_bridge": true,
+      "recap_markdown": "GCSE Religious Studies start: **Crime & Punishment** (causes of crime, aims of punishment — retribution, deterrence, reformation, prison, corporal & capital punishment) and **Christian Beliefs** (nature of God, Trinity, problem of evil, Incarnation, Crucifixion, Resurrection, salvation & afterlife).",
+      "prerequisite_slugs": ["y7-rpe-jesus-and-non-religious", "y8-rpe-buddhism-god-arguments"],
+      "confusable_with_slugs": ["y9-rpe-gcse-human-rights-judaism"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "aims-of-punishment-and-christian-salvation",
+          "prompt": "Define the three GCSE aims of punishment: retribution, deterrence, and reformation.",
+          "answer": "Retribution: making the offender pay proportionally; Deterrence: putting off the offender/others from crime; Reformation: helping the offender change behaviour and reintegrate.",
+          "worked_example": "Support GCSE evaluation essays with scripture/sources of wisdom and contrasting religious & secular perspectives."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "gcse-rs-crime-and-christian-beliefs-eval",
+          "description": "Explain Christian beliefs with sources of authority and write structured GCSE evaluation essays on Crime & Punishment.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["aims-of-punishment-and-christian-salvation"],
+          "misconception_tags": ["omitted-sources-of-wisdom-in-gcse-answers"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-rpe-gcse-human-rights-judaism",
+      "title": "GCSE RS: Human Rights, Social Justice & Jewish Beliefs",
+      "year_group": 9,
+      "school_term": "Year 9 Spring–Summer (GCSE Start)",
+      "order_index": 7,
+      "strand": "GCSE RS Bridge",
+      "gcse_bridge": true,
+      "recap_markdown": "**Human Rights & Social Justice** (prejudice, discrimination, wealth, poverty, exploitation, charity) and **Jewish Beliefs** (monotheism, Shekhinah, covenants with Abraham & Moses, **mitzvot**, **Pikuach Nefesh** / sanctity of life, Messiah, afterlife).",
+      "prerequisite_slugs": ["y8-rpe-islam-uk-environment", "y9-rpe-gcse-crime-and-christianity"],
+      "confusable_with_slugs": ["y9-rpe-gcse-crime-and-christianity"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "pikuach-nefesh-and-covenants",
+          "prompt": "What is Pikuach Nefesh in Judaism, and why are the Covenants with Abraham and Moses central?",
+          "answer": "Pikuach Nefesh is the duty to save a human life, which overrides almost all other religious laws (mitzvot). The Covenants establish the special relationship and moral laws (Torah) between God and the Jewish people.",
+          "worked_example": "Link Jewish teachings on tzedakah (charity/justice) to tackling poverty and exploitation."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "gcse-rs-human-rights-and-jewish-beliefs",
+          "description": "Explain Jewish beliefs and evaluate human rights, social justice, and wealth/poverty issues to GCSE standard.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["pikuach-nefesh-and-covenants"],
+          "misconception_tags": ["confused-christian-and-jewish-views-of-messiah-and-afterlife"]
+        }
+      ]
+    }
+  ]
+}

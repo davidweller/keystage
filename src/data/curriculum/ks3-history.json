@@ -1,0 +1,271 @@
+{
+  "subject": {
+    "slug": "ks3-history",
+    "name": "History",
+    "short_name": "History",
+    "tree_layout_type": "timeline_spine",
+    "phase": "phase_2",
+    "school": "TGGS",
+    "description": "TGGS KS3 History (Years 7–9): Chronological spine from 1066 to the 1960s, local Torbay/Devon links, PETAL analytical writing, NOP source evaluation, and early GCSE start (Richard & John 1189–1216).",
+    "strands": [
+      "Medieval & Early Modern",
+      "Modern Britain & Empire",
+      "20th Century World",
+      "GCSE Bridge"
+    ],
+    "sources": [
+      "docs/curriculum/tggs/text/subjecthistoryks3.md",
+      "docs/curriculum/tggs/text/subjecthistory.md",
+      "docs/curriculum/tggs/assessment criteria/Y7 - History Assessment Criteria.pdf",
+      "docs/curriculum/tggs/files/History - History Skills Poster.pdf"
+    ]
+  },
+  "topics": [
+    {
+      "slug": "y7-hist-skills-medieval-england",
+      "title": "Historical Skills & Medieval England (1066–1485)",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn–Spring",
+      "order_index": 1,
+      "strand": "Medieval & Early Modern",
+      "recap_markdown": "Begin with historical enquiry (**Tollund Man**, primary vs secondary sources, **NOP**). Trace the **Norman Conquest (1066)**, castles (local link: **Totnes Castle**), the **Medieval Church**, **Magna Carta (1215)**, Parliament, the **Peasants' Revolt (1381)**, Scotland/Wales, and medieval women.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": ["y7-hist-tudors"],
+      "reference_materials": [
+        {
+          "material_type": "historical_source",
+          "title": "Tollund Man Investigation & Totnes Castle Local Study",
+          "author_or_source": "TGGS History Enquiry Pack"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "source-nop-and-petal",
+          "prompt": "What do NOP (for source analysis) and PETAL (for extended writing) stand for?",
+          "answer": "NOP: Nature, Origin, Purpose (evaluated alongside content and contextual knowledge for usefulness/reliability). PETAL: Point, Evidence, Technique/Explanation, Analysis, Link.",
+          "worked_example": "A biased source is NOT useless — it is still useful for showing the author's attitude or propaganda aims."
+        },
+        {
+          "slug": "magna-carta-significance",
+          "prompt": "Why was Magna Carta (1215) historically significant for monarchy and governance?",
+          "answer": "It established the principle that even the King was subject to the law, laying early foundations for baronial/parliamentary checks on royal power.",
+          "worked_example": "Connect 1066 feudal control → 1215 Magna Carta → emergence of Parliament."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "medieval-sources-chronology-and-petal",
+          "description": "Sequence 1066–1485 chronology, evaluate source usefulness using NOP + context, and construct PETAL causation paragraphs.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["source-nop-and-petal", "magna-carta-significance"],
+          "misconception_tags": ["dismissed-biased-source-as-useless", "listed-events-without-explaining-causation"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-hist-tudors",
+      "title": "Tudor England (1485–1603)",
+      "year_group": 7,
+      "school_term": "Year 7 Spring–Summer",
+      "order_index": 2,
+      "strand": "Medieval & Early Modern",
+      "recap_markdown": "Explore the **Tudor religious rollercoaster** (Henry VIII's Break with Rome, Dissolution of the Monasteries — local link: **Torre Abbey**, Edward VI, Mary I, Elizabeth I's Religious Settlement), **Mary Queen of Scots**, **Sir Francis Drake & the Spanish Armada (1588)**, Tudor Crime & Punishment, female monarchs, and **multiculturalism in Tudor England**.",
+      "prerequisite_slugs": ["y7-hist-skills-medieval-england"],
+      "confusable_with_slugs": ["y8-hist-stuarts-hanoverians"],
+      "reference_materials": [
+        {
+          "material_type": "historical_source",
+          "title": "Torre Abbey & Spanish Armada Local Devon Sources",
+          "author_or_source": "Torbay / Devon Local History"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "tudor-reformation-shifts",
+          "prompt": "Outline the major religious shifts across Henry VIII, Edward VI, Mary I, and Elizabeth I.",
+          "answer": "Henry VIII broke from Rome (Catholic doctrine, Royal Supremacy); Edward VI made England strongly Protestant; Mary I restored Catholicism; Elizabeth I created the Protestant Middle Way (1559 Religious Settlement).",
+          "worked_example": "Dissolution of monasteries closed Torre Abbey and transferred Church wealth to the Crown."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "tudor-change-continuity-and-interpretations",
+          "description": "Analyse religious change and continuity, evaluate Tudor interpretations (e.g. Mary I / Elizabeth I), and support judgements with evidence.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["tudor-reformation-shifts"],
+          "misconception_tags": ["assumed-henry-viii-was-fully-protestant", "confused-catholic-and-protestant-practices"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-hist-stuarts-hanoverians",
+      "title": "Stuarts & Hanoverians: Britain & the Monarchy (1603–1837)",
+      "year_group": 8,
+      "school_term": "Year 8 Autumn",
+      "order_index": 3,
+      "strand": "Medieval & Early Modern",
+      "recap_markdown": "Track the power struggle between Crown and Parliament: **Gunpowder Plot (1605)**, causes and events of the **English Civil War** & execution of Charles I, the **Witchcraze** (prejudice against women), the **Glorious Revolution (1688 — Brixham landing of William of Orange!)**, **Act of Union (1707)**, and **Pocahontas & Indigenous encounters**.",
+      "prerequisite_slugs": ["y7-hist-tudors"],
+      "confusable_with_slugs": ["y7-hist-tudors"],
+      "reference_materials": [
+        {
+          "material_type": "historical_source",
+          "title": "William of Orange Landing at Brixham (1688) & Civil War Pamphlets",
+          "author_or_source": "Torbay Local History & 17th-Century Sources"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "civil-war-and-glorious-revolution",
+          "prompt": "How did the balance of power between Monarchy and Parliament shift between 1603 and 1689?",
+          "answer": "Charles I's belief in Divine Right triggered Civil War and regicide (1649); after the Restoration, the 1688 Glorious Revolution and 1689 Bill of Rights established constitutional monarchy with Parliament supreme.",
+          "worked_example": "William of Orange landed at Brixham in November 1688 before taking the throne jointly with Mary II."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "evaluate-causation-and-conflicting-interpretations",
+          "description": "Weigh religious, political, and economic causes of the Civil War and evaluate conflicting historical interpretations (e.g. Cromwell, Witchcraze).",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["civil-war-and-glorious-revolution"],
+          "misconception_tags": ["treated-civil-war-as-single-cause-event"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-hist-victorian-empire-slavery",
+      "title": "Victorian Britain, Industrial Revolution, Empire & Slavery",
+      "year_group": 8,
+      "school_term": "Year 8 Spring",
+      "order_index": 4,
+      "strand": "Modern Britain & Empire",
+      "recap_markdown": "Examine **Queen Victoria**, the **Industrial Revolution** (child labour — local visit: **Morwellham Quay**), **Chartists** & democracy, Victorian Crime & Punishment (**Jack the Ripper**), and the **British Empire & Transatlantic Slave Trade** (enslavement, resistance, abolition, and cultural legacies).",
+      "prerequisite_slugs": ["y8-hist-stuarts-hanoverians"],
+      "confusable_with_slugs": ["y8-hist-ww1"],
+      "reference_materials": [
+        {
+          "material_type": "historical_source",
+          "title": "Morwellham Quay Child Labour & Abolitionist Primary Sources",
+          "author_or_source": "Devon Heritage & 19th-Century Archives"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "industrialisation-and-abolition-factors",
+          "prompt": "Name multiple factors that drove the abolition of the British slave trade (1807) and slavery (1833).",
+          "answer": "Enslaved people's resistance and rebellions, Black and white abolitionist campaigning (e.g. Olaudah Equiano, William Wilberforce, mass petitions/boycotts), and changing economic profitability.",
+          "worked_example": "Avoid attributing abolition to any single individual — evaluate how resistance, campaigning, and economics interacted."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "victorian-sources-and-ethical-judgements",
+          "description": "Analyse usefulness/limitations of Victorian & Empire primary sources and form balanced, evidence-backed PETAL judgements.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["industrialisation-and-abolition-factors"],
+          "misconception_tags": ["single-person-explanation-for-abolition"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-hist-ww1",
+      "title": "The First World War (1914–1918)",
+      "year_group": 8,
+      "school_term": "Year 8 Summer",
+      "order_index": 5,
+      "strand": "20th Century World",
+      "recap_markdown": "Investigate life on the Western Front and the **Home Front** (changing roles of women, rationing, propaganda) alongside the diverse political and moral stances of **Conscientious Objectors**.",
+      "prerequisite_slugs": ["y8-hist-victorian-empire-slavery"],
+      "confusable_with_slugs": ["y9-hist-ww2-20th-century"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "ww1-home-front-and-conscientious-objectors",
+          "prompt": "Who were Conscientious Objectors in WWI, and how did the war reshape women's work on the Home Front?",
+          "answer": "Conscientious Objectors refused military combat on religious, moral, or political grounds (some took non-combatant stretcher-bearer roles; absolutists faced prison). Women stepped into munitions, farming, transport, and nursing, strengthening arguments for suffrage.",
+          "worked_example": "Use soldiers' letters alongside official newspapers to evaluate how censorship shaped public views."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "ww1-primary-sources-and-perspectives",
+          "description": "Make supported inferences from WWI primary sources and explain differing wartime perspectives in extended writing.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["ww1-home-front-and-conscientious-objectors"],
+          "misconception_tags": ["assumed-all-ww1-experiences-were-identical"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-hist-ww2-20th-century",
+      "title": "WWII, The Holocaust, Suffragettes & US Civil Rights (to 1960s)",
+      "year_group": 9,
+      "school_term": "Year 9 Autumn",
+      "order_index": 6,
+      "strand": "20th Century World",
+      "recap_markdown": "Investigate **WWII** (artefacts, soldiers & Home Front, local D-Day links: **Slapton Sands & Torquay**, morality of the **Atomic Bombs**), **The Holocaust** (Nazi persecution & survivor testimony), **The Suffragettes** (Votes for Women), and **US Black Civil Rights** (**Rosa Parks, Jo Ann Robinson**, links to BLM).",
+      "prerequisite_slugs": ["y8-hist-ww1"],
+      "confusable_with_slugs": ["y8-hist-ww1"],
+      "reference_materials": [
+        {
+          "material_type": "historical_source",
+          "title": "Slapton Sands / Torquay D-Day Records & Holocaust Survivor Testimony",
+          "author_or_source": "Local Devon Archives & Generation2Generation"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "evaluating-historical-significance-and-interpretations",
+          "prompt": "How do historians evaluate whether an interpretation is convincing?",
+          "answer": "By testing its claims directly against detailed contextual knowledge (corroborating evidence and counter-evidence) and explaining WHY historians reach differing views based on focus, sources, or time period.",
+          "worked_example": "Compare Suffragist (NUWSS) peaceful campaigning vs Suffragette (WSPU) militancy alongside WWI work."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "20th-century-interpretations-and-significance",
+          "description": "Evaluate historical interpretations, artefacts, and significance across WWII, the Holocaust, Suffragettes, and US Civil Rights.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["evaluating-historical-significance-and-interpretations"],
+          "misconception_tags": ["judged-interpretation-convincing-purely-by-author-bias-not-context"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-hist-gcse-richard-and-john",
+      "title": "GCSE History: Reigns of King Richard I & King John (1189–1216)",
+      "year_group": 9,
+      "school_term": "Year 9 Spring–Summer (GCSE Start)",
+      "order_index": 7,
+      "strand": "GCSE Bridge",
+      "gcse_bridge": true,
+      "recap_markdown": "Early start on GCSE History (1189–1216): medieval kingship & feudal government, the **Third Crusade** & ethics of Christian–Muslim relations, **antisemitism & pogroms in medieval England**, taxation/loss of Normandy, the **Medieval Church & Interdict**, and baronial rebellion leading to **Magna Carta (1215)**.",
+      "prerequisite_slugs": ["y7-hist-skills-medieval-england", "y9-hist-ww2-20th-century"],
+      "confusable_with_slugs": ["y7-hist-skills-medieval-england"],
+      "reference_materials": [
+        {
+          "material_type": "historical_source",
+          "title": "Magna Carta Clauses (1215) & Medieval Chronicles (Richard & John)",
+          "author_or_source": "GCSE British Depth Study 1189–1216"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "richard-vs-john-kingship",
+          "prompt": "Why did King John face open baronial rebellion by 1215 compared with Richard I?",
+          "answer": "John lost Normandy (1204) despite heavy scutage/taxation, clashed bitterly with Pope Innocent III (Interdict & excommunication), alienated barons via arbitrary justice/favourites, and lacked Richard's military prestige.",
+          "worked_example": "Link financial strain from Richard's ransom/crusade directly to the tax crisis John inherited."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "gcse-depth-study-richard-and-john-essays",
+          "description": "Write GCSE-standard key-feature descriptions and sustained evaluative PETAL essays on kingship, Crusades, Church, and Magna Carta.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["richard-vs-john-kingship"],
+          "misconception_tags": ["oversimplified-good-king-richard-vs-bad-king-john"]
+        }
+      ]
+    }
+  ]
+}

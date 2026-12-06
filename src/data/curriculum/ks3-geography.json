@@ -1,0 +1,478 @@
+{
+  "subject": {
+    "slug": "ks3-geography",
+    "name": "Geography",
+    "short_name": "Geography",
+    "tree_layout_type": "thematic_clusters",
+    "phase": "phase_2",
+    "school": "TGGS",
+    "description": "TGGS KS3 Geography (Years 7–9): Physical and Human inter-relationships, Torbay fieldwork, OS map & TEA/PEEL skills, transitioning to AQA GCSE Geography (8035) in Year 9.",
+    "strands": [
+      "Physical Geography",
+      "Human Geography",
+      "Place Studies & Fieldwork",
+      "GCSE Bridge (AQA)"
+    ],
+    "sources": [
+      "docs/curriculum/tggs/text/subjectgeographyks3.md",
+      "docs/curriculum/tggs/text/subjectgeography.md",
+      "docs/curriculum/tggs/assessment criteria/Y7 - Geography Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y8 - Geography Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y9 - Geography Assessment Criteria.pdf",
+      "docs/curriculum/tggs/files/Geography - Geography Skills Poster.pdf"
+    ]
+  },
+  "topics": [
+    {
+      "slug": "y7-geog-fantastic-places",
+      "title": "Fantastic Places (Svalbard, Easter Island & Death Valley)",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn 1",
+      "order_index": 1,
+      "strand": "Place Studies & Fieldwork",
+      "recap_markdown": "Explore extreme physical and human environments (**Svalbard, Easter Island, Death Valley**), geomorphological processes (**waterfall formation**), population/resource pressures, atlas skills (latitude/longitude), **TEA** climate graph analysis, and **PEEL** paragraphs.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": ["y7-geog-life-in-the-freezer"],
+      "reference_materials": [
+        {
+          "material_type": "case_study",
+          "title": "Svalbard, Easter Island & Death Valley",
+          "author_or_source": "TGGS Y7 Geography"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "tea-graph-and-peel-structure",
+          "prompt": "What do TEA (for graphs) and PEEL (for geographical writing) stand for?",
+          "answer": "TEA: Trend (overall pattern), Evidence (specific data with units), Anomaly (outliers/exceptions). PEEL: Point, Evidence, Explanation, Link.",
+          "worked_example": "Always quote exact temperature (°C) and rainfall (mm) figures from climate graphs."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "atlas-location-climate-graphs-and-waterfalls",
+          "description": "Locate places using latitude/longitude, analyse climate graphs with TEA, and explain physical/human interactions via PEEL.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["tea-graph-and-peel-structure"],
+          "misconception_tags": ["described-graph-without-quoting-data-values", "swapped-latitude-and-longitude"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-geog-life-in-the-freezer",
+      "title": "Life in the Freezer (Antarctica)",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn 2",
+      "order_index": 2,
+      "strand": "Physical Geography",
+      "recap_markdown": "Investigate **Antarctica** — the last great wilderness: extreme polar climate, wildlife adaptations, scientific research vs tourism opportunities, **climate change** threats, and international protection (Antarctic Treaty).",
+      "prerequisite_slugs": ["y7-geog-fantastic-places"],
+      "confusable_with_slugs": ["y7-geog-fantastic-places"],
+      "reference_materials": [
+        {
+          "material_type": "case_study",
+          "title": "Antarctica: Opportunities, Challenges & Conservation",
+          "author_or_source": "TGGS Y7 Geography"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "antarctica-challenges-and-protection",
+          "prompt": "Why is Antarctica technically a desert, and how is it protected from exploitation?",
+          "answer": "Antarctica receives very little annual precipitation (cold air holds little moisture). The Antarctic Treaty bans military activity and mineral mining, restricting human presence to scientific research and regulated tourism.",
+          "worked_example": "Evaluate tourism by balancing environmental disturbance against raising global conservation awareness."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "evaluate-extreme-polar-environments",
+          "description": "Interpret polar maps/climate data and write balanced evaluative PEEL conclusions on Antarctica's future.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["antarctica-challenges-and-protection"],
+          "misconception_tags": ["confused-arctic-and-antarctica"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-geog-threatened-oceans",
+      "title": "Threatened Oceans (Coral Reefs & Marine Pollution)",
+      "year_group": 7,
+      "school_term": "Year 7 Spring 1",
+      "order_index": 3,
+      "strand": "Physical Geography",
+      "recap_markdown": "Linked to the **Plymouth National Marine Aquarium** fieldtrip: investigate **coral reef ecosystems**, threats from **plastic pollution, overfishing, and ocean warming/acidification**, and evaluate sustainable ocean management.",
+      "prerequisite_slugs": ["y7-geog-life-in-the-freezer"],
+      "confusable_with_slugs": ["y9-geog-gcse-living-world"],
+      "reference_materials": [
+        {
+          "material_type": "case_study",
+          "title": "Coral Reefs & Marine Pollution (Plymouth NMA Fieldtrip)",
+          "author_or_source": "TGGS Y7 Fieldwork"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "marine-sustainability-threats",
+          "prompt": "What are three major human threats to coral reefs and ocean ecosystems?",
+          "answer": "Rising sea temperatures causing coral bleaching, plastic/chemical marine pollution, and destructive overfishing.",
+          "worked_example": "Marine Protected Areas (MPAs) restrict fishing so biodiversity and fish stocks can recover."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "ocean-ecosystem-evaluation",
+          "description": "Explain marine ecosystem interdependence and evaluate sustainability strategies for threatened oceans.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["marine-sustainability-threats"],
+          "misconception_tags": ["thought-coral-is-a-rock-not-living-ecosystem"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-geog-population-migration",
+      "title": "Who Do You Think You Are? (UK Population & Migration)",
+      "year_group": 7,
+      "school_term": "Year 7 Spring 2",
+      "order_index": 4,
+      "strand": "Human Geography",
+      "recap_markdown": "Examine **UK population structure** and **migration** (economic, social, and environmental push/pull factors), evaluating impacts on both the UK and migrants while challenging stereotypes with real data.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": ["y8-geog-world-cities"],
+      "reference_materials": [
+        {
+          "material_type": "case_study",
+          "title": "United Kingdom Population & Migration Flows",
+          "author_or_source": "ONS / TGGS Y7 Geography"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "push-and-pull-migration-factors",
+          "prompt": "Distinguish between push factors and pull factors in migration.",
+          "answer": "Push factors drive people away from their origin (e.g. conflict, unemployment, hazards); pull factors attract people to a destination (e.g. jobs, safety, healthcare, education).",
+          "worked_example": "Evaluate impacts on source country, host country, and migrants themselves."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "analyse-population-and-migration-data",
+          "description": "Interpret UK population/migration datasets and construct balanced arguments on impacts of migration.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["push-and-pull-migration-factors"],
+          "misconception_tags": ["confused-push-and-pull-factors"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-geog-kenya-and-torquay",
+      "title": "Place Studies: Kenya & Our Local Place (Torquay)",
+      "year_group": 7,
+      "school_term": "Year 7 Summer",
+      "order_index": 5,
+      "strand": "Place Studies & Fieldwork",
+      "recap_markdown": "Contrast an in-depth African country study (**Kenya**, climate, **Maasai** culture, tourism, and TGGS's Imprezza link) with our local area (**Torquay**), building core **OS map reading and spatial sense-of-place skills**.",
+      "prerequisite_slugs": ["y7-geog-fantastic-places"],
+      "confusable_with_slugs": ["y8-geog-asia-china"],
+      "reference_materials": [
+        {
+          "material_type": "case_study",
+          "title": "Kenya (Maasai & Tourism) and Torquay Local Map Study",
+          "author_or_source": "TGGS Y7 Geography"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "sense-of-place-and-map-skills",
+          "prompt": "What key features must you check when reading an Ordnance Survey (OS) map?",
+          "answer": "Scale bar, compass direction, key/symbols, contour lines (relief), and grid references (along the corridor, up the stairs).",
+          "worked_example": "Compare physical coastal features and human tourism infrastructure in Torquay."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "os-map-skills-and-place-comparison",
+          "description": "Apply OS map skills to Torquay and synthesise physical and human geography in the Kenya place study.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["sense-of-place-and-map-skills"],
+          "misconception_tags": ["read-northing-before-easting-on-grid-refs"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-geog-world-cities",
+      "title": "World Cities & Urban Sustainability",
+      "year_group": 8,
+      "school_term": "Year 8 Autumn 1",
+      "order_index": 6,
+      "strand": "Human Geography",
+      "recap_markdown": "Study global **urbanisation** (push/pull causes, megacities, **LIC squatter settlements**, **waste management**), evaluate urban sustainability strategies, and master **4- & 6-figure grid references** plus line, bar, and scatter graph analysis.",
+      "prerequisite_slugs": ["y7-geog-population-migration", "y7-geog-kenya-and-torquay"],
+      "confusable_with_slugs": ["y8-geog-unequal-world"],
+      "reference_materials": [
+        {
+          "material_type": "case_study",
+          "title": "LIC Urbanisation, Squatter Settlements & Sustainable Cities",
+          "author_or_source": "TGGS Y8 Geography"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "urbanisation-and-6-figure-grid-refs",
+          "prompt": "What are the two main drivers of rapid urbanisation in LICs, and how do 6-figure grid references refine 4-figure ones?",
+          "answer": "Rural-to-urban migration and natural increase (high birth rates among young migrants). 6-figure grid references split each 1 km grid square into tenths (100 m precision) using Eastings first, Northings second.",
+          "worked_example": "Evaluate squatter settlement upgrades (site-and-service schemes) vs slum clearance."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "urban-graphs-grid-refs-and-sustainability",
+          "description": "Use 4-/6-figure grid references, construct/interpret scatter & line graphs, and evaluate urban sustainability.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["urbanisation-and-6-figure-grid-refs"],
+          "misconception_tags": ["rounded-up-instead-of-reading-bottom-left-corner-of-grid-square"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-geog-challenging-coastline",
+      "title": "Our Challenging Coastline (Torbay Coasts)",
+      "year_group": 8,
+      "school_term": "Year 8 Autumn 2",
+      "order_index": 7,
+      "strand": "Physical Geography",
+      "recap_markdown": "Study **coastal erosion, transportation (longshore drift), and deposition**, how geology shapes local **Torbay** landforms (headlands, bays, caves–arches–stacks–stumps, spits), and evaluate **hard vs soft engineering** coastal management conflicts.",
+      "prerequisite_slugs": ["y7-geog-kenya-and-torquay"],
+      "confusable_with_slugs": ["y7-geog-fantastic-places"],
+      "reference_materials": [
+        {
+          "material_type": "case_study",
+          "title": "Torbay Local Coastline: Processes, Landforms & Management",
+          "author_or_source": "Torbay Coastal Geography"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "erosion-processes-and-engineering",
+          "prompt": "Name the four processes of marine erosion and contrast hard vs soft coastal engineering.",
+          "answer": "Hydraulic action, abrasion, attrition, and solution. Hard engineering builds artificial structures (sea walls, groynes, rock armour — effective but costly/visual impact); soft engineering works with natural processes (beach nourishment, managed retreat).",
+          "worked_example": "Always draw annotated step-by-step diagrams showing crack → cave → arch → stack → stump."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "annotated-coastal-diagrams-and-management",
+          "description": "Produce annotated coastal landform sequences, interpret coastal geology from maps/photos, and weigh management costs/benefits.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["erosion-processes-and-engineering"],
+          "misconception_tags": ["confused-abrasion-with-attrition"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-geog-unequal-world",
+      "title": "Our Unequal World (Global Development)",
+      "year_group": 8,
+      "school_term": "Year 8 Spring 1",
+      "order_index": 8,
+      "strand": "Human Geography",
+      "recap_markdown": "Measure global **development and inequality** using economic and social indicators (GNI per capita, life expectancy, literacy, HDI), challenge stereotypes about LICs/NEEs/HICs, and analyse development data graphically.",
+      "prerequisite_slugs": ["y8-geog-world-cities"],
+      "confusable_with_slugs": ["y9-geog-global-fashion"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "hdi-vs-single-indicators",
+          "prompt": "Why is the Human Development Index (HDI) more reliable than GNI per capita alone?",
+          "answer": "GNI per capita is a mean that hides wealth inequality and ignores health/education; HDI combines income, life expectancy, and education into a composite 0–1 score.",
+          "worked_example": "A country can have high oil wealth (GNI) yet unequal access to schooling or healthcare."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "development-indicators-and-graphicacy",
+          "description": "Compare global development datasets graphically and evaluate causes and consequences of inequality.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["hdi-vs-single-indicators"],
+          "misconception_tags": ["equated-development-solely-with-money"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-geog-asia-china",
+      "title": "Amazing Asia & China: An Asian Superpower",
+      "year_group": 8,
+      "school_term": "Year 8 Spring 2 – Summer 1",
+      "order_index": 9,
+      "strand": "Place Studies & Fieldwork",
+      "recap_markdown": "Survey Asia's diverse physical and human geography before an in-depth study of **China as a rising superpower**, evaluating major demographic and environmental case studies (**One Child Policy**, **Three Gorges Dam**).",
+      "prerequisite_slugs": ["y8-geog-unequal-world"],
+      "confusable_with_slugs": ["y7-geog-kenya-and-torquay"],
+      "reference_materials": [
+        {
+          "material_type": "case_study",
+          "title": "China's One Child Policy & The Three Gorges Dam",
+          "author_or_source": "TGGS Y8 Geography"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "china-case-study-tradeoffs",
+          "prompt": "Give one major benefit and one major challenge of the Three Gorges Dam or China's One Child Policy.",
+          "answer": "Three Gorges Dam: generates huge renewable HEP and reduces flooding, but displaced >1 million people and damaged habitats. One Child Policy: slowed rapid population growth, but created an ageing population and gender imbalance.",
+          "worked_example": "Always present social, economic, AND environmental angles in superpower evaluations."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "regional-mapping-and-china-case-studies",
+          "description": "Interpret Asian regional maps and present balanced case-study evaluations of China's development.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["china-case-study-tradeoffs"],
+          "misconception_tags": ["one-sided-evaluation-ignoring-tradeoffs"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-geog-extreme-weather",
+      "title": "Extreme Weather, Climate Change & Microclimates Fieldwork",
+      "year_group": 8,
+      "school_term": "Year 8 Summer 2",
+      "order_index": 10,
+      "strand": "Physical Geography",
+      "recap_markdown": "Investigate causes, viewpoints, and management of **climate change**, explore **tornadoes in Tornado Alley**, and conduct primary **school-site microclimates fieldwork** using weather instruments (thermometer, anemometer) to collect and analyse data.",
+      "prerequisite_slugs": ["y7-geog-life-in-the-freezer"],
+      "confusable_with_slugs": ["y9-geog-gcse-tectonic-hazards"],
+      "reference_materials": [
+        {
+          "material_type": "case_study",
+          "title": "Tornado Alley (USA) & TGGS Microclimates Fieldwork",
+          "author_or_source": "TGGS Y8 Fieldwork"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "microclimate-factors-and-mitigation-vs-adaptation",
+          "prompt": "What local factors create a microclimate on a school site, and how does climate mitigation differ from adaptation?",
+          "answer": "Aspect, shelter/buildings, surface colour (albedo), and vegetation alter local temperature and wind. Mitigation tackles root causes (cutting emissions); adaptation adjusts to unavoidable impacts (flood defences).",
+          "worked_example": "Dark tarmac absorbs heat and raises temperature compared with shaded grass."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "microclimate-fieldwork-and-weather-hazards",
+          "description": "Collect and analyse primary microclimate fieldwork data and evaluate tornado and climate-change responses.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["microclimate-factors-and-mitigation-vs-adaptation"],
+          "misconception_tags": ["confused-weather-and-climate", "confused-mitigation-and-adaptation"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-geog-gcse-tectonic-hazards",
+      "title": "GCSE Geography: Tectonic Hazards (AQA 8035)",
+      "year_group": 9,
+      "school_term": "Year 9 Autumn – Spring 1 (GCSE Start)",
+      "order_index": 11,
+      "strand": "GCSE Bridge (AQA)",
+      "gcse_bridge": true,
+      "recap_markdown": "AQA GCSE Hazards unit: Earth's internal structure, **constructive, destructive, and conservative plate margins**, earthquake & volcano formation, primary vs secondary impacts, immediate vs long-term responses, and **3Ps management (Prediction, Protection, Planning)** across contrasting HIC/LIC case studies.",
+      "prerequisite_slugs": ["y8-geog-unequal-world", "y8-geog-extreme-weather"],
+      "confusable_with_slugs": ["y8-geog-extreme-weather"],
+      "reference_materials": [
+        {
+          "material_type": "case_study",
+          "title": "Contrasting HIC vs LIC Earthquake Case Studies",
+          "author_or_source": "AQA GCSE Geography (8035)"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "plate-margins-and-impacts",
+          "prompt": "Compare constructive, destructive, and conservative plate boundaries in terms of volcanoes and earthquakes.",
+          "answer": "Constructive (moving apart): shield volcanoes & gentle earthquakes. Destructive (subduction): explosive composite volcanoes & powerful earthquakes. Conservative (sliding past): powerful earthquakes, NO volcanoes.",
+          "worked_example": "Wealth/development shapes why a similar-magnitude earthquake causes far higher death tolls in an LIC than an HIC."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "aqa-tectonic-margins-and-hazard-evaluation",
+          "description": "Annotate plate boundary diagrams, compare contrasting earthquake case studies, and evaluate hazard management strategies.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["plate-margins-and-impacts"],
+          "misconception_tags": ["placed-volcanoes-on-conservative-margins", "confused-primary-and-secondary-impacts"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-geog-gcse-living-world",
+      "title": "GCSE Geography: The Living World & Tropical Rainforests (AQA 8035)",
+      "year_group": 9,
+      "school_term": "Year 9 Spring 2 (GCSE Start)",
+      "order_index": 12,
+      "strand": "GCSE Bridge (AQA)",
+      "gcse_bridge": true,
+      "recap_markdown": "AQA Living World unit: ecosystem interdependence (biotic/abiotic, nutrient cycling, food webs), **tropical rainforest** climate, layers & adaptations, causes/impacts of **deforestation**, and sustainable management (selective logging, ecotourism, debt reduction).",
+      "prerequisite_slugs": ["y7-geog-threatened-oceans"],
+      "confusable_with_slugs": ["y7-geog-threatened-oceans"],
+      "reference_materials": [
+        {
+          "material_type": "case_study",
+          "title": "Tropical Rainforest Deforestation & Sustainable Management",
+          "author_or_source": "AQA GCSE Geography (8035)"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "rainforest-adaptations-and-sustainability",
+          "prompt": "Explain two plant adaptations in tropical rainforests and why rainforest soils lose fertility rapidly after deforestation.",
+          "answer": "Buttress roots support tall emergent trees in shallow soil; drip-tip leaves shed heavy daily rain. Rapid nutrient cycling holds most nutrients in the biomass, so clearing trees exposes thin soil to leaching by heavy rainfall.",
+          "worked_example": "Link economic gains of logging/cattle ranching against global carbon-sink and biodiversity losses."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "aqa-ecosystems-and-rainforest-management",
+          "description": "Explain ecosystem interdependence and rainforest adaptations, and evaluate deforestation vs sustainable management.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["rainforest-adaptations-and-sustainability"],
+          "misconception_tags": ["assumed-rainforest-soils-are-deep-and-fertile"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-geog-global-fashion",
+      "title": "Global Fashion (Globalisation, Trade & Sustainability)",
+      "year_group": 9,
+      "school_term": "Year 9 Summer",
+      "order_index": 13,
+      "strand": "Human Geography",
+      "recap_markdown": "Trace **globalisation and fast fashion** supply chains across local, national, and global scales: TNCs, garment worker conditions & human rights, water/carbon footprint of clothing, and ethical alternatives (**fair trade**, circular fashion).",
+      "prerequisite_slugs": ["y8-geog-unequal-world", "y8-geog-asia-china"],
+      "confusable_with_slugs": ["y8-geog-unequal-world"],
+      "reference_materials": [
+        {
+          "material_type": "case_study",
+          "title": "Global Fast Fashion Supply Chains & Fair Trade",
+          "author_or_source": "TGGS Y9 Geography"
+        }
+      ],
+      "principles": [
+        {
+          "slug": "globalisation-and-supply-chains",
+          "prompt": "Why do TNCs locate garment manufacturing in LICs/NEEs, and what are the social and environmental trade-offs?",
+          "answer": "Lower wages, relaxed regulations, and lower operating costs create jobs and export income, but can involve unsafe working conditions, low pay, high water use, chemical dye pollution, and landfill waste.",
+          "worked_example": "Evaluate consumer, corporate, and government actions for making fashion sustainable."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "evaluate-globalisation-and-fast-fashion",
+          "description": "Analyse global supply chains and construct reasoned decision-making evaluations on fair trade and fast fashion.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["globalisation-and-supply-chains"],
+          "misconception_tags": ["ignored-economic-benefits-alongside-exploitation-risks"]
+        }
+      ]
+    }
+  ]
+}

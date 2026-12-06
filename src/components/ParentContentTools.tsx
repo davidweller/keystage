@@ -1,0 +1,403 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  CheckCircle2,
+  Database,
+  FileDiff,
+  FlaskConical,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import type { DifficultyTier, GeneratedQuestion } from "@/lib/types";
+import type { DemoTopic } from "@/lib/demo-data";
+import { getSubjectSyllabus } from "@/lib/curriculum";
+import {
+  computeSyllabusDiff,
+  type SyllabusDiffReport,
+} from "@/lib/curriculum/diff-merge";
+import { GeometryDiagram } from "./GeometryDiagram";
+import { formatMathDisplay } from "@/lib/math/display";
+
+interface Props {
+  topics: DemoTopic[];
+}
+
+export function ParentContentTools({ topics }: Props) {
+  const [subTab, setSubTab] = useState<"bank" | "importer">("bank");
+  const [yearFilter, setYearFilter] = useState<"ALL" | 7 | 8 | 9>("ALL");
+  const [previewTier, setPreviewTier] = useState<DifficultyTier>(2);
+  const [previewQuestion, setPreviewQuestion] =
+    useState<GeneratedQuestion | null>(null);
+  const [previewTitle, setPreviewTitle] = useState<string | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+
+  // Diff-safe importer state
+  const [importJson, setImportJson] = useState("");
+  const [diffReport, setDiffReport] = useState<SyllabusDiffReport | null>(null);
+  const [parseError, setParseError] = useState<string | null>(null);
+
+  const mathsTopics = useMemo(
+    () =>
+      topics
+        .filter((t) => t.subject_slug === "ks3-maths" && Boolean(t.template_id))
+        .filter((t) => yearFilter === "ALL" || t.year_group === yearFilter)
+        .sort((a, b) => a.year_group - b.year_group || a.order_index - b.order_index),
+    [topics, yearFilter]
+  );
+
+  async function inspectTemplate(topic: DemoTopic) {
+    if (!topic.template_id) return;
+    setPreviewLoading(true);
+    setPreviewTitle(topic.title);
+    try {
+      const res = await fetch("/api/question", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          template_id: topic.template_id,
+          difficulty: previewTier,
+          seed: Math.floor(Math.random() * 900_000),
+        }),
+      });
+      const data = await res.json();
+      setPreviewQuestion(data.question as GeneratedQuestion);
+    } finally {
+      setPreviewLoading(false);
+    }
+  }
+
+  function loadSampleDiff() {
+    const maths = getSubjectSyllabus("ks3-maths");
+    if (!maths) return;
+    const sample = maths.topics.find(
+      (t) => t.slug === "y8-maths-angles-parallel-polygons"
+    );
+    if (!sample) return;
+
+    const patch = {
+      subject_slug: "ks3-maths",
+      topics: [
+        {
+          ...sample,
+          school_term: "Year 8 Spring",
+        },
+        {
+          slug: "y8-maths-bearings-scale",
+          title: "Bearings & Scale Drawings",
+          year_group: 8,
+          school_term: "Year 8 Summer",
+          order_index: 99,
+          strand: "Geometry & Measures",
+          recap_markdown:
+            "Bearings are measured clockwise from North and always written with 3 figures.",
+          prerequisite_slugs: ["y8-maths-angles-parallel-polygons"],
+          confusable_with_slugs: [],
+          reference_materials: [],
+          principles: [
+            {
+              slug: "three-figure-bearings",
+              prompt: "State the three rules for measuring a bearing.",
+              answer:
+                "Measure from North, turn clockwise, and write as a 3-digit angle.",
+            },
+          ],
+          skills: [
+            {
+              slug: "calculate-back-bearings",
+              description: "Calculate forward and back bearings using parallel line rules.",
+              difficulty_band: "core",
+              depends_on_principle_slugs: ["three-figure-bearings"],
+              misconception_tags: ["measured-anticlockwise"],
+            },
+          ],
+        },
+      ],
+    };
+
+    const text = JSON.stringify(patch, null, 2);
+    setImportJson(text);
+    setParseError(null);
+    setDiffReport(computeSyllabusDiff(maths, patch));
+  }
+
+  function runDiffPreview() {
+    setParseError(null);
+    const maths = getSubjectSyllabus("ks3-maths");
+    if (!maths) return;
+    try {
+      const parsed = JSON.parse(importJson);
+      setDiffReport(computeSyllabusDiff(maths, parsed));
+    } catch {
+      setDiffReport(null);
+      setParseError("Invalid JSON syntax—check quotes, commas, and braces.");
+    }
+  }
+
+  return (
+    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-bold text-slate-900">
+            Curriculum &amp; Question Bank Tools
+          </h3>
+          <p className="text-xs text-slate-500">
+            Audit live auto-verified generators or preview diff-safe syllabus updates without risking FSRS history.
+          </p>
+        </div>
+
+        <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => setSubTab("bank")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+              subTab === "bank"
+                ? "bg-white text-indigo-700 shadow-2xs"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <Database className="h-3.5 w-3.5" />
+            Template Bank ({topics.filter((t) => t.subject_slug === "ks3-maths" && Boolean(t.template_id)).length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab("importer")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+              subTab === "importer"
+                ? "bg-white text-indigo-700 shadow-2xs"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <FileDiff className="h-3.5 w-3.5" />
+            Diff-Safe Importer
+          </button>
+        </div>
+      </div>
+
+      {subTab === "bank" ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {/* Left: Filterable Template List */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-1">
+                {(["ALL", 7, 8, 9] as const).map((y) => (
+                  <button
+                    key={String(y)}
+                    type="button"
+                    onClick={() => setYearFilter(y)}
+                    className={`rounded-lg px-2 py-1 font-semibold ${
+                      yearFilter === y
+                        ? "bg-slate-900 text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    {y === "ALL" ? "All Years" : `Y${y}`}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="text-slate-400">Tier:</span>
+                {([1, 2, 3] as DifficultyTier[]).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setPreviewTier(t)}
+                    className={`rounded-lg px-2 py-1 font-mono font-bold ${
+                      previewTier === t
+                        ? "bg-indigo-600 text-white"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    T{t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
+              {mathsTopics.map((topic) => (
+                <div
+                  key={topic.id}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-slate-900">
+                      Y{topic.year_group} • {topic.title}
+                    </p>
+                    <p className="font-mono text-[10px] text-slate-500">
+                      {topic.template_id}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => inspectTemplate(topic)}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 ring-1 ring-slate-200 hover:bg-indigo-50"
+                  >
+                    <FlaskConical className="h-3 w-3" />
+                    Inspect
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right: Live Verified Question Inspector */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            {previewLoading ? (
+              <p className="py-12 text-center text-xs text-slate-500">
+                Running Compute Engine verification gate...
+              </p>
+            ) : previewQuestion ? (
+              <div className="space-y-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-slate-900">{previewTitle}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                    <ShieldCheck className="h-3 w-3" />
+                    {previewQuestion.status} • {previewQuestion.answer_spec.check_mode}
+                  </span>
+                </div>
+                <p className="rounded-lg bg-white p-3 text-sm font-semibold text-slate-900 shadow-2xs">
+                  {previewQuestion.prompt_markdown}
+                </p>
+                {previewQuestion.diagram_spec && (
+                  <GeometryDiagram spec={previewQuestion.diagram_spec} />
+                )}
+                <div className="rounded-lg bg-emerald-50 p-2.5 text-emerald-950">
+                  <strong>Expected:</strong>{" "}
+                  <span className="font-mono font-bold">
+                    {formatMathDisplay(
+                      previewQuestion.answer_spec.expected_latex,
+                      previewQuestion.answer_spec.unit
+                    )}
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <p className="font-bold text-slate-600">
+                    Verified Distractors ({previewQuestion.distractors_json.length}):
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {previewQuestion.distractors_json.map((d, i) => (
+                      <span
+                        key={i}
+                        className="rounded-md bg-white px-2 py-1 font-mono text-[11px] text-rose-700 ring-1 ring-slate-200"
+                      >
+                        {formatMathDisplay(d.latex)} ({d.misconception_tag ?? "trap"})
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex h-full min-h-[180px] flex-col items-center justify-center text-center text-xs text-slate-500">
+                <RefreshCw className="mb-2 h-5 w-5 text-slate-400" />
+                <p>Click &ldquo;Inspect&rdquo; on any template to generate and verify a live sample question.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-slate-600">
+              Paste a Pass-1 JSON syllabus update for <code className="font-mono">ks3-maths</code> to preview slug-matched changes before saving.
+            </p>
+            <button
+              type="button"
+              onClick={loadSampleDiff}
+              className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Load Sample Diff Preview
+            </button>
+          </div>
+
+          <textarea
+            rows={6}
+            value={importJson}
+            onChange={(e) => setImportJson(e.target.value)}
+            placeholder='{"subject_slug": "ks3-maths", "topics": [...]}'
+            className="w-full rounded-xl border border-slate-300 p-3 font-mono text-xs text-slate-800 outline-none focus:border-indigo-500"
+          />
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={!importJson.trim()}
+              onClick={runDiffPreview}
+              className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
+            >
+              Preview Diff &amp; Check FSRS Safety
+            </button>
+            {parseError && (
+              <span className="text-xs font-medium text-rose-700">{parseError}</span>
+            )}
+          </div>
+
+          {diffReport && (
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
+              {!diffReport.valid ? (
+                <div className="space-y-1 text-rose-700">
+                  <p className="font-bold">Validation issues found:</p>
+                  {diffReport.errors.map((err, i) => (
+                    <p key={i}>• {err}</p>
+                  ))}
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-2 font-semibold">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <span className="text-emerald-800">
+                      Schema valid — 0 orphaned FSRS histories!
+                    </span>
+                    <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">
+                      +{diffReport.summary.added} Added
+                    </span>
+                    <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-900">
+                      ~{diffReport.summary.updated} Updated
+                    </span>
+                    <span className="rounded bg-slate-200 px-2 py-0.5 text-slate-700">
+                      {diffReport.summary.retainedNotInImport} Safely Retained
+                    </span>
+                  </div>
+                  <div className="max-h-48 space-y-1.5 overflow-y-auto pt-1">
+                    {diffReport.items
+                      .filter((i) => i.status !== "retained_not_in_import")
+                      .map((item) => (
+                        <div
+                          key={item.slug}
+                          className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-bold text-slate-900">
+                              {item.title}
+                            </span>
+                            <span
+                              className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                                item.status === "added"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : item.status === "updated"
+                                    ? "bg-amber-100 text-amber-900"
+                                    : "bg-slate-100 text-slate-600"
+                              }`}
+                            >
+                              {item.status}
+                            </span>
+                          </div>
+                          {item.changes.length > 0 && (
+                            <p className="mt-1 text-slate-600">
+                              {item.changes.join(" • ")}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

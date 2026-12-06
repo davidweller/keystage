@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: #f8fafc;
+  color: #0f172a;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes constellationDashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes constellationRescuePulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes constellationStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.constellation-flow-beam {
+  stroke-dasharray: 6 6;
+  animation: constellationDashFlow 0.9s linear infinite;
+}
+
+.constellation-rescue-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: constellationRescuePulse 1.9s ease-out infinite;
+}
+
+.constellation-twinkle {
+  animation: constellationStarTwinkle 3.4s ease-in-out infinite;
+}

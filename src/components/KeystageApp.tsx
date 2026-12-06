@@ -1,0 +1,1205 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ClipboardCheck,
+  Cpu,
+  Download,
+  Flame,
+  GraduationCap,
+  Grid3X3,
+  Mail,
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Zap,
+} from "lucide-react";
+import type {
+  ActivityType,
+  AttemptRecord,
+  ConfidenceLevel,
+  GeneratedQuestion,
+  ReviewStateRecord,
+  UnlockState,
+} from "@/lib/types";
+import {
+  createDemoReviewStates,
+  createDemoTopics,
+  INITIAL_DEMO_FLAGS,
+  type DemoQuestionReport,
+  type DemoTopic,
+} from "@/lib/demo-data";
+import { ALL_SUBJECT_SYLLABI } from "@/lib/curriculum";
+import {
+  applyImplicitPrerequisiteCredit,
+  applyReviewOutcome,
+  applyTestOutPass,
+  buildSessionQueue,
+  computeRetrievability,
+} from "@/lib/learning/fsrs";
+import {
+  evaluateEscalation,
+  resolveEscalationFlag,
+  type FlagRecord,
+} from "@/lib/learning/escalation";
+import {
+  clearDemoProgress,
+  loadDemoProgress,
+  saveDemoProgress,
+} from "@/lib/storage/local-store";
+import { PracticeArena } from "./PracticeArena";
+import { SkillTreeView } from "./SkillTreeView";
+import { RecapFlashcardsModal } from "./RecapFlashcardsModal";
+import { TestOutModal } from "./TestOutModal";
+import { MiniQuizView } from "./MiniQuizView";
+import { JeopardyBoardView } from "./JeopardyBoardView";
+import { FluencySprintView } from "./FluencySprintView";
+import { StudentProfileView } from "./StudentProfileView";
+import { ParentHeatmap } from "./ParentHeatmap";
+import { ParentContentTools } from "./ParentContentTools";
+import { buildWeeklyParentDigest } from "@/lib/email/weekly-digest";
+import {
+  AVATAR_OPTIONS,
+  OnboardingModal,
+  type AvatarId,
+} from "./OnboardingModal";
+import type { ConstellationThemeId } from "@/lib/curriculum/themes";
+import type { TopicVisualInfo } from "./ConstellationMap";
+
+type MainTab = "tree" | "practice" | "games" | "profile" | "parent";
+type GameSubTab = "mini_quiz" | "jeopardy" | "fluency_sprint";
+
+interface Props {
+  supabaseConfigured: boolean;
+  aiConfigured?: boolean;
+}
+
+export function KeystageApp({
+  supabaseConfigured,
+  aiConfigured = false,
+}: Props) {
+  const [activeTab, setActiveTab] = useState<MainTab>("tree");
+  const [gameTab, setGameTab] = useState<GameSubTab>("mini_quiz");
+  const [activeSubjectSlug, setActiveSubjectSlug] = useState<string>("ks3-maths");
+  const [topics, setTopics] = useState<DemoTopic[]>(() => createDemoTopics());
+  const [reviewStates, setReviewStates] = useState<
+    Record<string, ReviewStateRecord>
+  >(() => createDemoReviewStates(createDemoTopics()));
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(
+    "ks3-maths::y8-maths-angles-parallel-polygons"
+  );
+  const [practiceStartMode, setPracticeStartMode] = useState<
+    "free_response" | "worked_example"
+  >("free_response");
+  const [attempts, setAttempts] = useState<AttemptRecord[]>([]);
+  const [flags, setFlags] = useState<FlagRecord[]>(INITIAL_DEMO_FLAGS);
+  const [questionReports, setQuestionReports] = useState<DemoQuestionReport[]>(
+    []
+  );
+  const [recapTopic, setRecapTopic] = useState<DemoTopic | null>(null);
+  const [testOutTopic, setTestOutTopic] = useState<DemoTopic | null>(null);
+  const [rescueCompleted, setRescueCompleted] = useState(false);
+  const [rescuesCompletedCount, setRescuesCompletedCount] = useState(0);
+  const [testOutsPassed, setTestOutsPassed] = useState(0);
+  const [miniQuizzesCompleted, setMiniQuizzesCompleted] = useState(0);
+  const [dailyBudgetMins, setDailyBudgetMins] = useState<10 | 15 | 20>(15);
+  const [avatarId, setAvatarId] = useState<AvatarId>("fox");
+  const [themeId, setThemeId] = useState<ConstellationThemeId>("aurora");
+  const [onboardingCompleted, setOnboardingCompleted] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showDigestPreview, setShowDigestPreview] = useState(false);
+  const [hydratedFromStorage, setHydratedFromStorage] = useState(false);
+
+  // Hydrate demo progress from localStorage after mount (SSR-safe)
+  useEffect(() => {
+    const saved = loadDemoProgress();
+    if (saved) {
+      setTopics((prev) =>
+        prev.map((t) =>
+          saved.unlockOverrides[t.id]
+            ? { ...t, unlock_state: saved.unlockOverrides[t.id] }
+            : t
+        )
+      );
+      setReviewStates((prev) => ({ ...prev, ...saved.reviewStates }));
+      setAttempts(saved.attempts);
+      setFlags(saved.flags);
+      setQuestionReports(saved.questionReports);
+      setDailyBudgetMins(saved.dailyBudgetMins);
+      setRescuesCompletedCount(saved.rescuesCompleted);
+      setTestOutsPassed(saved.testOutsPassed);
+      setMiniQuizzesCompleted(saved.miniQuizzesCompleted);
+      setAvatarId(saved.avatarId);
+      setThemeId(saved.themeId);
+      setOnboardingCompleted(saved.onboardingCompleted);
+      if (!saved.onboardingCompleted) {
+        setShowOnboarding(true);
+      }
+    } else {
+      setOnboardingCompleted(false);
+      setShowOnboarding(true);
+    }
+    setHydratedFromStorage(true);
+  }, []);
+
+  // Persist demo progress whenever core state changes
+  useEffect(() => {
+    if (!hydratedFromStorage) return;
+    const unlockOverrides: Record<string, UnlockState> = {};
+    for (const t of topics) {
+      unlockOverrides[t.id] = t.unlock_state;
+    }
+    saveDemoProgress({
+      version: 1,
+      unlockOverrides,
+      reviewStates,
+      attempts,
+      flags,
+      questionReports,
+      dailyBudgetMins,
+      rescuesCompleted: rescuesCompletedCount,
+      testOutsPassed,
+      miniQuizzesCompleted,
+      onboardingCompleted,
+      avatarId,
+      themeId,
+    });
+  }, [
+    hydratedFromStorage,
+    topics,
+    reviewStates,
+    attempts,
+    flags,
+    questionReports,
+    dailyBudgetMins,
+    rescuesCompletedCount,
+    testOutsPassed,
+    miniQuizzesCompleted,
+    onboardingCompleted,
+    avatarId,
+    themeId,
+  ]);
+
+  const selectedTopic =
+    topics.find((t) => t.id === selectedTopicId) ??
+    topics.find((t) => Boolean(t.template_id)) ??
+    topics[0];
+
+  const queueResult = useMemo(() => {
+    const confusableMap: Record<string, string[]> = {};
+    for (const t of topics) {
+      confusableMap[t.id] = t.confusable_topic_ids;
+    }
+    return buildSessionQueue({
+      items: topics
+        .filter((t) => t.subject_slug === activeSubjectSlug)
+        .map((t) => ({
+          topicId: t.id,
+          reviewState: reviewStates[t.skill_id],
+        })),
+      confusableTopicMap: confusableMap,
+      dailyTimeBudgetMins: dailyBudgetMins,
+      rescueAlreadyCompletedInSession: rescueCompleted,
+    });
+  }, [topics, reviewStates, rescueCompleted, activeSubjectSlug, dailyBudgetMins]);
+
+  function getTopicVisualState(topic: DemoTopic): TopicVisualInfo {
+    const rs = reviewStates[topic.skill_id];
+    if (topic.unlock_state === "locked") {
+      return {
+        label: "Fog of War (Locked)",
+        badgeClass: "bg-slate-200 text-slate-600",
+        retrievability: 1,
+        kind: "locked",
+      };
+    }
+    if (rs.status === "paused_flagged") {
+      return {
+        label: "Paused (Flagged)",
+        badgeClass: "bg-purple-100 text-purple-800",
+        retrievability: computeRetrievability(rs),
+        kind: "flagged",
+      };
+    }
+    if (topic.unlock_state === "unverified" || rs.status === "unverified") {
+      return {
+        label: "Unverified (Year 7)",
+        badgeClass: "bg-slate-100 text-slate-600 border border-slate-300",
+        retrievability: 1,
+        kind: "unverified",
+      };
+    }
+    const r = computeRetrievability(rs);
+    if (rs.fsrs_state === 2 && r < 0.7) {
+      return {
+        label: `Rescue (${Math.round(r * 100)}%)`,
+        badgeClass: "bg-rose-100 text-rose-800",
+        retrievability: r,
+        kind: "rescue",
+      };
+    }
+    if (rs.fsrs_state === 2 && rs.stability >= 10) {
+      return {
+        label: `Strong (${Math.round(rs.stability)}d)`,
+        badgeClass: "bg-emerald-100 text-emerald-800",
+        retrievability: r,
+        kind: "strong",
+      };
+    }
+    if (rs.fsrs_state === 2 && r < 0.85) {
+      return {
+        label: `Fading (${Math.round(r * 100)}%)`,
+        badgeClass: "bg-amber-100 text-amber-800",
+        retrievability: r,
+        kind: "fading",
+      };
+    }
+    return {
+      label: rs.reps === 0 ? "New" : "Learning",
+      badgeClass: "bg-sky-100 text-sky-800",
+      retrievability: r,
+      kind: "learning",
+    };
+  }
+
+  function handleUnlockInClass(topicId: string) {
+    const target = topics.find((t) => t.id === topicId);
+    if (!target) return;
+    setTopics((prev) =>
+      prev.map((t) =>
+        t.id === topicId ? { ...t, unlock_state: "unlocked" } : t
+      )
+    );
+    setReviewStates((prev) => ({
+      ...prev,
+      [target.skill_id]: {
+        ...prev[target.skill_id],
+        status: "active",
+      },
+    }));
+    if (supabaseConfigured) {
+      fetch("/api/state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "unlock_topic",
+          topic_slug: target.slug,
+          unlock_state: "unlocked",
+          unlocked_via: "in_class",
+        }),
+      }).catch(() => {});
+    }
+  }
+
+  function handleTestOutPass(topic: DemoTopic) {
+    setTopics((prev) =>
+      prev.map((t) =>
+        t.id === topic.id ? { ...t, unlock_state: "unlocked" } : t
+      )
+    );
+    setReviewStates((prev) => ({
+      ...prev,
+      [topic.skill_id]: applyTestOutPass(prev[topic.skill_id]),
+    }));
+    setTestOutsPassed((c) => c + 1);
+  }
+
+  function handleLogFlashcardAttempt(payload: {
+    topic: DemoTopic;
+    principleSlug: string;
+    prompt: string;
+    expectedAnswer: string;
+    correct: boolean;
+    confidence: ConfidenceLevel;
+    timeTakenMs: number;
+  }) {
+    const newAttempt: AttemptRecord = {
+      id: `att-fc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      student_id: "demo-student",
+      question_id: `principle-${payload.principleSlug}`,
+      skill_id: null,
+      principle_id: payload.principleSlug,
+      rendered_instance_json: {
+        prompt_markdown: payload.prompt,
+        expected_latex: payload.expectedAnswer,
+      },
+      activity_type: "flashcard",
+      answer_given: payload.correct ? "recalled" : "needs_review",
+      hints_used: 0,
+      correct: payload.correct,
+      confidence: payload.confidence,
+      time_taken_ms: payload.timeTakenMs,
+      created_at: new Date().toISOString(),
+    };
+    setAttempts((prev) => [newAttempt, ...prev]);
+  }
+
+  function handleResetDemo() {
+    clearDemoProgress();
+    const freshTopics = createDemoTopics();
+    setTopics(freshTopics);
+    setReviewStates(createDemoReviewStates(freshTopics));
+    setAttempts([]);
+    setFlags(INITIAL_DEMO_FLAGS);
+    setQuestionReports([]);
+    setRescueCompleted(false);
+    setRescuesCompletedCount(0);
+    setTestOutsPassed(0);
+    setMiniQuizzesCompleted(0);
+    setDailyBudgetMins(15);
+    setAvatarId("fox");
+    setThemeId("aurora");
+    setOnboardingCompleted(false);
+    setShowOnboarding(true);
+  }
+
+  function handleAttemptComplete(payload: {
+    topicId?: string;
+    question: GeneratedQuestion;
+    activityType: ActivityType;
+    answerGiven: string;
+    correct: boolean;
+    hintsUsed: number;
+    confidence: ConfidenceLevel;
+    timeTakenMs: number;
+    misconceptionTag: string | null;
+  }) {
+    const currentTopic =
+      (payload.topicId
+        ? topics.find((t) => t.id === payload.topicId)
+        : null) ?? selectedTopic;
+    const currentRs = reviewStates[currentTopic.skill_id];
+
+    const outcome = applyReviewOutcome(currentRs, {
+      correct: payload.correct,
+      activityType: payload.activityType,
+      hintsUsed: payload.hintsUsed,
+      timeTakenMs: payload.timeTakenMs,
+      confidence: payload.confidence,
+    });
+
+    const newAttempt: AttemptRecord = {
+      id: `att-${Date.now()}`,
+      student_id: "demo-student",
+      question_id: payload.question.id ?? "q-demo",
+      skill_id: currentTopic.skill_id,
+      principle_id: null,
+      rendered_instance_json: {
+        prompt_markdown: payload.question.prompt_markdown,
+        expected_latex: payload.question.answer_spec.expected_latex,
+        unit: payload.question.answer_spec.unit,
+        template_id: payload.question.template_id,
+        template_params: payload.question.template_params_json,
+      },
+      activity_type: payload.activityType,
+      answer_given: payload.answerGiven,
+      hints_used: payload.hintsUsed,
+      correct: payload.correct,
+      confidence: payload.confidence,
+      time_taken_ms: payload.timeTakenMs,
+      misconception_tag: payload.misconceptionTag,
+      created_at: new Date().toISOString(),
+    };
+
+    const nextAttempts = [newAttempt, ...attempts];
+    setAttempts(nextAttempts);
+
+    // Check implicit prerequisite credit on unassisted pass
+    const prereqCredited: string[] = [];
+    const nextReviewStates = {
+      ...reviewStates,
+      [currentTopic.skill_id]: outcome.nextState,
+    };
+    let nextTopics = topics;
+
+    if (
+      payload.correct &&
+      payload.hintsUsed === 0 &&
+      payload.activityType !== "worked_example" &&
+      payload.activityType !== "faded_example"
+    ) {
+      if (queueResult.forcedRescue?.topicId === currentTopic.id) {
+        setRescueCompleted(true);
+        setRescuesCompletedCount((c) => c + 1);
+      }
+
+      for (const prereqTopicId of currentTopic.prerequisite_topic_ids) {
+        const prereqTopic = topics.find((t) => t.id === prereqTopicId);
+        if (!prereqTopic) continue;
+        const prereqRs = nextReviewStates[prereqTopic.skill_id];
+        const credit = applyImplicitPrerequisiteCredit(prereqRs);
+        nextReviewStates[prereqTopic.skill_id] = credit.updated;
+        if (credit.silentlyVerified) {
+          prereqCredited.push(`${prereqTopic.title} (auto-verified!)`);
+          nextTopics = nextTopics.map((t) =>
+            t.id === prereqTopicId ? { ...t, unlock_state: "unlocked" } : t
+          );
+        } else if (credit.updated.stability !== prereqRs.stability) {
+          prereqCredited.push(`${prereqTopic.title} (+15% stability)`);
+        }
+      }
+    }
+
+    // Check escalation ladder on skill failures
+    if (!payload.correct) {
+      const skillHistory = nextAttempts.filter(
+        (a) => a.skill_id === currentTopic.skill_id
+      );
+      const esc = evaluateEscalation({ skillAttempts: skillHistory });
+      if (esc.stage === 3) {
+        nextReviewStates[currentTopic.skill_id] = {
+          ...nextReviewStates[currentTopic.skill_id],
+          status: "paused_flagged",
+        };
+      }
+    }
+
+    setTopics(nextTopics);
+    setReviewStates(nextReviewStates);
+
+    if (supabaseConfigured) {
+      fetch("/api/state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "log_attempt",
+          skill_slug: currentTopic.skill_slug,
+          activity_type: payload.activityType,
+          answer_given: payload.answerGiven,
+          hints_used: payload.hintsUsed,
+          correct: payload.correct,
+          confidence: payload.confidence,
+          time_taken_ms: payload.timeTakenMs,
+          misconception_tag: payload.misconceptionTag,
+          rendered_instance: newAttempt.rendered_instance_json,
+          review_state: nextReviewStates[currentTopic.skill_id],
+        }),
+      }).catch(() => {});
+    }
+
+    return {
+      modalityNote: outcome.modalityNote,
+      hypercorrectionTriggered: outcome.hypercorrectionTriggered,
+      prereqCredited,
+    };
+  }
+
+  function handleFlagForParent(topic: DemoTopic, note: string) {
+    const newFlag: FlagRecord = {
+      id: `flag-${Date.now()}`,
+      student_id: "demo-student",
+      skill_id: topic.skill_id,
+      stage: 3,
+      raised_by: "student",
+      status: "open",
+    };
+    setFlags((prev) => [newFlag, ...prev]);
+    setReviewStates((prev) => ({
+      ...prev,
+      [topic.skill_id]: {
+        ...prev[topic.skill_id],
+        status: "paused_flagged",
+      },
+    }));
+    void note;
+  }
+
+  function handleResolveFlag(
+    flag: FlagRecord,
+    resolutionType: "parent" | "student_self_retry"
+  ) {
+    const rs = reviewStates[flag.skill_id];
+    const resolved = resolveEscalationFlag({
+      flag,
+      reviewState: rs,
+      resolutionType,
+      resolvedByUserId: resolutionType === "parent" ? "demo-parent" : "demo-student",
+    });
+
+    setFlags((prev) =>
+      prev.map((f) => (f.id === flag.id ? resolved.updatedFlag : f))
+    );
+    setReviewStates((prev) => ({
+      ...prev,
+      [flag.skill_id]: resolved.updatedReviewState,
+    }));
+
+    if (resolutionType === "student_self_retry") {
+      const targetTopic = topics.find((t) => t.skill_id === flag.skill_id);
+      if (targetTopic) {
+        setSelectedTopicId(targetTopic.id);
+        setPracticeStartMode("worked_example");
+        setActiveTab("practice");
+      }
+    }
+  }
+
+  function handleReportQuestionIssue(
+    question: GeneratedQuestion,
+    reason: string
+  ) {
+    const report: DemoQuestionReport = {
+      id: `qr-${Date.now()}`,
+      question_id: question.id ?? "q-demo",
+      skill_title: selectedTopic.title,
+      reason,
+      notes: `Reported during practice (${question.prompt_markdown})`,
+      status: "quarantined",
+      created_at: new Date().toISOString(),
+    };
+    setQuestionReports((prev) => [report, ...prev]);
+  }
+
+  function exportSyllabusJson() {
+    const blob = new Blob(
+      [
+        JSON.stringify(
+          {
+            exported_at: new Date().toISOString(),
+            school: "TGGS",
+            subjects: ALL_SUBJECT_SYLLABI,
+          },
+          null,
+          2
+        ),
+      ],
+      {
+        type: "application/json",
+      }
+    );
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "keystage-tggs-ks3-syllabus-backup.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Aggregate misconception counts for respectful Parent Dashboard
+  const recurringMisconceptions = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const a of attempts) {
+      if (a.misconception_tag) {
+        map.set(a.misconception_tag, (map.get(a.misconception_tag) ?? 0) + 1);
+      }
+    }
+    return [...map.entries()].sort((a, b) => b[1] - a[1]);
+  }, [attempts]);
+
+  const openFlags = flags.filter((f) => f.status === "open");
+  const activeAvatar =
+    AVATAR_OPTIONS.find((a) => a.id === avatarId) ?? AVATAR_OPTIONS[0];
+  const starterTestOutTopic =
+    topics.find((t) => t.slug === "y8-maths-indices-standard-form") ??
+    topics.find((t) => t.subject_slug === "ks3-maths" && Boolean(t.template_id)) ??
+    null;
+
+  return (
+    <div className="min-h-screen bg-slate-50 pb-16">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setShowOnboarding(true)}
+              title="Customise avatar, sky theme & daily goal"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-lg text-white shadow-xs transition hover:scale-105"
+            >
+              <span aria-hidden="true">{activeAvatar.emoji}</span>
+              <span className="sr-only">
+                <GraduationCap className="h-5 w-5" />
+              </span>
+            </button>
+            <div>
+              <h1 className="text-base font-bold leading-tight text-slate-900">
+                Keystage
+              </h1>
+              <p className="text-[11px] font-medium text-slate-500">
+                TGGS KS3 Curriculum ({ALL_SUBJECT_SYLLABI.length} Subjects) •{" "}
+                {supabaseConfigured ? "Supabase Live" : "Local Demo Mode"}
+              </p>
+            </div>
+          </div>
+
+          <nav className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1">
+            {(
+              [
+                { id: "tree", label: "Skill Tree" },
+                { id: "practice", label: "Practice" },
+                { id: "games", label: "Games & Quiz" },
+                { id: "profile", label: "Progress" },
+                {
+                  id: "parent",
+                  label:
+                    openFlags.length > 0
+                      ? `Parent (${openFlags.length})`
+                      : "Parent",
+                },
+              ] as Array<{ id: MainTab; label: string }>
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  activeTab === tab.id
+                    ? "bg-white text-indigo-700 shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 pt-6">
+        {/* TAB 1: MULTI-YEAR SKILL TREE */}
+        {activeTab === "tree" && (
+          <div className="space-y-6">
+            {/* Rescue Mission Banner (Capped at 1 forced per session) */}
+            {queueResult.forcedRescue && (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50 to-amber-50 p-4 shadow-xs">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white">
+                    <Flame className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wide text-rose-700">
+                      Rescue Mission (Capped at 1 per session)
+                    </span>
+                    <h2 className="text-base font-bold text-slate-900">
+                      {
+                        topics.find(
+                          (t) => t.id === queueResult.forcedRescue?.topicId
+                        )?.title
+                      }
+                    </h2>
+                    <p className="text-xs text-slate-600">
+                      Predicted recall dipped to{" "}
+                      {Math.round(queueResult.forcedRescue.retrievability * 100)}
+                      %. One quick rescue brings it back to Strong!
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedTopicId(queueResult.forcedRescue!.topicId);
+                    setPracticeStartMode("free_response");
+                    setActiveTab("practice");
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-rose-700"
+                >
+                  <Play className="h-4 w-4" />
+                  Start Rescue
+                </button>
+              </div>
+            )}
+
+            {/* Interactive Multi-Subject Skill Tree */}
+            <SkillTreeView
+              activeSubjectSlug={activeSubjectSlug}
+              onSelectSubject={setActiveSubjectSlug}
+              topics={topics}
+              reviewStates={reviewStates}
+              openFlags={openFlags}
+              getTopicVisualState={getTopicVisualState}
+              onUnlockInClass={handleUnlockInClass}
+              onTestOutPass={(topic) => setTestOutTopic(topic)}
+              onOpenRecap={(topic) => setRecapTopic(topic)}
+              onStartPractice={(topic) => {
+                setSelectedTopicId(topic.id);
+                setPracticeStartMode("free_response");
+                setActiveTab("practice");
+              }}
+              onResolveFlagSelfRetry={(flag) =>
+                handleResolveFlag(flag, "student_self_retry")
+              }
+              themeId={themeId}
+              onChangeTheme={setThemeId}
+            />
+          </div>
+        )}
+
+        {/* TAB 2: PRACTICE ARENA */}
+        {activeTab === "practice" && (
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <PracticeArena
+                topic={selectedTopic}
+                reviewState={reviewStates[selectedTopic.skill_id]}
+                initialMode={practiceStartMode}
+                onAttemptComplete={handleAttemptComplete}
+                onFlagForParent={handleFlagForParent}
+                onReportQuestionIssue={handleReportQuestionIssue}
+              />
+            </div>
+
+            {/* Live FSRS Engine Inspector Sidebar */}
+            <aside className="space-y-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Live Maths Topics ({topics.filter((t) => Boolean(t.template_id)).length})
+                </h3>
+                <div className="mt-2 max-h-80 space-y-1.5 overflow-y-auto pr-1">
+                  {topics
+                    .filter((t) => Boolean(t.template_id))
+                    .map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedTopicId(t.id);
+                          setPracticeStartMode("free_response");
+                        }}
+                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
+                          t.id === selectedTopic.id
+                            ? "bg-indigo-50 text-indigo-700"
+                            : "text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        <span className="pr-2">{t.title}</span>
+                        <span className="shrink-0 text-[11px] text-slate-400">
+                          Y{t.year_group}
+                        </span>
+                      </button>
+                    ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Live FSRS State Inspector
+                </h3>
+                {(() => {
+                  const rs = reviewStates[selectedTopic.skill_id];
+                  const r = computeRetrievability(rs);
+                  return (
+                    <dl className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                      <div className="rounded-lg bg-slate-50 p-2">
+                        <dt className="text-slate-500">Status</dt>
+                        <dd className="font-mono font-bold text-slate-900">
+                          {rs.status}
+                        </dd>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 p-2">
+                        <dt className="text-slate-500">Difficulty Tier</dt>
+                        <dd className="font-mono font-bold text-slate-900">
+                          {rs.difficulty_tier} / 3
+                        </dd>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 p-2">
+                        <dt className="text-slate-500">Stability</dt>
+                        <dd className="font-mono font-bold text-slate-900">
+                          {rs.stability.toFixed(1)} days
+                        </dd>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 p-2">
+                        <dt className="text-slate-500">Recall R(t)</dt>
+                        <dd className="font-mono font-bold text-slate-900">
+                          {Math.round(r * 100)}%
+                        </dd>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 p-2">
+                        <dt className="text-slate-500">Reps / Lapses</dt>
+                        <dd className="font-mono font-bold text-slate-900">
+                          {rs.reps} / {rs.lapses}
+                        </dd>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 p-2">
+                        <dt className="text-slate-500">Next Interval</dt>
+                        <dd className="font-mono font-bold text-slate-900">
+                          {rs.scheduled_days}d
+                        </dd>
+                      </div>
+                    </dl>
+                  );
+                })()}
+              </div>
+            </aside>
+          </div>
+        )}
+
+        {/* TAB 3: GAMES & MINI-QUIZ HUB */}
+        {activeTab === "games" && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { id: "mini_quiz", label: "Practice for a Test (Mini-Quiz)", Icon: ClipboardCheck },
+                    { id: "jeopardy", label: "Jeopardy Board (5×5)", Icon: Grid3X3 },
+                    { id: "fluency_sprint", label: "Fluency Sprint (60s)", Icon: Zap },
+                  ] as const
+                ).map(({ id, label, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setGameTab(id)}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                      gameTab === id
+                        ? "bg-indigo-600 text-white shadow-xs"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <span className="text-xs text-slate-400">
+                Switch modes freely—every attempt counts honestly.
+              </span>
+            </div>
+
+            {gameTab === "mini_quiz" && (
+              <MiniQuizView
+                topics={topics}
+                onPracticeTopic={(topic) => {
+                  setSelectedTopicId(topic.id);
+                  setPracticeStartMode("free_response");
+                  setActiveTab("practice");
+                }}
+                onQuizComplete={() => setMiniQuizzesCompleted((c) => c + 1)}
+              />
+            )}
+
+            {gameTab === "jeopardy" && (
+              <JeopardyBoardView
+                topics={topics}
+                onAttemptComplete={handleAttemptComplete}
+              />
+            )}
+
+            {gameTab === "fluency_sprint" && (
+              <FluencySprintView
+                topics={topics}
+                reviewStates={reviewStates}
+                onSkillAttempt={handleAttemptComplete}
+                onPrincipleAttempt={handleLogFlashcardAttempt}
+              />
+            )}
+          </div>
+        )}
+
+        {/* TAB 4: STUDENT MASTERY PROFILE & MILESTONES */}
+        {activeTab === "profile" && (
+          <StudentProfileView
+            topics={topics}
+            reviewStates={reviewStates}
+            attempts={attempts}
+            dailyBudgetMins={dailyBudgetMins}
+            onChangeDailyBudget={setDailyBudgetMins}
+            rescuesCompleted={rescuesCompletedCount}
+            testOutsPassed={testOutsPassed}
+            miniQuizzesCompleted={miniQuizzesCompleted}
+          />
+        )}
+
+        {/* TAB 5: PARENT DASHBOARD (RESPECTFUL OVERSIGHT) */}
+        {activeTab === "parent" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>Trust-Boundary Oversight (Aggregates & Flags Only)</span>
+                </div>
+                <h2 className="mt-1 text-lg font-bold text-slate-900">
+                  Parent Dashboard
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Day-to-day scratchpads and unflagged practice slips stay private to keep revision low-pressure.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowDigestPreview((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                >
+                  <Mail className="h-4 w-4" />
+                  {showDigestPreview ? "Hide Digest Preview" : "Weekly Email Preview"}
+                </button>
+                <button
+                  type="button"
+                  onClick={exportSyllabusJson}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <Download className="h-4 w-4" />
+                  Export Syllabus JSON
+                </button>
+                {!supabaseConfigured ? (
+                  <button
+                    type="button"
+                    onClick={handleResetDemo}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    Reset Demo Data
+                  </button>
+                ) : (
+                  <Link
+                    href="/login"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                  >
+                    Account / Sign In
+                  </Link>
+                )}
+              </div>
+            </div>
+
+            {/* Respectful Weekly Parent Email Digest Preview */}
+            {showDigestPreview && (() => {
+              const digest = buildWeeklyParentDigest({
+                studentName: "Year 8 Student",
+                weekLabel: "This Week",
+                attempts,
+                reviewStates,
+                openFlags: openFlags.map((f) => ({
+                  ...f,
+                  topicTitle: topics.find((t) => t.skill_id === f.skill_id)?.title,
+                })),
+                quarantinedCount: questionReports.length,
+                rescuesCompleted: rescuesCompletedCount,
+              });
+              return (
+                <section className="space-y-2 rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5 shadow-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-indigo-950">
+                      {digest.subject}
+                    </h3>
+                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-indigo-200">
+                      Cron: /api/cron/weekly-digest
+                    </span>
+                  </div>
+                  <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl bg-white p-4 font-mono text-xs leading-relaxed text-slate-700 ring-1 ring-slate-200">
+                    {digest.text}
+                  </pre>
+                </section>
+              );
+            })()}
+
+            {/* Summary KPIs */}
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500">
+                  Session Attempts Logged
+                </p>
+                <p className="mt-1 text-2xl font-bold text-slate-900">
+                  {attempts.length}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500">
+                  Open Learning Flags
+                </p>
+                <p className="mt-1 text-2xl font-bold text-indigo-700">
+                  {openFlags.length}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500">
+                  Quarantined Questions
+                </p>
+                <p className="mt-1 text-2xl font-bold text-amber-600">
+                  {questionReports.length}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              {/* Learning Flag Queue */}
+              <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <h3 className="text-sm font-bold text-slate-900">
+                  Learning Flag Queue
+                </h3>
+                {openFlags.length === 0 ? (
+                  <p className="text-xs text-slate-500">
+                    No open conceptual flags right now.
+                  </p>
+                ) : (
+                  openFlags.map((flag) => {
+                    const topic = topics.find((t) => t.skill_id === flag.skill_id);
+                    return (
+                      <div
+                        key={flag.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-purple-200 bg-purple-50/50 p-3"
+                      >
+                        <div>
+                          <p className="text-sm font-bold text-slate-900">
+                            {topic?.title ?? flag.skill_id}
+                          </p>
+                          <p className="text-xs text-slate-600">
+                            Raised by {flag.raised_by} • Auto-paused in queue
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleResolveFlag(flag, "parent")}
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Resolve
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </section>
+
+              {/* Separate Question Quality Queue + Recurring Misconceptions */}
+              <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Recurring Misconception Patterns
+                  </h3>
+                  {recurringMisconceptions.length === 0 ? (
+                    <p className="mt-1 text-xs text-slate-500">
+                      Deterministic misconception tags will aggregate here as she practises.
+                    </p>
+                  ) : (
+                    <ul className="mt-2 space-y-1.5">
+                      {recurringMisconceptions.map(([tag, count]) => (
+                        <li
+                          key={tag}
+                          className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5 text-xs"
+                        >
+                          <span className="font-mono text-rose-700">{tag}</span>
+                          <span className="font-semibold text-slate-700">
+                            {count}×
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="border-t border-slate-100 pt-3">
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Question Quality Queue (Separate)
+                  </h3>
+                  {questionReports.length === 0 ? (
+                    <p className="mt-1 text-xs text-slate-500">
+                      No reported or quarantined questions.
+                    </p>
+                  ) : (
+                    <ul className="mt-2 space-y-2">
+                      {questionReports.map((qr) => (
+                        <li
+                          key={qr.id}
+                          className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-950"
+                        >
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                          <div>
+                            <p className="font-semibold">{qr.skill_title}</p>
+                            <p>{qr.notes}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </section>
+            </div>
+
+            {/* KS3 Maths Term-Plan Mastery Heatmap */}
+            <ParentHeatmap
+              topics={topics}
+              getTopicVisualState={getTopicVisualState}
+            />
+
+            {/* Curriculum Diff-Safe Importer & Auto-Verified Question Bank Browser */}
+            <ParentContentTools topics={topics} />
+
+            {/* AI Access & Model Routing Status (BYOK) */}
+            <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <Cpu className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Claude AI Pipeline &amp; Verification Gate
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Haiku handles novel slip labelling &amp; Pass-2 linking; Sonnet generates questions auto-checked by Compute Engine before publishing.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold ${
+                    aiConfigured
+                      ? "bg-emerald-100 text-emerald-800"
+                      : "bg-slate-100 text-slate-700"
+                  }`}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {aiConfigured
+                    ? "Anthropic BYOK Active"
+                    : "Deterministic Fallback Active (No API Key Needed)"}
+                </span>
+              </div>
+            </section>
+          </div>
+        )}
+      </main>
+
+      {/* First-Run / Customisation Onboarding Modal */}
+      {showOnboarding && (
+        <OnboardingModal
+          initialAvatarId={avatarId}
+          initialThemeId={themeId}
+          initialBudgetMins={dailyBudgetMins}
+          starterTestOutTopic={starterTestOutTopic}
+          onComplete={({ avatarId: nextAv, themeId: nextTheme, dailyBudgetMins: nextBudget, launchTestOut }) => {
+            setAvatarId(nextAv);
+            setThemeId(nextTheme);
+            setDailyBudgetMins(nextBudget);
+            setOnboardingCompleted(true);
+            setShowOnboarding(false);
+            if (launchTestOut && starterTestOutTopic) {
+              setTestOutTopic(starterTestOutTopic);
+            }
+          }}
+        />
+      )}
+
+      {/* Quick Recap ("Cheat Sheet") & Interactive Principle Flashcards Modal */}
+      {recapTopic && (
+        <RecapFlashcardsModal
+          topic={recapTopic}
+          onClose={() => setRecapTopic(null)}
+          onStartPractice={(topic) => {
+            setSelectedTopicId(topic.id);
+            setPracticeStartMode("free_response");
+            setActiveTab("practice");
+          }}
+          onLogFlashcardAttempt={handleLogFlashcardAttempt}
+        />
+      )}
+
+      {/* Real Unassisted Test Out Diagnostic Modal */}
+      {testOutTopic && (
+        <TestOutModal
+          topic={testOutTopic}
+          onClose={() => setTestOutTopic(null)}
+          onPass={handleTestOutPass}
+          onPracticeFaded={(topic) => {
+            setSelectedTopicId(topic.id);
+            setPracticeStartMode("worked_example");
+            setActiveTab("practice");
+          }}
+        />
+      )}
+    </div>
+  );
+}

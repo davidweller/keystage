@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+# Third-party reference curriculum PDFs & scraped HTML (see docs/curriculum/README.md)
+docs/curriculum/dfe/
+docs/curriculum/tggs/

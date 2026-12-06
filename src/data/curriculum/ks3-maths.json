@@ -1,0 +1,1471 @@
+{
+  "subject": {
+    "slug": "ks3-maths",
+    "name": "Mathematics",
+    "short_name": "Maths",
+    "tree_layout_type": "prerequisite_tree",
+    "phase": "pilot_v1",
+    "school": "TGGS",
+    "description": "Torquay Girls' Grammar School KS3 Mathematics (Years 7–9): spiral mastery across Number, Algebra, Ratio & Proportion, Geometry & Measures, and Probability & Statistics.",
+    "strands": [
+      "Number",
+      "Algebra",
+      "Ratio & Proportion",
+      "Geometry & Measures",
+      "Probability & Statistics"
+    ],
+    "sources": [
+      "docs/curriculum/tggs/text/subjectmathsks3.md",
+      "docs/curriculum/tggs/files/Maths - Learning journey.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y7 - Maths Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y8 - Maths Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y9 - Maths Assessment Criteria.pdf",
+      "docs/curriculum/dfe/Mathematics - KS3 programme of study.pdf"
+    ]
+  },
+  "topics": [
+    {
+      "slug": "y7-maths-number-system-primes",
+      "title": "Number System, Negatives, Primes, HCF & LCM",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn",
+      "order_index": 1,
+      "strand": "Number",
+      "recap_markdown": "Follow **BIDMAS** for order of operations. Every integer > 1 has a unique **prime factorisation**. Use prime factor trees / Venn diagrams to find **HCF** (intersection) and **LCM** (union). Subtracting a negative adds; multiplying/dividing two negatives gives a positive.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": [
+        "y7-maths-fractions-decimals-percentages"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "bidmas-priority",
+          "prompt": "State the standard order of operations (BIDMAS).",
+          "answer": "Brackets, Indices, Division & Multiplication (left to right), Addition & Subtraction (left to right).",
+          "worked_example": "3 + 4 × 2² = 3 + 4 × 4 = 3 + 16 = 19."
+        },
+        {
+          "slug": "hcf-vs-lcm",
+          "prompt": "What is the difference between Highest Common Factor (HCF) and Lowest Common Multiple (LCM)?",
+          "answer": "HCF is the largest number that divides both numbers exactly; LCM is the smallest positive multiple shared by both numbers.",
+          "worked_example": "For 12 and 18: HCF = 6, LCM = 36."
+        },
+        {
+          "slug": "negative-number-rules",
+          "prompt": "What is the sign rule when multiplying or dividing two negative numbers?",
+          "answer": "Two negatives make a positive; one positive and one negative make a negative.",
+          "worked_example": "(-4) × (-6) = 24; (-24) ÷ 6 = -4."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "prime-factorisation-hcf-lcm",
+          "description": "Write integers as products of prime factors and find HCF and LCM.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "hcf-vs-lcm"
+          ],
+          "misconception_tags": [
+            "confused-hcf-and-lcm",
+            "treated-1-as-prime"
+          ],
+          "template_id": "hcf-lcm-bidmas"
+        },
+        {
+          "slug": "negative-numbers-bidmas",
+          "description": "Evaluate arithmetic expressions with negative integers and BIDMAS.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "bidmas-priority",
+            "negative-number-rules"
+          ],
+          "misconception_tags": [
+            "left-to-right-ignoring-bidmas",
+            "sign-error-negatives"
+          ],
+          "template_id": "hcf-lcm-bidmas"
+        }
+      ]
+    },
+    {
+      "slug": "y7-maths-fractions-decimals-percentages",
+      "title": "Fractions, Decimals & Percentages",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn",
+      "order_index": 2,
+      "strand": "Number",
+      "recap_markdown": "To add or subtract fractions, find a **common denominator** first — never add denominators. To multiply, multiply numerators and denominators; to divide, multiply by the **reciprocal**. Convert freely between fractions, decimals, and percentages (parts per 100).",
+      "prerequisite_slugs": [
+        "y7-maths-number-system-primes"
+      ],
+      "confusable_with_slugs": [
+        "y7-maths-ratio-proportion"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "common-denominator-rule",
+          "prompt": "What must you do before adding or subtracting fractions with unlike denominators?",
+          "answer": "Convert them into equivalent fractions with a common denominator (ideally the LCM), then add or subtract only the numerators.",
+          "worked_example": "1/2 + 1/3 = 3/6 + 2/6 = 5/6."
+        },
+        {
+          "slug": "fdp-equivalence",
+          "prompt": "How do you convert a fraction to a percentage?",
+          "answer": "Divide the numerator by the denominator to get a decimal, then multiply by 100 (or scale the denominator to 100).",
+          "worked_example": "3/8 = 0.375 = 37.5%."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "add-fractions-unlike-denominators",
+          "description": "Add and subtract fractions with unlike denominators and simplify to lowest terms.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "common-denominator-rule"
+          ],
+          "misconception_tags": [
+            "added-denominators-directly",
+            "unsimplified-fraction"
+          ],
+          "template_id": "fraction-add-unlike"
+        },
+        {
+          "slug": "decimals-percentages-equivalence",
+          "description": "Calculate with decimals and convert fluently between fractions, decimals, and percentages.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "fdp-equivalence"
+          ],
+          "misconception_tags": [
+            "decimal-place-value-error",
+            "percent-divisor-error"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "y7-maths-angles-triangles-quadrilaterals",
+      "title": "Angles in Lines, Triangles & Quadrilaterals",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn",
+      "order_index": 3,
+      "strand": "Geometry & Measures",
+      "recap_markdown": "Angles on a **straight line** sum to **180°**, around a **point** to **360°**, in a **triangle** to **180°**, and in a **quadrilateral** to **360°**. **Vertically opposite** angles are equal; base angles in an **isosceles triangle** are equal.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": [
+        "y8-maths-angles-parallel-polygons"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "straight-line-and-point-angles",
+          "prompt": "What do angles on a straight line and angles around a point each sum to?",
+          "answer": "Angles on a straight line sum to 180°; angles around a point sum to 360°.",
+          "worked_example": "If one angle on a straight line is 125°, the adjacent angle is 180° − 125° = 55°."
+        },
+        {
+          "slug": "triangle-quadrilateral-angle-sum",
+          "prompt": "What is the sum of interior angles in a triangle and in a quadrilateral?",
+          "answer": "180° in a triangle and 360° in a quadrilateral.",
+          "worked_example": "An isosceles triangle with apex angle 40° has base angles (180° − 40°) ÷ 2 = 70° each."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "angles-on-straight-line-and-shapes",
+          "description": "Calculate missing angles using straight-line, point, vertically opposite, triangle, and quadrilateral facts with geometric reasons.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "straight-line-and-point-angles",
+            "triangle-quadrilateral-angle-sum"
+          ],
+          "misconception_tags": [
+            "assumed-angles-add-to-90",
+            "confused-180-and-360"
+          ],
+          "template_id": "straight-line-angle"
+        }
+      ]
+    },
+    {
+      "slug": "y7-maths-pythagoras-intro",
+      "title": "Introduction to Pythagoras' Theorem",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn",
+      "order_index": 4,
+      "strand": "Geometry & Measures",
+      "recap_markdown": "In any **right-angled triangle**, $a^2 + b^2 = c^2$ where $c$ is the **hypotenuse** (longest side, opposite the right angle). Add squares to find the hypotenuse; subtract squares to find a shorter side — and remember to take the square root at the end!",
+      "prerequisite_slugs": [
+        "y7-maths-number-system-primes"
+      ],
+      "confusable_with_slugs": [
+        "y7-maths-measures-area-volume"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "pythagoras-theorem-statement",
+          "prompt": "State Pythagoras' Theorem and identify which side is c.",
+          "answer": "a² + b² = c², where c is the hypotenuse (the longest side opposite the right angle).",
+          "worked_example": "For legs 3 cm and 4 cm: c² = 3² + 4² = 9 + 16 = 25, so c = 5 cm."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "pythagoras-find-hypotenuse",
+          "description": "Identify the hypotenuse and calculate a missing side in a right-angled triangle.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "pythagoras-theorem-statement"
+          ],
+          "misconception_tags": [
+            "forgot-square-root",
+            "added-sides-without-squaring"
+          ],
+          "template_id": "pythagoras-right-triangle"
+        }
+      ]
+    },
+    {
+      "slug": "y7-maths-algebra-basics",
+      "title": "Algebraic Expressions, Formulae, Expanding & Factorising",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn",
+      "order_index": 5,
+      "strand": "Algebra",
+      "recap_markdown": "Collect **like terms** only (same variable and power). Substitute values using BIDMAS. To **expand** a single bracket, multiply every term inside by the term outside. To **factorise**, pull out the **HCF** of every term.",
+      "prerequisite_slugs": [
+        "y7-maths-number-system-primes"
+      ],
+      "confusable_with_slugs": [
+        "y7-maths-linear-equations"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "collecting-like-terms",
+          "prompt": "When can two algebraic terms be combined by addition or subtraction?",
+          "answer": "Only when they are like terms — having the exact same variables raised to the exact same powers.",
+          "worked_example": "5x + 3y − 2x + y = 3x + 4y."
+        },
+        {
+          "slug": "expanding-vs-factorising",
+          "prompt": "How are expanding and factorising related?",
+          "answer": "They are inverse operations: expanding removes brackets by multiplying out; factorising inserts brackets by taking out the highest common factor.",
+          "worked_example": "Expand: 3(2x + 5) = 6x + 15. Factorise: 6x + 15 = 3(2x + 5)."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "simplify-and-substitute-expressions",
+          "description": "Collect like terms, form expressions, and substitute integers/negatives into formulae.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "collecting-like-terms"
+          ],
+          "misconception_tags": [
+            "combined-unlike-terms",
+            "substitution-bidmas-error"
+          ]
+        },
+        {
+          "slug": "expand-and-factorise-single-bracket",
+          "description": "Expand single brackets and factorise linear expressions completely into a single bracket.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "expanding-vs-factorising"
+          ],
+          "misconception_tags": [
+            "did-not-extract-hcf",
+            "forgot-second-term-in-bracket"
+          ],
+          "template_id": "factorise-single-bracket"
+        }
+      ]
+    },
+    {
+      "slug": "y7-maths-data-averages-charts",
+      "title": "Averages, Two-Way Tables, Grouped Data & Pie Charts",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn",
+      "order_index": 6,
+      "strand": "Probability & Statistics",
+      "recap_markdown": "**Mean** = sum ÷ count; **Median** = middle value in order; **Mode** = most frequent; **Range** = max − min (measure of spread). For a **Pie Chart**, each category's angle is $(\\text{frequency} \\div \\text{total}) \\times 360°$.",
+      "prerequisite_slugs": [
+        "y7-maths-fractions-decimals-percentages"
+      ],
+      "confusable_with_slugs": [
+        "y7-maths-probability"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "averages-and-range-definitions",
+          "prompt": "Define mean, median, mode, and range — and state which one is NOT an average.",
+          "answer": "Mean = total divided by count; median = middle value when ordered; mode = most common value. Range (largest − smallest) is a measure of spread, not an average.",
+          "worked_example": "For 2, 3, 3, 7, 10: mean = 5, median = 3, mode = 3, range = 8."
+        },
+        {
+          "slug": "pie-chart-angle-rule",
+          "prompt": "How do you calculate the angle of a sector in a pie chart?",
+          "answer": "Divide 360° by the total frequency to find degrees per item, then multiply by the category's frequency.",
+          "worked_example": "Total 60 pupils → 360° ÷ 60 = 6° per pupil; 15 pupils → 90°."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "calculate-averages-and-pie-charts",
+          "description": "Compute mean, median, mode, range, complete two-way tables, and construct/interpret pie charts.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "averages-and-range-definitions",
+            "pie-chart-angle-rule"
+          ],
+          "misconception_tags": [
+            "median-without-ordering",
+            "treated-range-as-average"
+          ],
+          "template_id": "averages-mean-median-range"
+        }
+      ]
+    },
+    {
+      "slug": "y7-maths-linear-equations",
+      "title": "Solving Linear Equations (One-Step, Two-Step & Fractions)",
+      "year_group": 7,
+      "school_term": "Year 7 Spring",
+      "order_index": 7,
+      "strand": "Algebra",
+      "recap_markdown": "Keep the equation balanced by applying the same **inverse operation** to both sides in reverse BIDMAS order: undo addition/subtraction first, then multiplication/division. Clear fractions by multiplying both sides by the denominator.",
+      "prerequisite_slugs": [
+        "y7-maths-algebra-basics",
+        "y7-maths-fractions-decimals-percentages"
+      ],
+      "confusable_with_slugs": [
+        "y7-maths-algebra-basics"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "inverse-operations-balance",
+          "prompt": "What is the golden rule when solving a linear equation?",
+          "answer": "Perform the same inverse operation to both sides of the equals sign to isolate the unknown while maintaining equality.",
+          "worked_example": "3x + 5 = 20 → subtract 5 → 3x = 15 → divide by 3 → x = 5."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "solve-two-step-linear-equation",
+          "description": "Solve one-step, two-step, and fraction-based linear equations of the form ax + b = c.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "inverse-operations-balance"
+          ],
+          "misconception_tags": [
+            "added-instead-of-subtracted",
+            "divided-before-undoing-constant",
+            "sign-error"
+          ],
+          "template_id": "linear-equation-two-step"
+        }
+      ]
+    },
+    {
+      "slug": "y7-maths-probability",
+      "title": "Probability: Theoretical, Experimental & Expected Outcomes",
+      "year_group": 7,
+      "school_term": "Year 7 Spring",
+      "order_index": 8,
+      "strand": "Probability & Statistics",
+      "recap_markdown": "Probabilities lie between **0** (impossible) and **1** (certain) and mutually exclusive outcomes sum to **1**. **Relative frequency** = successes ÷ trials approximates theoretical probability for large trials. **Expected outcomes** = probability × number of trials.",
+      "prerequisite_slugs": [
+        "y7-maths-fractions-decimals-percentages"
+      ],
+      "confusable_with_slugs": [
+        "y7-maths-ratio-proportion"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "probability-scale-and-complement",
+          "prompt": "If the probability of an event happening is p, what is the probability of it NOT happening?",
+          "answer": "1 − p, because the probabilities of exhaustive mutually exclusive outcomes sum to 1.",
+          "worked_example": "If P(rain) = 0.35, then P(no rain) = 1 − 0.35 = 0.65."
+        },
+        {
+          "slug": "expected-outcomes-formula",
+          "prompt": "How do you calculate the expected number of times an event will happen in N trials?",
+          "answer": "Multiply the probability of the event by the total number of trials: Expected = P(event) × N.",
+          "worked_example": "Rolling a 6 on a fair die 120 times: Expected = (1/6) × 120 = 20."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "theoretical-experimental-probability",
+          "description": "Calculate single-event probabilities, compare experimental vs theoretical probability, and compute expected outcomes.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "probability-scale-and-complement",
+            "expected-outcomes-formula"
+          ],
+          "misconception_tags": [
+            "probability-greater-than-1",
+            "wrote-probability-as-ratio"
+          ],
+          "template_id": "probability-single-event"
+        }
+      ]
+    },
+    {
+      "slug": "y7-maths-sequences-graphs",
+      "title": "Sequences (nth Term), Coordinates & Plotting Graphs",
+      "year_group": 7,
+      "school_term": "Year 7 Summer",
+      "order_index": 9,
+      "strand": "Algebra",
+      "recap_markdown": "For a linear (arithmetic) sequence with constant difference $d$, the **nth term** is $dn + c$ where $c$ is the zero-th term. Plot coordinates as $(x, y)$ — **along the corridor, then up/down the stairs** — and draw straight-line graphs from a table of values.",
+      "prerequisite_slugs": [
+        "y7-maths-algebra-basics"
+      ],
+      "confusable_with_slugs": [
+        "y8-maths-straight-line-graphs-transformations"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "arithmetic-nth-term-rule",
+          "prompt": "How do you find the nth term of an arithmetic (linear) sequence?",
+          "answer": "Find the constant difference d (coefficient of n), then find the adjustment c needed to match the first term (the 0th term): nth term = dn + c.",
+          "worked_example": "5, 8, 11, 14… has difference +3 and 0th term 2 → 3n + 2."
+        },
+        {
+          "slug": "coordinate-order",
+          "prompt": "In a Cartesian coordinate pair (x, y), which axis is given first?",
+          "answer": "The horizontal x-coordinate first, followed by the vertical y-coordinate.",
+          "worked_example": "(-2, 4) is 2 units left of the origin and 4 units up."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "find-linear-nth-term-and-plot-table",
+          "description": "Find the nth term of linear/pattern sequences, work with coordinates/midpoints, and plot linear graphs from tables.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "arithmetic-nth-term-rule",
+            "coordinate-order"
+          ],
+          "misconception_tags": [
+            "swapped-x-and-y-coordinates",
+            "used-first-term-instead-of-zeroth"
+          ],
+          "template_id": "linear-nth-term"
+        }
+      ]
+    },
+    {
+      "slug": "y7-maths-ratio-proportion",
+      "title": "Ratio, Sharing in a Ratio & Multiplicative Reasoning",
+      "year_group": 7,
+      "school_term": "Year 7 Summer",
+      "order_index": 10,
+      "strand": "Ratio & Proportion",
+      "recap_markdown": "Simplify ratios by dividing all parts by their **HCF** (with matching units first). To share a quantity in a ratio $a:b$, divide by the **total number of parts** ($a + b$) to find 1 part, then multiply. Use the **unitary method** for proportion.",
+      "prerequisite_slugs": [
+        "y7-maths-number-system-primes",
+        "y7-maths-fractions-decimals-percentages"
+      ],
+      "confusable_with_slugs": [
+        "y7-maths-fractions-decimals-percentages"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "ratio-sharing-method",
+          "prompt": "How do you divide a total quantity into a given ratio a : b?",
+          "answer": "Add the ratio parts (a + b), divide the total by that sum to get the value of 1 part, then multiply by a and by b.",
+          "worked_example": "Share £45 in ratio 2:3 → 5 parts → 1 part = £9 → £18 and £27."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "simplify-and-share-ratio",
+          "description": "Simplify ratios, convert between ratios and fractions, and share quantities in a given ratio.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "ratio-sharing-method"
+          ],
+          "misconception_tags": [
+            "confused-part-to-part-with-part-to-whole",
+            "additive-instead-of-multiplicative"
+          ],
+          "template_id": "ratio-share-simplify"
+        }
+      ]
+    },
+    {
+      "slug": "y7-maths-measures-area-volume",
+      "title": "Measures, Perimeter, Area, Volume & Basic Constructions",
+      "year_group": 7,
+      "school_term": "Year 7 Summer",
+      "order_index": 11,
+      "strand": "Geometry & Measures",
+      "recap_markdown": "**Perimeter** is distance around the outside; **Area** is space inside. Triangle: $\\frac{1}{2}bh$; Parallelogram: $bh$; Trapezium: $\\frac{1}{2}(a+b)h$; Cuboid volume: $l \\times w \\times h$. Convert metric units carefully before calculating.",
+      "prerequisite_slugs": [
+        "y7-maths-angles-triangles-quadrilaterals"
+      ],
+      "confusable_with_slugs": [
+        "y7-maths-pythagoras-intro"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "area-formulae-2d",
+          "prompt": "State the area formulae for a triangle, parallelogram, and trapezium.",
+          "answer": "Triangle = ½ × base × perpendicular height; Parallelogram = base × perpendicular height; Trapezium = ½(a + b) × h.",
+          "worked_example": "Trapezium with parallel sides 6 cm and 10 cm and height 4 cm: Area = ½(6+10)×4 = 32 cm²."
+        },
+        {
+          "slug": "area-vs-perimeter",
+          "prompt": "How do the units and meanings of perimeter, area, and volume differ?",
+          "answer": "Perimeter is 1D length (cm, m); area is 2D surface (cm², m²); volume is 3D space (cm³, m³).",
+          "worked_example": "A 3 cm × 4 cm rectangle has perimeter 14 cm and area 12 cm²."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "area-perimeter-volume-2d-3d",
+          "description": "Calculate perimeter and area of 2D/composite shapes, volume of cuboids, and perform basic ruler/compass constructions.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "area-formulae-2d",
+            "area-vs-perimeter"
+          ],
+          "misconception_tags": [
+            "confused-area-and-perimeter",
+            "used-slant-height-for-area"
+          ],
+          "template_id": "area-perimeter-prism"
+        }
+      ]
+    },
+    {
+      "slug": "y8-maths-indices-standard-form",
+      "title": "Laws of Indices, Standard Form & Estimation",
+      "year_group": 8,
+      "school_term": "Year 8 Autumn",
+      "order_index": 12,
+      "strand": "Number",
+      "recap_markdown": "**Index laws:** $a^m \\times a^n = a^{m+n}$, $a^m \\div a^n = a^{m-n}$, $(a^m)^n = a^{mn}$, and $a^0 = 1$. **Standard form** is $a \\times 10^n$ with $1 \\le a < 10$ and integer $n$. To **estimate**, round each value to **1 significant figure** first.",
+      "prerequisite_slugs": [
+        "y7-maths-number-system-primes"
+      ],
+      "confusable_with_slugs": [
+        "y8-maths-algebra-expanding-equations-context"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "index-laws-core",
+          "prompt": "State the three core laws of indices for multiplying, dividing, and raising a power to a power.",
+          "answer": "a^m × a^n = a^(m+n), a^m ÷ a^n = a^(m−n), and (a^m)^n = a^(mn), with a^0 = 1.",
+          "worked_example": "2⁵ × 2³ = 2⁸; (x⁴)² = x⁸."
+        },
+        {
+          "slug": "standard-form-definition",
+          "prompt": "What condition must the number a satisfy in standard form a × 10ⁿ?",
+          "answer": "1 ≤ a < 10, and n must be an integer (positive for large numbers, negative for numbers between 0 and 1).",
+          "worked_example": "45,000 = 4.5 × 10⁴; 0.0032 = 3.2 × 10⁻³."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "convert-and-calculate-standard-form",
+          "description": "Convert ordinary numbers to/from standard form and calculate with standard form.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "standard-form-definition"
+          ],
+          "misconception_tags": [
+            "a-not-between-1-and-10",
+            "counted-zeros-not-place-shifts"
+          ],
+          "template_id": "standard-form-convert"
+        },
+        {
+          "slug": "apply-index-laws-and-estimate",
+          "description": "Simplify numerical/algebraic powers using index laws and estimate calculations using 1 significant figure.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "index-laws-core"
+          ],
+          "misconception_tags": [
+            "multiplied-indices-instead-of-adding",
+            "rounded-to-1dp-instead-of-1sf"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "y8-maths-angles-parallel-polygons",
+      "title": "Angles in Parallel Lines & Polygons",
+      "year_group": 8,
+      "school_term": "Year 8 Autumn",
+      "order_index": 13,
+      "strand": "Geometry & Measures",
+      "recap_markdown": "**Alternate (Z)** angles are equal; **Corresponding (F)** angles are equal; **Co-interior (C)** angles sum to **180°**. For an $n$-sided polygon: interior sum = $(n - 2) \\times 180°$, and exterior angles always sum to **360°**.",
+      "prerequisite_slugs": [
+        "y7-maths-angles-triangles-quadrilaterals"
+      ],
+      "confusable_with_slugs": [
+        "y7-maths-angles-triangles-quadrilaterals"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "parallel-line-angle-rules",
+          "prompt": "State the angle relationships for alternate (Z), corresponding (F), and co-interior (C) angles on parallel lines.",
+          "answer": "Alternate angles are equal, corresponding angles are equal, and co-interior angles sum to 180°.",
+          "worked_example": "If one co-interior angle is 110°, the other is 180° − 110° = 70°."
+        },
+        {
+          "slug": "polygon-interior-exterior-sums",
+          "prompt": "What is the formula for the sum of interior angles of an n-sided polygon, and what do exterior angles sum to?",
+          "answer": "Interior angle sum = (n − 2) × 180°. Exterior angles of any convex polygon sum to 360° (and interior + exterior = 180°).",
+          "worked_example": "Regular hexagon (n=6): exterior = 360° ÷ 6 = 60°, interior = 180° − 60° = 120°."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "find-missing-angle-parallel-lines",
+          "description": "Calculate missing angles using alternate, corresponding, and co-interior rules with clear reasons.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "parallel-line-angle-rules"
+          ],
+          "misconception_tags": [
+            "confused-alternate-cointerior",
+            "assumed-angles-add-to-90",
+            "stated-straight-line-total"
+          ],
+          "template_id": "parallel-lines-angle"
+        },
+        {
+          "slug": "interior-exterior-angles-polygons",
+          "description": "Find interior angles, exterior angles, and number of sides of regular and irregular polygons.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "polygon-interior-exterior-sums"
+          ],
+          "misconception_tags": [
+            "used-n-instead-of-n-minus-2",
+            "confused-interior-and-exterior"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "y8-maths-algebra-expanding-equations-context",
+      "title": "Expanding, Simplifying & Solving Equations in Context",
+      "year_group": 8,
+      "school_term": "Year 8 Autumn",
+      "order_index": 14,
+      "strand": "Algebra",
+      "recap_markdown": "Expand brackets carefully (watch minus signs outside brackets!), simplify like terms, and translate **word problems & shape properties** (perimeter, angles, area) into equations with unknowns on one or both sides before solving.",
+      "prerequisite_slugs": [
+        "y7-maths-algebra-basics",
+        "y7-maths-linear-equations"
+      ],
+      "confusable_with_slugs": [
+        "y8-maths-indices-standard-form"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "unknowns-both-sides-strategy",
+          "prompt": "What is the cleanest first step when solving a linear equation with unknowns on both sides?",
+          "answer": "Subtract or add the smaller x-term from both sides so the unknown appears on only one side with a positive coefficient.",
+          "worked_example": "5x − 3 = 2x + 9 → subtract 2x → 3x − 3 = 9 → 3x = 12 → x = 4."
+        },
+        {
+          "slug": "forming-equations-from-shapes",
+          "prompt": "How do you form an equation from a geometry problem with algebraic side lengths or angles?",
+          "answer": "Write an algebraic expression using the geometric fact (e.g. perimeter sum, triangle angles = 180°, opposite sides equal) and solve for x.",
+          "worked_example": "Triangle with angles 2x, 3x, and 40° → 5x + 40 = 180 → x = 28°."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "expand-simplify-brackets-and-factorise",
+          "description": "Expand and simplify expressions with multiple single brackets and factorise completely.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "unknowns-both-sides-strategy"
+          ],
+          "misconception_tags": [
+            "negative-sign-outside-bracket-error",
+            "did-not-extract-hcf"
+          ],
+          "template_id": "factorise-single-bracket"
+        },
+        {
+          "slug": "solve-equations-in-context",
+          "description": "Form and solve linear equations (including unknowns on both sides) from words and geometric shapes.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "unknowns-both-sides-strategy",
+            "forming-equations-from-shapes"
+          ],
+          "misconception_tags": [
+            "stopped-at-x-without-answering-question",
+            "sign-error"
+          ],
+          "template_id": "linear-equation-two-step"
+        }
+      ]
+    },
+    {
+      "slug": "y8-maths-data-scatter-stem-leaf",
+      "title": "Analysing Data, Stem-and-Leaf, Scatter Graphs & Misleading Graphs",
+      "year_group": 8,
+      "school_term": "Year 8 Autumn",
+      "order_index": 15,
+      "strand": "Probability & Statistics",
+      "recap_markdown": "Always include a **key** and ordered leaves on a **stem-and-leaf** diagram. Compare distributions using **one average** (e.g. median) AND **one measure of spread** (e.g. range) in context. On **scatter graphs**, describe correlation, draw a line of best fit, and beware **extrapolation**.",
+      "prerequisite_slugs": [
+        "y7-maths-data-averages-charts"
+      ],
+      "confusable_with_slugs": [
+        "y8-maths-straight-line-graphs-transformations"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "comparing-two-distributions",
+          "prompt": "What two statistical comparisons must you make when comparing two data sets?",
+          "answer": "Compare a measure of average (mean or median) AND a measure of spread (range), always linking both back to the real-world context.",
+          "worked_example": "Class A has a higher median score (more accurate on average) and a smaller range (more consistent)."
+        },
+        {
+          "slug": "correlation-and-extrapolation",
+          "prompt": "Why is extrapolating outside the plotted data range on a scatter graph unreliable?",
+          "answer": "We cannot assume the linear trend continues beyond the observed data range.",
+          "worked_example": "Estimating height of a 40-year-old from a scatter graph of children aged 5–12 is unreliable extrapolation."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "stem-leaf-scatter-and-critique-graphs",
+          "description": "Construct ordered stem-and-leaf diagrams, interpret scatter graphs & lines of best fit, and spot misleading axes/scales.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "comparing-two-distributions",
+            "correlation-and-extrapolation"
+          ],
+          "misconception_tags": [
+            "forgot-stem-leaf-key",
+            "forced-line-of-best-fit-through-origin"
+          ],
+          "template_id": "averages-mean-median-range"
+        }
+      ]
+    },
+    {
+      "slug": "y8-maths-mixed-numbers-recurring-percentages",
+      "title": "Mixed Numbers, Recurring Decimals & Repeated Percentage Change",
+      "year_group": 8,
+      "school_term": "Year 8 Spring",
+      "order_index": 16,
+      "strand": "Number",
+      "recap_markdown": "Convert **mixed numbers** to improper fractions for multiplication/division. Convert **recurring decimals** to fractions using algebra ($10x - x$). Use **decimal multipliers** for percentage change: increase by $r\\%$ → $\\times (1 + r/100)$; repeated over $n$ years → $\\times m^n$.",
+      "prerequisite_slugs": [
+        "y7-maths-fractions-decimals-percentages",
+        "y7-maths-linear-equations"
+      ],
+      "confusable_with_slugs": [
+        "y8-maths-direct-inverse-proportion"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "compound-percentage-multiplier",
+          "prompt": "How do you calculate a repeated (compound) percentage change over n periods?",
+          "answer": "Multiply the original amount by (multiplier)^n, where multiplier = 1 + r/100 for increase or 1 − r/100 for decrease.",
+          "worked_example": "£500 gaining 4% per year for 3 years: 500 × 1.04³ = £562.43."
+        },
+        {
+          "slug": "recurring-decimal-algebra",
+          "prompt": "How do you convert a recurring decimal like 0.777… into a fraction algebraically?",
+          "answer": "Let x = the decimal, multiply by a power of 10 so the recurring tails align, subtract to cancel the tail, and solve for x.",
+          "worked_example": "x = 0.777…, 10x = 7.777… → 9x = 7 → x = 7/9."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "mixed-numbers-and-recurring-decimals",
+          "description": "Perform four operations with mixed numbers and convert recurring decimals to exact fractions.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "recurring-decimal-algebra"
+          ],
+          "misconception_tags": [
+            "multiplied-whole-and-fraction-separately",
+            "truncated-recurring-decimal"
+          ]
+        },
+        {
+          "slug": "repeated-percentage-change",
+          "description": "Solve percentage increase/decrease, compound interest, depreciation, and reverse percentage problems using multipliers.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "compound-percentage-multiplier"
+          ],
+          "misconception_tags": [
+            "used-simple-interest-for-compound",
+            "subtracted-percentage-instead-of-reversing"
+          ],
+          "template_id": "percentage-change-multiplier"
+        }
+      ]
+    },
+    {
+      "slug": "y8-maths-direct-inverse-proportion",
+      "title": "Direct & Inverse Proportion",
+      "year_group": 8,
+      "school_term": "Year 8 Spring",
+      "order_index": 17,
+      "strand": "Ratio & Proportion",
+      "recap_markdown": "In **direct proportion** ($y = kx$), doubling $x$ doubles $y$ (straight line through the origin). In **inverse proportion** ($y = k/x$), doubling $x$ halves $y$ and the product $xy = k$ stays constant (e.g. workers × time = total work).",
+      "prerequisite_slugs": [
+        "y7-maths-ratio-proportion"
+      ],
+      "confusable_with_slugs": [
+        "y8-maths-mixed-numbers-recurring-percentages"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "direct-vs-inverse-proportion",
+          "prompt": "How do direct proportion and inverse proportion behave when one quantity doubles?",
+          "answer": "In direct proportion (y = kx), the other quantity also doubles; in inverse proportion (xy = k), the other quantity halves.",
+          "worked_example": "4 painters take 6 hours (24 painter-hours), so 8 painters take 24 ÷ 8 = 3 hours."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "solve-direct-and-inverse-proportion",
+          "description": "Solve unitary, recipe, best-buy, direct proportion, and inverse proportion problems.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "direct-vs-inverse-proportion"
+          ],
+          "misconception_tags": [
+            "applied-direct-method-to-inverse-problem",
+            "additive-scaling-error"
+          ],
+          "template_id": "direct-inverse-proportion"
+        }
+      ]
+    },
+    {
+      "slug": "y8-maths-3d-shapes-prisms-plans",
+      "title": "Plans & Elevations, 3D Shapes, Surface Area & Volume of Prisms",
+      "year_group": 8,
+      "school_term": "Year 8 Summer",
+      "order_index": 18,
+      "strand": "Geometry & Measures",
+      "recap_markdown": "A **plan** views from above; **front/side elevations** view from the front/side. For any **prism**, $\\text{Volume} = \\text{cross-sectional area} \\times \\text{length}$, and **surface area** is the sum of the areas of all faces (including both ends).",
+      "prerequisite_slugs": [
+        "y7-maths-measures-area-volume"
+      ],
+      "confusable_with_slugs": [
+        "y8-maths-circles-cylinders"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "prism-volume-formula",
+          "prompt": "What is the general formula for the volume of any prism?",
+          "answer": "Volume of prism = area of uniform cross-section × length.",
+          "worked_example": "Triangular prism with triangle area 12 cm² and length 10 cm → Volume = 120 cm³."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "plans-elevations-and-prism-volume-sa",
+          "description": "Draw plans and elevations and calculate surface area and volume of cuboids and triangular/trapezoidal prisms.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "prism-volume-formula"
+          ],
+          "misconception_tags": [
+            "forgot-both-ends-in-surface-area",
+            "used-volume-for-surface-area"
+          ],
+          "template_id": "area-perimeter-prism"
+        }
+      ]
+    },
+    {
+      "slug": "y8-maths-circles-cylinders",
+      "title": "Circles (Area & Circumference) & Cylinders",
+      "year_group": 8,
+      "school_term": "Year 8 Summer",
+      "order_index": 19,
+      "strand": "Geometry & Measures",
+      "recap_markdown": "**Circumference:** $C = \\pi d = 2\\pi r$. **Area:** $A = \\pi r^2$. Always check whether you are given **radius** ($r$) or **diameter** ($d = 2r$). For a **cylinder**: $\\text{Volume} = \\pi r^2 h$; curved surface area = $2\\pi r h$; total SA = $2\\pi r^2 + 2\\pi r h$.",
+      "prerequisite_slugs": [
+        "y8-maths-3d-shapes-prisms-plans"
+      ],
+      "confusable_with_slugs": [
+        "y8-maths-3d-shapes-prisms-plans"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "circle-circumference-and-area",
+          "prompt": "State the formulae for the circumference and area of a circle in terms of radius r.",
+          "answer": "Circumference C = 2πr (or πd); Area A = πr².",
+          "worked_example": "Circle of diameter 10 cm has r = 5 cm: C = 10π ≈ 31.4 cm, A = 25π ≈ 78.5 cm²."
+        },
+        {
+          "slug": "cylinder-volume-and-sa",
+          "prompt": "What are the volume and total surface area formulae for a closed cylinder?",
+          "answer": "Volume = πr²h; Total Surface Area = 2πr² + 2πrh.",
+          "worked_example": "Cylinder r = 3, h = 10: V = 90π; SA = 18π + 60π = 78π."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "circles-and-cylinders-calculations",
+          "description": "Calculate circumference and area of circles/semicircles and volume & surface area of cylinders (exact in π and rounded).",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "circle-circumference-and-area",
+            "cylinder-volume-and-sa"
+          ],
+          "misconception_tags": [
+            "used-diameter-as-radius",
+            "confused-2pir-and-pir2"
+          ],
+          "template_id": "circle-circumference-area"
+        }
+      ]
+    },
+    {
+      "slug": "y8-maths-pythagoras-problems",
+      "title": "Pythagoras' Theorem: Shorter Sides & Problem Solving",
+      "year_group": 8,
+      "school_term": "Year 8 Summer",
+      "order_index": 20,
+      "strand": "Geometry & Measures",
+      "recap_markdown": "Use $c^2 = a^2 + b^2$ to find a hypotenuse and $a^2 = c^2 - b^2$ to find a shorter side. Apply Pythagoras to **isosceles triangles**, **distance between coordinates**, **compound shapes**, and **checking whether a triangle is right-angled**.",
+      "prerequisite_slugs": [
+        "y7-maths-pythagoras-intro",
+        "y7-maths-sequences-graphs"
+      ],
+      "confusable_with_slugs": [
+        "y9-maths-pythagoras-trigonometry"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "pythagoras-shorter-side",
+          "prompt": "How do you rearrange Pythagoras' Theorem to find a shorter side a?",
+          "answer": "Subtract the square of the known shorter side from the square of the hypotenuse, then take the square root: a = √(c² − b²).",
+          "worked_example": "Hypotenuse 13 cm, one side 5 cm → a = √(169 − 25) = √144 = 12 cm."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "pythagoras-multi-step-and-coordinates",
+          "description": "Find hypotenuse or shorter sides and solve contextual/coordinate-geometry problems with Pythagoras.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "pythagoras-shorter-side"
+          ],
+          "misconception_tags": [
+            "added-instead-of-subtracted-for-shorter-side",
+            "forgot-square-root"
+          ],
+          "template_id": "pythagoras-right-triangle"
+        }
+      ]
+    },
+    {
+      "slug": "y8-maths-straight-line-graphs-transformations",
+      "title": "Straight-Line Graphs (y = mx + c), Transformations, Congruence & Similarity",
+      "year_group": 8,
+      "school_term": "Year 8 Summer",
+      "order_index": 21,
+      "strand": "Geometry & Measures",
+      "recap_markdown": "In $y = mx + c$, **$m$** is the gradient ($\\frac{\\text{change in }y}{\\text{change in }x}$) and **$c$** is the $y$-intercept. **Congruent** shapes are identical in shape and size (SSS, SAS, ASA, RHS); **similar** shapes have equal angles and sides in the same scale factor.",
+      "prerequisite_slugs": [
+        "y7-maths-sequences-graphs",
+        "y7-maths-ratio-proportion"
+      ],
+      "confusable_with_slugs": [
+        "y9-maths-transformations-constructions"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "gradient-and-intercept",
+          "prompt": "What do m and c represent in the straight-line equation y = mx + c?",
+          "answer": "m is the gradient (steepness = rise ÷ run) and c is the y-intercept where the line crosses the y-axis at (0, c).",
+          "worked_example": "y = 3x − 2 has gradient 3 and crosses the y-axis at (0, −2)."
+        },
+        {
+          "slug": "congruent-vs-similar",
+          "prompt": "What is the difference between congruent shapes and similar shapes?",
+          "answer": "Congruent shapes are identical in both shape and size; similar shapes have the same angles and proportional sides (one is an enlargement of the other).",
+          "worked_example": "Two triangles with sides 3,4,5 and 6,8,10 are similar (scale factor 2) but not congruent."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "plot-and-interpret-linear-real-life-graphs",
+          "description": "Plot y = mx + c, interpret real-life/distance-time graphs, and identify congruent vs similar shapes.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "gradient-and-intercept",
+            "congruent-vs-similar"
+          ],
+          "misconception_tags": [
+            "inverted-gradient-run-over-rise",
+            "confused-congruence-and-similarity"
+          ],
+          "template_id": "linear-graph-gradient"
+        }
+      ]
+    },
+    {
+      "slug": "y9-maths-indices-surds-counting",
+      "title": "Fractional & Negative Indices, Surds & Product Rule for Counting",
+      "year_group": 9,
+      "school_term": "Year 9 Autumn",
+      "order_index": 22,
+      "strand": "Number",
+      "recap_markdown": "**Negative index:** $a^{-n} = \\frac{1}{a^n}$ (reciprocal). **Fractional index:** $a^{1/n} = \\sqrt[n]{a}$ and $a^{m/n} = (\\sqrt[n]{a})^m$. Simplify **surds** by extracting the largest square factor: $\\sqrt{ab} = \\sqrt{a}\\sqrt{b}$. **Product rule for counting:** multiply independent choice counts.",
+      "prerequisite_slugs": [
+        "y8-maths-indices-standard-form"
+      ],
+      "confusable_with_slugs": [
+        "y9-maths-quadratics-algebra"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "negative-and-fractional-indices",
+          "prompt": "What do a⁻ⁿ and a^(m/n) mean?",
+          "answer": "a⁻ⁿ = 1 / aⁿ (the reciprocal), and a^(m/n) = (ⁿ√a)^m (take the nth root, then raise to the power m).",
+          "worked_example": "8^(2/3) = (∛8)² = 2² = 4; 5⁻² = 1/25."
+        },
+        {
+          "slug": "product-rule-counting",
+          "prompt": "State the product rule for counting combinations.",
+          "answer": "If there are m ways to make a first choice and n independent ways to make a second choice, there are m × n total combinations.",
+          "worked_example": "4 starters and 5 mains give 4 × 5 = 20 meal combinations."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "evaluate-negative-fractional-indices-and-surds",
+          "description": "Evaluate and simplify numerical/algebraic expressions with negative/fractional indices and simplify surds.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": [
+            "negative-and-fractional-indices"
+          ],
+          "misconception_tags": [
+            "treated-negative-index-as-negative-number",
+            "split-root-over-addition"
+          ],
+          "template_id": "indices-and-counting"
+        },
+        {
+          "slug": "apply-product-rule-for-counting",
+          "description": "Calculate total combinations and outcomes using the product rule for counting.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "product-rule-counting"
+          ],
+          "misconception_tags": [
+            "added-choices-instead-of-multiplying"
+          ],
+          "template_id": "indices-and-counting"
+        }
+      ]
+    },
+    {
+      "slug": "y9-maths-quadratics-algebra",
+      "title": "Expanding & Factorising Quadratics, Triple Brackets & Equations",
+      "year_group": 9,
+      "school_term": "Year 9 Autumn",
+      "order_index": 23,
+      "strand": "Algebra",
+      "recap_markdown": "Expand $(x+a)(x+b) = x^2 + (a+b)x + ab$; for **triple brackets**, expand two first then multiply by the third. Factorise $x^2 + bx + c$ by finding two numbers that **multiply to $c$ and add to $b$**. Spot the **difference of two squares**: $a^2 - b^2 = (a-b)(a+b)$.",
+      "prerequisite_slugs": [
+        "y8-maths-algebra-expanding-equations-context"
+      ],
+      "confusable_with_slugs": [
+        "y9-maths-formulae-rearranging"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "quadratic-factorising-rule",
+          "prompt": "How do you factorise a monic quadratic x² + bx + c?",
+          "answer": "Find two integers p and q such that p × q = c and p + q = b, then write (x + p)(x + q).",
+          "worked_example": "x² + 5x + 6 = (x + 2)(x + 3) since 2×3 = 6 and 2+3 = 5."
+        },
+        {
+          "slug": "difference-of-two-squares",
+          "prompt": "How does a² − b² factorise?",
+          "answer": "a² − b² = (a − b)(a + b).",
+          "worked_example": "x² − 49 = (x − 7)(x + 7)."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "expand-and-factorise-quadratics-and-triples",
+          "description": "Expand double/triple brackets, factorise quadratics (including difference of two squares), and solve quadratic/linear equations in context.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": [
+            "quadratic-factorising-rule",
+            "difference-of-two-squares"
+          ],
+          "misconception_tags": [
+            "expanded-x-plus-a-squared-as-x2-plus-a2",
+            "sign-pair-error-in-factorising"
+          ],
+          "template_id": "quadratic-expand-factorise"
+        }
+      ]
+    },
+    {
+      "slug": "y9-maths-data-grouped-averages",
+      "title": "Averages from Frequency Tables, Scatter Graphs & Critiquing Data",
+      "year_group": 9,
+      "school_term": "Year 9 Autumn",
+      "order_index": 24,
+      "strand": "Probability & Statistics",
+      "recap_markdown": "To estimate the **mean** from a grouped frequency table, multiply each class **midpoint** by its frequency, sum the products, and divide by the **total frequency** (not the number of classes!). Locate the median class using cumulative frequency.",
+      "prerequisite_slugs": [
+        "y8-maths-data-scatter-stem-leaf"
+      ],
+      "confusable_with_slugs": [
+        "y7-maths-data-averages-charts"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "grouped-mean-estimation",
+          "prompt": "Why is the mean calculated from a grouped frequency table only an estimate?",
+          "answer": "We do not know the exact individual data values inside each class interval, so we assume every value lies at the class midpoint.",
+          "worked_example": "Σ(midpoint × frequency) ÷ Σ(frequency)."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "averages-from-frequency-tables",
+          "description": "Find modal class, median class, and estimated mean from ungrouped/grouped tables and critique misleading graphs.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "grouped-mean-estimation"
+          ],
+          "misconception_tags": [
+            "divided-by-number-of-rows-not-total-frequency",
+            "used-upper-bound-instead-of-midpoint"
+          ],
+          "template_id": "averages-mean-median-range"
+        }
+      ]
+    },
+    {
+      "slug": "y9-maths-ratio-percentages-problem-solving",
+      "title": "Ratio, Proportion & Repeated Percentage Problem Solving",
+      "year_group": 9,
+      "school_term": "Year 9 Spring",
+      "order_index": 25,
+      "strand": "Ratio & Proportion",
+      "recap_markdown": "Combine ratios (e.g. $A:B$ and $B:C$) by matching the **LCM of the shared part**. Solve multi-step problems combining ratio, fractions, and repeated percentage change (compound interest, reverse percentages, and percentage profit/loss).",
+      "prerequisite_slugs": [
+        "y8-maths-direct-inverse-proportion",
+        "y8-maths-mixed-numbers-recurring-percentages"
+      ],
+      "confusable_with_slugs": [
+        "y8-maths-mixed-numbers-recurring-percentages"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "combining-two-ratios",
+          "prompt": "How do you combine two linked ratios A:B and B:C into a single ratio A:B:C?",
+          "answer": "Scale both ratios so the common term B has the same value (the LCM of the two B values).",
+          "worked_example": "A:B = 2:3 and B:C = 4:5 → scale B to 12 → A:B:C = 8:12:15."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "multi-step-ratio-and-percentage-problems",
+          "description": "Combine ratios, solve ratio-change problems, and tackle reverse & compound percentage challenges.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "combining-two-ratios"
+          ],
+          "misconception_tags": [
+            "added-ratios-directly",
+            "applied-percentage-to-new-amount-not-original"
+          ],
+          "template_id": "percentage-change-multiplier"
+        }
+      ]
+    },
+    {
+      "slug": "y9-maths-formulae-rearranging",
+      "title": "Using & Rearranging Formulae (Changing the Subject)",
+      "year_group": 9,
+      "school_term": "Year 9 Spring",
+      "order_index": 26,
+      "strand": "Algebra",
+      "recap_markdown": "Treat rearranging a formula just like solving an equation: undo operations in reverse order to isolate the target letter. If the target variable appears **twice**, gather those terms on one side and **factorise** it out.",
+      "prerequisite_slugs": [
+        "y8-maths-algebra-expanding-equations-context"
+      ],
+      "confusable_with_slugs": [
+        "y9-maths-quadratics-algebra"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "changing-the-subject-method",
+          "prompt": "What technique do you use when the subject you want to isolate appears in two terms of a formula?",
+          "answer": "Collect all terms containing the subject on one side, factorise the subject out, then divide by the bracket.",
+          "worked_example": "ax + b = cx + d → ax − cx = d − b → x(a − c) = d − b → x = (d − b)/(a − c)."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "rearrange-formulae-including-powers-roots",
+          "description": "Substitute into scientific/geometric formulae and change the subject (including fractions, powers, roots, and factorising).",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": [
+            "changing-the-subject-method"
+          ],
+          "misconception_tags": [
+            "left-subject-on-both-sides",
+            "divided-only-one-term"
+          ],
+          "template_id": "rearrange-linear-formula"
+        }
+      ]
+    },
+    {
+      "slug": "y9-maths-sequences-linear-nonlinear",
+      "title": "Linear & Non-Linear Sequences",
+      "year_group": 9,
+      "school_term": "Year 9 Spring",
+      "order_index": 27,
+      "strand": "Algebra",
+      "recap_markdown": "**Arithmetic** sequences have constant first difference ($dn + c$). **Quadratic** sequences have constant **second difference** $2a$ (so the $n^2$ coefficient is $a = \\text{2nd diff} \\div 2$). **Geometric** sequences multiply by a constant common ratio $r$.",
+      "prerequisite_slugs": [
+        "y7-maths-sequences-graphs",
+        "y9-maths-quadratics-algebra"
+      ],
+      "confusable_with_slugs": [
+        "y7-maths-sequences-graphs"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "quadratic-vs-geometric-sequences",
+          "prompt": "How can you tell an arithmetic, quadratic, and geometric sequence apart?",
+          "answer": "Arithmetic has constant 1st differences; quadratic has constant 2nd differences; geometric has a constant multiplier (common ratio) between consecutive terms.",
+          "worked_example": "2, 6, 18, 54 is geometric (×3); 3, 6, 11, 18 has 2nd difference +2 (n² + 2)."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "nth-term-linear-quadratic-geometric",
+          "description": "Identify and generate arithmetic, Fibonacci, geometric, and quadratic sequences and find nth terms.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": [
+            "quadratic-vs-geometric-sequences"
+          ],
+          "misconception_tags": [
+            "used-full-second-difference-as-coefficient-of-n2"
+          ],
+          "template_id": "linear-nth-term"
+        }
+      ]
+    },
+    {
+      "slug": "y9-maths-pythagoras-trigonometry",
+      "title": "Pythagoras & Right-Angled Trigonometry (SOHCAHTOA)",
+      "year_group": 9,
+      "school_term": "Year 9 Summer",
+      "order_index": 28,
+      "strand": "Geometry & Measures",
+      "recap_markdown": "Label sides relative to angle $\\theta$: **Hypotenuse (H)**, **Opposite (O)**, **Adjacent (A)**. $\\sin\\theta = \\frac{O}{H}$, $\\cos\\theta = \\frac{A}{H}$, $\\tan\\theta = \\frac{O}{A}$. Use inverse functions ($\\sin^{-1}, \\cos^{-1}, \\tan^{-1}$) to find missing angles, and combine with Pythagoras in multi-step shapes.",
+      "prerequisite_slugs": [
+        "y8-maths-pythagoras-problems",
+        "y9-maths-formulae-rearranging"
+      ],
+      "confusable_with_slugs": [
+        "y8-maths-pythagoras-problems"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "sohcahtoa-ratios",
+          "prompt": "State the three right-angled trigonometric ratios (SOHCAHTOA).",
+          "answer": "sin(θ) = Opposite / Hypotenuse, cos(θ) = Adjacent / Hypotenuse, tan(θ) = Opposite / Adjacent.",
+          "worked_example": "If O = 5 and H = 10, sin(θ) = 0.5, so θ = sin⁻¹(0.5) = 30°."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "right-angled-trigonometry-sides-angles",
+          "description": "Use SOHCAHTOA and Pythagoras to find unknown sides and angles in right-angled triangles and composite diagrams.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": [
+            "sohcahtoa-ratios"
+          ],
+          "misconception_tags": [
+            "swapped-opposite-and-adjacent",
+            "multiplied-instead-of-divided-when-unknown-in-denominator",
+            "calculator-not-in-degrees"
+          ],
+          "template_id": "sohcahtoa-trig"
+        }
+      ]
+    },
+    {
+      "slug": "y9-maths-linear-graphs-equations",
+      "title": "Linear Graphs: Equations, Gradients, Parallel Lines & Problem Solving",
+      "year_group": 9,
+      "school_term": "Year 9 Summer",
+      "order_index": 29,
+      "strand": "Algebra",
+      "recap_markdown": "Rearrange any linear equation into $y = mx + c$ to read gradient $m$ and intercept $c$. **Parallel lines** share the exact same gradient $m$. Find the equation through two points by computing $m = \\frac{y_2 - y_1}{x_2 - x_1}$, then substituting a point to find $c$.",
+      "prerequisite_slugs": [
+        "y8-maths-straight-line-graphs-transformations",
+        "y9-maths-formulae-rearranging"
+      ],
+      "confusable_with_slugs": [
+        "y9-maths-sequences-linear-nonlinear"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "parallel-lines-gradient-rule",
+          "prompt": "How can you tell from their equations that two straight lines are parallel?",
+          "answer": "When written in the form y = mx + c, parallel lines have the exact same gradient m.",
+          "worked_example": "y = 2x + 5 and 2y = 4x − 6 (i.e. y = 2x − 3) both have m = 2, so they are parallel."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "find-equations-of-lines-and-parallel-lines",
+          "description": "Find equations of straight lines from graphs or two points, identify parallel lines, and solve graphical problems.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "parallel-lines-gradient-rule"
+          ],
+          "misconception_tags": [
+            "read-m-before-rearranging-to-y-equals",
+            "sign-error-in-gradient-subtraction"
+          ],
+          "template_id": "linear-graph-gradient"
+        }
+      ]
+    },
+    {
+      "slug": "y9-maths-bounds-circles-sectors",
+      "title": "Accuracy of Measures (Error Intervals), Circles & Sectors",
+      "year_group": 9,
+      "school_term": "Year 9 Summer",
+      "order_index": 30,
+      "strand": "Geometry & Measures",
+      "recap_markdown": "When a measure is rounded to unit $u$, its **error interval** is $\\text{lower bound} \\le x < \\text{upper bound}$ ($\\pm \\frac{1}{2}u$). For a circle sector of angle $\\theta$: **Arc length** $= \\frac{\\theta}{360} \\times 2\\pi r$, **Sector area** $= \\frac{\\theta}{360} \\times \\pi r^2$.",
+      "prerequisite_slugs": [
+        "y8-maths-circles-cylinders",
+        "y8-maths-indices-standard-form"
+      ],
+      "confusable_with_slugs": [
+        "y8-maths-circles-cylinders"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "error-interval-inequality",
+          "prompt": "Write the standard inequality symbols used in an error interval for a rounded number x.",
+          "answer": "Lower bound ≤ x < Upper bound (inclusive at the lower bound, strict < at the upper bound).",
+          "worked_example": "x = 7.4 rounded to 1 d.p. → 7.35 ≤ x < 7.45."
+        },
+        {
+          "slug": "sector-arc-and-area-formulae",
+          "prompt": "State the formulae for the arc length and area of a circular sector with angle θ and radius r.",
+          "answer": "Arc length = (θ / 360) × 2πr; Sector area = (θ / 360) × πr². Sector perimeter = arc length + 2r.",
+          "worked_example": "Quarter circle (90°) of radius 8 cm: Area = ¼ × 64π = 16π cm²."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "error-intervals-and-sectors",
+          "description": "Write error intervals for rounded/truncated measurements and calculate arc lengths, perimeters, and areas of sectors.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": [
+            "error-interval-inequality",
+            "sector-arc-and-area-formulae"
+          ],
+          "misconception_tags": [
+            "used-le-for-upper-bound",
+            "forgot-two-radii-in-sector-perimeter"
+          ],
+          "template_id": "error-interval-bounds"
+        }
+      ]
+    },
+    {
+      "slug": "y9-maths-transformations-constructions",
+      "title": "Transformations (incl. Negative Enlargements) & Constructions",
+      "year_group": 9,
+      "school_term": "Year 9 Summer",
+      "order_index": 31,
+      "strand": "Geometry & Measures",
+      "recap_markdown": "Describe every transformation completely: **Translation** (column vector), **Reflection** (mirror line equation), **Rotation** (angle, direction, centre), **Enlargement** (scale factor + centre; negative SF inverts through the centre). Standard constructions use compass arcs only (never rub out arcs!).",
+      "prerequisite_slugs": [
+        "y8-maths-straight-line-graphs-transformations",
+        "y7-maths-measures-area-volume"
+      ],
+      "confusable_with_slugs": [
+        "y8-maths-straight-line-graphs-transformations"
+      ],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "four-transformations-descriptions",
+          "prompt": "What details must you state to fully describe a rotation and an enlargement?",
+          "answer": "Rotation: angle, direction (clockwise/anticlockwise), and centre of rotation. Enlargement: scale factor and centre of enlargement.",
+          "worked_example": "Enlargement by scale factor −2 about centre (1, 1) doubles lengths on the opposite side of (1, 1)."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "perform-describe-transformations-and-constructions",
+          "description": "Carry out and describe reflections, rotations, translations, fractional/negative enlargements, and perpendicular/angle bisector constructions.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": [
+            "four-transformations-descriptions"
+          ],
+          "misconception_tags": [
+            "omitted-centre-of-rotation-or-enlargement",
+            "confused-x-and-y-mirror-lines"
+          ],
+          "template_id": "vector-translation-enlargement"
+        }
+      ]
+    }
+  ]
+}

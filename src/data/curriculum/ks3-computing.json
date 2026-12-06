@@ -1,0 +1,461 @@
+{
+  "subject": {
+    "slug": "ks3-computing",
+    "name": "Computer Science",
+    "short_name": "Computing",
+    "tree_layout_type": "prerequisite_tree",
+    "phase": "phase_2",
+    "school": "TGGS",
+    "description": "TGGS KS3 Computer Science (Years 7–9, current Assessment Criteria scheme): Python programming (PRIMM), hardware/FDE architecture, binary/hex data representation, networks, web development, cybersecurity, and modern AI/LLMs.",
+    "strands": [
+      "Algorithms & Programming",
+      "Computer Systems & Networks",
+      "Data & Representation",
+      "Web, AI & Digital Literacy"
+    ],
+    "sources": [
+      "docs/curriculum/tggs/assessment criteria/Y7 - Computing Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y8 - Computing Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y9 - Computing Assessment Criteria.pdf",
+      "docs/curriculum/tggs/text/subjectitks3.md",
+      "docs/curriculum/tggs/files/Computer science - Learning journey.pdf"
+    ]
+  },
+  "topics": [
+    {
+      "slug": "y7-cs-systems-communication",
+      "title": "Digital Systems, Cloud Storage & Audience Communication",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn 1 & Spring 1",
+      "order_index": 1,
+      "strand": "Web, AI & Digital Literacy",
+      "recap_markdown": "Understand desktop apps vs web apps, **local vs cloud storage**, clean folder hierarchies, digital collaboration & etiquette (Teams, Outlook, OneNote), and designing clear, audience-tailored presentations.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": ["y9-cs-it-skills-for-life"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "local-vs-cloud-storage",
+          "prompt": "State one advantage and one limitation of cloud storage compared with local storage.",
+          "answer": "Advantage: access and real-time collaboration from any internet-connected device with automatic backup. Limitation: requires internet access and raises data privacy/subscription considerations.",
+          "worked_example": "Use meaningful filenames and subject-based folders inside OneDrive/OneNote."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "cloud-organisation-and-presentations",
+          "description": "Manage local/cloud files, apply professional digital communication etiquette, and build audience-focused presentations.",
+          "difficulty_band": "foundation",
+          "depends_on_principle_slugs": ["local-vs-cloud-storage"],
+          "misconception_tags": ["overcrowded-slides-with-walls-of-text"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-cs-devices-systems",
+      "title": "Devices, Hardware & the Fetch-Decode-Execute Cycle",
+      "year_group": 7,
+      "school_term": "Year 7 Autumn 2",
+      "order_index": 2,
+      "strand": "Computer Systems & Networks",
+      "recap_markdown": "Classify input, output, processing, and storage devices. Trace the **Fetch–Decode–Execute (FDE) cycle** using the **Control Unit (CU), ALU, primary memory, and buses**. Compare **magnetic, optical, and solid-state** storage and understand the role of the **Operating System**.",
+      "prerequisite_slugs": ["y7-cs-systems-communication"],
+      "confusable_with_slugs": ["y9-cs-how-computers-work"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "fde-cycle-and-storage-types",
+          "prompt": "Summarise the Fetch–Decode–Execute cycle and contrast magnetic, optical, and solid-state storage.",
+          "answer": "CPU fetches an instruction from RAM via buses → CU decodes it → ALU/CU executes it. Magnetic (HDD): high capacity, cheap, moving parts; Optical (DVD): cheap/portable, low capacity; Solid-state (SSD): fast, durable, no moving parts, higher cost/GB.",
+          "worked_example": "Multi-core CPUs execute multiple FDE cycles in parallel to improve multitasking."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "explain-hardware-fde-and-storage",
+          "description": "Classify hardware, sequence the FDE cycle, and justify magnetic/optical/SSD storage choices for given scenarios.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["fde-cycle-and-storage-types"],
+          "misconception_tags": ["confused-ram-with-secondary-storage"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-cs-programming-turtle",
+      "title": "Programming with Python Turtle (Sequence & Loops)",
+      "year_group": 7,
+      "school_term": "Year 7 Spring 2",
+      "order_index": 3,
+      "strand": "Algorithms & Programming",
+      "recap_markdown": "Write your first **Python** programs in IDLE using **Turtle** graphics: sequences of instructions, coordinate positioning, **loops** to eliminate repetition, and clean **indentation, whitespace, and comments**.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": ["y8-cs-python-loops-turtle"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "loops-for-efficiency-and-indentation",
+          "prompt": "Why do programmers use loops instead of copying commands, and why does indentation matter in Python?",
+          "answer": "Loops reduce repetition, make code shorter/easier to maintain, and scale effortlessly. In Python, indentation defines which lines belong inside a loop or code block — wrong indentation causes syntax or logic errors.",
+          "worked_example": "Drawing a regular n-gon repeats forward() and right(360 / n) n times."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "python-turtle-sequences-and-loops",
+          "description": "Plan, code, comment, and debug Python Turtle programs using coordinates and loops to draw geometric patterns.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["loops-for-efficiency-and-indentation"],
+          "misconception_tags": ["used-interior-angle-instead-of-exterior-turn-angle", "indentation-error"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-cs-web-development",
+      "title": "Web Development (HTML, CSS & Flexbox)",
+      "year_group": 7,
+      "school_term": "Year 7 Summer",
+      "order_index": 4,
+      "strand": "Web, AI & Digital Literacy",
+      "recap_markdown": "**HTML** defines structure and content (headings, paragraphs, images, lists, hyperlinks, `div`s); external **CSS stylesheets** control presentation consistently across pages via selectors and classes. Use **CSS Flexbox** for responsive layouts and intuitive navigation.",
+      "prerequisite_slugs": ["y7-cs-systems-communication"],
+      "confusable_with_slugs": ["y8-cs-networks"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "html-css-separation-and-flexbox",
+          "prompt": "Why is an external CSS stylesheet better than styling every HTML tag individually?",
+          "answer": "One external stylesheet keeps fonts, colours, and layouts consistent across a whole multi-page site and lets you update the entire site's appearance from a single file.",
+          "worked_example": "Use display: flex on a container div to align navigation items or cards horizontally."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "build-multipage-html-css-flexbox-site",
+          "description": "Build organised multi-page websites using semantic HTML, external CSS classes, Flexbox layouts, and optimised assets.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["html-css-separation-and-flexbox"],
+          "misconception_tags": ["broken-relative-file-paths", "unclosed-html-tags"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-cs-binary-data-representation",
+      "title": "Binary, Hexadecimal & Data Representation",
+      "year_group": 8,
+      "school_term": "Year 8 Autumn 1",
+      "order_index": 5,
+      "strand": "Data & Representation",
+      "recap_markdown": "Transistors switch on/off (1/0). Master units (**bit, nibble, byte, KB–TB**), **denary ↔ binary ↔ hexadecimal** conversions, **binary addition**, **ASCII** characters, **RGB pixel images**, and **sound sampling** (frequency & amplitude).",
+      "prerequisite_slugs": ["y7-cs-devices-systems"],
+      "confusable_with_slugs": ["y8-cs-spreadsheets"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "why-hexadecimal-and-binary-units",
+          "prompt": "Why do computer scientists use hexadecimal instead of raw binary, and how many bits are in a nibble and a byte?",
+          "answer": "Each hex digit maps cleanly to 4 bits (one nibble), making long binary strings compact and far less error-prone for humans (e.g. RGB colour #FF8000). 1 nibble = 4 bits; 1 byte = 8 bits.",
+          "worked_example": "Denary 173 = Binary 1010 1101 = Hex AD."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "binary-hex-addition-and-media-encoding",
+          "description": "Convert between denary/binary/hex, perform binary addition with carries, and explain ASCII, RGB pixels, and sound sampling.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["why-hexadecimal-and-binary-units"],
+          "misconception_tags": ["forgot-carry-bit-in-binary-addition", "confused-bit-and-byte-factor-of-8"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-cs-python-selection",
+      "title": "Python: Variables, Casting, f-Strings, Flowcharts & Selection",
+      "year_group": 8,
+      "school_term": "Year 8 Autumn 2",
+      "order_index": 6,
+      "strand": "Algorithms & Programming",
+      "recap_markdown": "Design algorithms with **flowcharts** before coding. Combine `input()`, **variables**, **casting** (`int()`, `float()`), **f-strings**, and selection (`if` / `elif` / `else`, plus **nested conditionals**) to solve unseen problems.",
+      "prerequisite_slugs": ["y7-cs-programming-turtle"],
+      "confusable_with_slugs": ["y8-cs-python-loops-turtle"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "casting-and-if-elif-else",
+          "prompt": "Why must you cast input() before doing arithmetic in Python, and how does elif differ from a second if?",
+          "answer": "input() always returns a string (e.g. '5' + '5' = '55'), so int()/float() converts it to a number. elif only runs if earlier conditions were False, whereas a separate if always checks independently.",
+          "worked_example": "age = int(input('Age: ')); print(f'Next year you are {age + 1}')."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "python-selection-and-flowcharts",
+          "description": "Design flowcharts and write Python programs using casting, f-strings, and nested if/elif/else selection.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["casting-and-if-elif-else"],
+          "misconception_tags": ["used-single-equals-for-comparison", "forgot-int-cast-on-input"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-cs-networks",
+      "title": "Computer Networks, Topologies, Packets & DNS",
+      "year_group": 8,
+      "school_term": "Year 8 Spring 1",
+      "order_index": 7,
+      "strand": "Computer Systems & Networks",
+      "recap_markdown": "Compare **LANs vs WANs**, networking hardware (**switches, routers, servers, WAPs**), and **topologies**. Distinguish the **Internet** (infrastructure) from the **World Wide Web** (webpages/HTTP), and trace **DNS** lookup (domain → IP address) and **packet** routing.",
+      "prerequisite_slugs": ["y7-cs-devices-systems", "y7-cs-web-development"],
+      "confusable_with_slugs": ["y8-cs-threats-security"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "internet-vs-www-and-dns",
+          "prompt": "What is the difference between the Internet and the World Wide Web, and what role does DNS play?",
+          "answer": "The Internet is the global physical network of interconnected networks/routers; the World Wide Web is the collection of websites accessed over it. DNS translates human-readable domain names into numerical IP addresses.",
+          "worked_example": "Typing a URL → DNS resolves IP → request split into packets → routed to web server → HTML/CSS returned."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "network-diagrams-hardware-and-packet-routing",
+          "description": "Compare LAN/WAN/topologies, justify switches vs routers, and trace URL/DNS/packet journeys.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["internet-vs-www-and-dns"],
+          "misconception_tags": ["treated-internet-and-www-as-identical", "confused-switch-and-router"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-cs-spreadsheets",
+      "title": "Spreadsheets, Formulae, Functions & Goal Seek Modelling",
+      "year_group": 8,
+      "school_term": "Year 8 Spring 2",
+      "order_index": 8,
+      "strand": "Data & Representation",
+      "recap_markdown": "Use dynamic **cell references** rather than hardcoded numbers so models recalculate automatically. Apply `SUM`, `AVERAGE`, `MAX`, `MIN`, `MODE.SNGL`, `IF`, **nested `IF`**, `COUNTIF`, **Goal Seek** what-if modelling, and appropriate charts.",
+      "prerequisite_slugs": ["y7-cs-systems-communication"],
+      "confusable_with_slugs": ["y8-cs-binary-data-representation"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "dynamic-formulae-and-goal-seek",
+          "prompt": "Why should spreadsheet formulae use cell references (e.g. =B2*C2) instead of raw numbers, and what does Goal Seek do?",
+          "answer": "Cell references automatically update all dependent results when inputs change, enabling 'what-if' modelling. Goal Seek works backwards to find the input value required to reach a target output.",
+          "worked_example": "=IF(D2>=70, \"Strong\", IF(D2>=50, \"Confident\", \"Developing\"))."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "spreadsheet-modelling-and-conditional-functions",
+          "description": "Build dynamic spreadsheet models using conditional/statistical functions, Goal Seek, and trend charts.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["dynamic-formulae-and-goal-seek"],
+          "misconception_tags": ["hardcoded-numbers-in-formulae", "missing-leading-equals-sign"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-cs-threats-security",
+      "title": "Cybersecurity: Threats, Malware, Attacks & Prompt Injection",
+      "year_group": 8,
+      "school_term": "Year 8 Summer 1",
+      "order_index": 9,
+      "strand": "Computer Systems & Networks",
+      "recap_markdown": "Classify **malware** (viruses, worms, trojans, ransomware), **social engineering**, hacking techniques (**keylogging, MitM, DNS spoofing, brute force**), **DoS vs DDoS**, layered defences (firewalls, anti-malware, strong passwords), and modern AI risks (**prompt injection**).",
+      "prerequisite_slugs": ["y8-cs-networks"],
+      "confusable_with_slugs": ["y8-cs-networks"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "malware-dos-and-prompt-injection",
+          "prompt": "Contrast a DoS vs DDoS attack, and explain what a prompt injection attack targets.",
+          "answer": "DoS floods a target from one machine; DDoS floods it from many compromised devices (a botnet). Prompt injection embeds hidden or adversarial instructions in untrusted input to hijack an AI/LLM's behaviour.",
+          "worked_example": "Layered security combines technical controls (firewalls, patching) with human awareness against social engineering."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "analyse-cybersecurity-threats-and-defences",
+          "description": "Identify malware, network, social engineering, and AI prompt-injection threats in scenarios and recommend layered defences.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["malware-dos-and-prompt-injection"],
+          "misconception_tags": ["confused-worm-with-trojan", "thought-antivirus-stops-social-engineering"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-cs-python-loops-turtle",
+      "title": "Python Iteration: while Loops, for/range & Optimised Turtle",
+      "year_group": 8,
+      "school_term": "Year 8 Summer 2",
+      "order_index": 10,
+      "strand": "Algorithms & Programming",
+      "recap_markdown": "Choose the right **iteration** structure: count-controlled `for i in range(start, stop, step)` (remember `stop` is **exclusive**!) vs condition-controlled `while` and `while True` input-validation loops. Apply loops to sequences and optimised Turtle graphics.",
+      "prerequisite_slugs": ["y7-cs-programming-turtle", "y8-cs-python-selection"],
+      "confusable_with_slugs": ["y8-cs-python-selection"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "for-vs-while-and-range-stop",
+          "prompt": "When should you choose a for loop versus a while loop, and what numbers does range(2, 10, 2) produce?",
+          "answer": "Use a for loop when the number of iterations is known in advance; use a while loop when repeating until a condition changes (e.g. valid user input). range(2, 10, 2) produces 2, 4, 6, 8 (stop=10 is excluded).",
+          "worked_example": "A while loop that never updates its condition variable causes an infinite loop."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "python-for-while-validation-and-tracing",
+          "description": "Write and trace for/range loops, conditional while validation loops, and optimised Turtle graphics.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["for-vs-while-and-range-stop"],
+          "misconception_tags": ["off-by-one-error-on-range-stop", "infinite-while-loop"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-cs-python-functions-lists",
+      "title": "Python: Subprograms (Functions), Lists, 2D Lists & Linear Search",
+      "year_group": 9,
+      "school_term": "Year 9 Autumn",
+      "order_index": 11,
+      "strand": "Algorithms & Programming",
+      "recap_markdown": "Consolidate selection and loops, decompose code into reusable **subprograms / functions**, manipulate zero-indexed **1D and 2D lists** (`append`, indexing, iteration), and implement a **linear search** across a 2D list.",
+      "prerequisite_slugs": ["y8-cs-python-loops-turtle"],
+      "confusable_with_slugs": ["y9-cs-python-rpg-game"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "subprograms-and-2d-list-indexing",
+          "prompt": "Why do programmers break code into functions/subprograms, and how is an item accessed in a 2D list grid[row][col]?",
+          "answer": "Subprograms improve modularity, readability, testing, and code reuse. Python lists are 0-indexed, so grid[1][2] accesses the 2nd row, 3rd column.",
+          "worked_example": "Linear search checks each item sequentially until the target is found or the list ends."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "python-functions-lists-and-2d-linear-search",
+          "description": "Write modular Python programs combining functions, loops, 1D/2D lists, and linear search algorithms.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["subprograms-and-2d-list-indexing"],
+          "misconception_tags": ["1-based-list-indexing-error", "defined-function-without-calling-it"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-cs-how-computers-work",
+      "title": "How Computers Work: Architecture, Performance, OS & Open Source",
+      "year_group": 9,
+      "school_term": "Year 9 Spring 1",
+      "order_index": 12,
+      "strand": "Computer Systems & Networks",
+      "recap_markdown": "Deepen hardware architecture: **motherboard, BIOS & boot process**, **CPU performance** (clock speed, cores, RAM), volatile vs non-volatile storage, **peripherals & drivers** (USB/Bluetooth), **OS resource management**, and **open-source (Linux) vs proprietary software**.",
+      "prerequisite_slugs": ["y7-cs-devices-systems", "y8-cs-binary-data-representation"],
+      "confusable_with_slugs": ["y7-cs-devices-systems"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "cpu-performance-and-open-source",
+          "prompt": "Name three hardware factors that affect system performance, and contrast open-source vs proprietary software.",
+          "answer": "Clock speed, number of CPU cores, and RAM capacity (plus SSD speed). Open-source (e.g. Linux) shares editable source code (customisable, free, community-audited); proprietary keeps source code closed (commercial support, licence cost).",
+          "worked_example": "Device drivers translate OS commands so the computer can control specific hardware peripherals."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "justify-hardware-specs-os-and-licensing",
+          "description": "Explain boot/FDE/OS interactions, recommend hardware specs for use cases, and evaluate open-source vs proprietary software.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["cpu-performance-and-open-source"],
+          "misconception_tags": ["thought-more-cores-always-doubles-single-task-speed"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-cs-artificial-intelligence",
+      "title": "Artificial Intelligence: ML, LLMs, AGI, Agents & Ethics",
+      "year_group": 9,
+      "school_term": "Year 9 Spring 2",
+      "order_index": 13,
+      "strand": "Web, AI & Digital Literacy",
+      "recap_markdown": "Distinguish rule-based programs, **Machine Learning**, **narrow AI**, **Large Language Models (LLMs)**, **AI agents**, and **AGI**. Evaluate the **Turing Test**, AI-assisted software development, **deepfakes / misinformation / 'AI slop'**, and environmental & ethical impacts.",
+      "prerequisite_slugs": ["y8-cs-threats-security"],
+      "confusable_with_slugs": ["y8-cs-threats-security"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "narrow-ai-llms-vs-agi",
+          "prompt": "How do Machine Learning, LLMs, and Artificial General Intelligence (AGI) differ?",
+          "answer": "ML learns statistical patterns from training data rather than explicit rules; LLMs are narrow/general-purpose language models predicting tokens from vast text corpora; AGI is hypothetical AI matching broad human cognitive adaptability across any domain.",
+          "worked_example": "Evaluate AI critically: high productivity gains vs hallucination, bias, deepfakes, and data-centre energy/water use."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "evaluate-ai-systems-misinformation-and-ethics",
+          "description": "Classify AI/ML/LLM/agent systems, assess reliability & misinformation, and construct balanced ethical/societal arguments.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["narrow-ai-llms-vs-agi"],
+          "misconception_tags": ["thought-llms-verify-facts-like-a-database"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-cs-it-skills-for-life",
+      "title": "IT Skills for Life (Integrated Office Suite)",
+      "year_group": 9,
+      "school_term": "Year 9 Summer 1",
+      "order_index": 14,
+      "strand": "Web, AI & Digital Literacy",
+      "recap_markdown": "Integrate **Word, PowerPoint, and Outlook** to plan, design, and deliver a cohesive multi-channel promotional campaign (e.g. a TGGS school event) with consistent branding, audience tailoring, and clean file management.",
+      "prerequisite_slugs": ["y7-cs-systems-communication", "y8-cs-spreadsheets"],
+      "confusable_with_slugs": ["y7-cs-systems-communication"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "cohesive-multi-app-communication",
+          "prompt": "What makes a multi-document promotional suite effective across Word, PowerPoint, and Outlook?",
+          "answer": "Consistent visual hierarchy/branding, content adapted to each medium's audience/purpose, accurate proofreading, and organised versioned files.",
+          "worked_example": "Use concise visual cues on slides, detailed copy in Word flyers, and clear call-to-action emails in Outlook."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "produce-cohesive-promotional-suite",
+          "description": "Plan, integrate, and refine cohesive professional documents across Word, PowerPoint, and Outlook.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["cohesive-multi-app-communication"],
+          "misconception_tags": ["inconsistent-styling-across-deliverables"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-cs-python-rpg-game",
+      "title": "Capstone Project: Decomposed Python RPG Game",
+      "year_group": 9,
+      "school_term": "Year 9 Summer 2",
+      "order_index": 15,
+      "strand": "Algorithms & Programming",
+      "recap_markdown": "Apply **decomposition** to design, build, test, and debug a complete multi-level text-based **Python RPG game**, structuring locations/levels as linked **subprograms** and managing player state/inventory with **variables, lists, selection, and loops**.",
+      "prerequisite_slugs": ["y9-cs-python-functions-lists"],
+      "confusable_with_slugs": ["y9-cs-python-functions-lists"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "decomposition-in-software-projects",
+          "prompt": "Why is decomposition essential before coding a multi-level game?",
+          "answer": "Breaking a complex game into smaller independent subprograms (e.g. room functions, combat, inventory) lets you build, test, and debug each component cleanly without tangled spaghetti code.",
+          "worked_example": "Maintain a test log checking normal, boundary, and invalid player inputs."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "design-code-and-debug-python-rpg",
+          "description": "Decompose, implement, test, and refine an interactive multi-subprogram Python RPG game.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["decomposition-in-software-projects"],
+          "misconception_tags": ["coded-entire-game-in-one-giant-untested-block"]
+        }
+      ]
+    }
+  ]
+}

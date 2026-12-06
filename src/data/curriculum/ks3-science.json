@@ -1,0 +1,991 @@
+{
+  "subject": {
+    "slug": "ks3-science",
+    "name": "Science (Biology, Chemistry & Physics)",
+    "short_name": "Science",
+    "tree_layout_type": "parallel_science",
+    "phase": "phase_2",
+    "school": "TGGS",
+    "description": "TGGS Lower School Science (Years 7–8) transitioning directly into AQA GCSE Biology (8461), Chemistry, and Physics in Year 9 across three parallel strands.",
+    "strands": ["Biology", "Chemistry", "Physics"],
+    "sources": [
+      "docs/curriculum/tggs/text/subjectscience.md",
+      "docs/curriculum/tggs/text/subjectbiology.md",
+      "docs/curriculum/tggs/text/subjectchemistry.md",
+      "docs/curriculum/tggs/text/subjectphysics.md",
+      "docs/curriculum/tggs/files/Science - Curriculum overview.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y7 - Biology Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y8 - Biology Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y9 - Biology Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y7 - Chemistry Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y8 - Chemistry Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y9 - Chemistry Assessment Criteria.pdf",
+      "docs/curriculum/tggs/assessment criteria/Y7 - Physics Assessment Criteria.pdf"
+    ]
+  },
+  "topics": [
+    {
+      "slug": "y7-bio-cells",
+      "title": "B1: Cells & Microscopy",
+      "year_group": 7,
+      "school_term": "Year 7 Module 1",
+      "order_index": 1,
+      "strand": "Biology",
+      "recap_markdown": "Animal and plant cells share a **nucleus**, **cytoplasm**, and **cell membrane**. Plant cells additionally have a **cell wall**, **vacuole**, and **chloroplasts**. Use **magnification = image size ÷ actual size** and describe how specialised cells match structure to function.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": ["y7-chem-particles"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "plant-vs-animal-organelles",
+          "prompt": "Name three organelles found in typical plant cells but not in animal cells.",
+          "answer": "Cell wall (cellulose), permanent vacuole, and chloroplasts.",
+          "worked_example": "Root hair cells are plant cells without chloroplasts because they are underground."
+        },
+        {
+          "slug": "magnification-formula",
+          "prompt": "State the formula linking magnification, image size, and actual size.",
+          "answer": "Magnification = Image size ÷ Actual size (using identical units).",
+          "worked_example": "Image = 20 mm, actual = 0.05 mm → Magnification = 20 ÷ 0.05 = ×400."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "microscopy-and-cell-specialisation",
+          "description": "Compare plant, animal, and prokaryotic cells, link structure to function in specialised cells, and calculate magnification.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["plant-vs-animal-organelles", "magnification-formula"],
+          "misconception_tags": ["forgot-unit-conversion-in-magnification", "confused-cell-wall-and-membrane"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-bio-reproduction",
+      "title": "B2: Human Reproduction",
+      "year_group": 7,
+      "school_term": "Year 7 Module 2",
+      "order_index": 2,
+      "strand": "Biology",
+      "recap_markdown": "**Fertilisation** is the fusion of male (**sperm**) and female (**egg**) gamete nuclei. The embryo implants in the **uterus** lining, where the **placenta** exchanges nutrients, oxygen, and waste across maternal and foetal blood without mixing them.",
+      "prerequisite_slugs": ["y7-bio-cells"],
+      "confusable_with_slugs": ["y8-bio-plants"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "placenta-function",
+          "prompt": "What is the role of the placenta during pregnancy?",
+          "answer": "It allows oxygen and nutrients to diffuse from the mother's blood to the foetus and removes waste (e.g. CO₂ and urea) without the two blood supplies mixing.",
+          "worked_example": "Harmful substances like alcohol and nicotine can also cross the placenta."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "reproductive-systems-and-data-tables",
+          "description": "Explain gametes, fertilisation, gestation, and puberty, and interpret reproductive trend data tables.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["placenta-function"],
+          "misconception_tags": ["assumed-mother-and-foetus-blood-mix"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-bio-movement-breathing",
+      "title": "B3: Movement & Breathing",
+      "year_group": 7,
+      "school_term": "Year 7 Module 3",
+      "order_index": 3,
+      "strand": "Biology",
+      "recap_markdown": "The **skeleton** supports, protects, and enables movement via **antagonistic muscle pairs** (e.g. biceps/triceps). In breathing, the **diaphragm** and intercostal muscles change chest volume; gas exchange occurs by diffusion across thin, moist **alveoli** with a huge surface area.",
+      "prerequisite_slugs": ["y7-bio-cells"],
+      "confusable_with_slugs": ["y8-bio-respiration-photosynthesis"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "antagonistic-muscles",
+          "prompt": "Why must skeletal muscles work in antagonistic pairs?",
+          "answer": "Muscles can only pull (contract) and cannot push; one contracts while the other relaxes to move a joint in opposite directions.",
+          "worked_example": "Bending the arm: biceps contract, triceps relax."
+        },
+        {
+          "slug": "alveoli-adaptations",
+          "prompt": "Give three adaptations of alveoli for rapid gas exchange.",
+          "answer": "Very large surface area, walls one cell thick (short diffusion distance), rich blood capillary supply maintaining a steep concentration gradient.",
+          "worked_example": "Tar and smoke damage alveoli walls, reducing surface area and gas exchange efficiency."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "gas-exchange-breathing-rate-and-smoking",
+          "description": "Explain antagonistic pairs, ventilation mechanics, alveoli adaptations, and calculate/analyse breathing rate data.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["antagonistic-muscles", "alveoli-adaptations"],
+          "misconception_tags": ["confused-breathing-with-cellular-respiration", "thought-muscles-push"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-bio-interdependence-evolution",
+      "title": "B4: Interdependence, Ecosystems & Evolution",
+      "year_group": 7,
+      "school_term": "Year 7 Module 4",
+      "order_index": 4,
+      "strand": "Biology",
+      "recap_markdown": "Arrows in **food webs** show **energy transfer** from producers to consumers. Organisms compete for biotic/abiotic resources. **Natural selection** (Darwin) acts on variation so well-adapted individuals survive and reproduce. Predator peaks lag behind prey peaks on population graphs.",
+      "prerequisite_slugs": ["y7-bio-cells"],
+      "confusable_with_slugs": ["y8-bio-variation-inheritance"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "food-web-arrows",
+          "prompt": "What do the arrows in a food chain or food web represent?",
+          "answer": "The direction of energy and biomass transfer (from the organism being eaten to the organism eating it).",
+          "worked_example": "Grass → Rabbit → Fox."
+        },
+        {
+          "slug": "natural-selection-steps",
+          "prompt": "Summarise the mechanism of evolution by natural selection.",
+          "answer": "Genetic variation exists in a population → individuals with advantageous traits are more likely to survive competition and reproduce → advantageous alleles are passed on and become more common.",
+          "worked_example": "Peppered moths with camouflage suited to soot-darkened bark survived better."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "ecosystems-quadrats-and-predator-prey",
+          "description": "Analyse food webs, estimate populations with quadrats, interpret predator–prey graphs, and explain natural selection & biodiversity.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["food-web-arrows", "natural-selection-steps"],
+          "misconception_tags": ["reversed-food-chain-arrows", "lamarckian-evolution-explanation"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-bio-digestion-health",
+      "title": "B5: Digestion & Health",
+      "year_group": 8,
+      "school_term": "Year 8 Module 1",
+      "order_index": 5,
+      "strand": "Biology",
+      "recap_markdown": "A balanced diet supplies carbohydrates, lipids, proteins, vitamins, minerals, fibre, and water. **Digestive enzymes** break large insoluble food molecules into small soluble ones for absorption across villi in the small intestine. Evaluate food labels (kJ/RDAs) and impacts of alcohol/drugs.",
+      "prerequisite_slugs": ["y7-bio-cells"],
+      "confusable_with_slugs": ["y9-bio-gcse-organisation"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "digestive-enzymes-substrates",
+          "prompt": "What do carbohydrases, proteases, and lipases break down into?",
+          "answer": "Carbohydrases break starch/carbohydrates into simple sugars; proteases break proteins into amino acids; lipases break lipids into fatty acids and glycerol.",
+          "worked_example": "Amylase in saliva begins breaking down starch into maltose in the mouth."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "nutrition-enzymes-and-food-labels",
+          "description": "Explain organ/enzyme roles in digestion, evaluate dietary imbalances and drugs/alcohol, and interpret food label energy (kJ) data.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["digestive-enzymes-substrates"],
+          "misconception_tags": ["thought-stomach-absorbs-most-nutrients", "thought-enzymes-are-living-cells"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-bio-respiration-photosynthesis",
+      "title": "B6: Respiration & Photosynthesis",
+      "year_group": 8,
+      "school_term": "Year 8 Module 2",
+      "order_index": 6,
+      "strand": "Biology",
+      "recap_markdown": "**Aerobic respiration** (mitochondria): $\\text{glucose} + \\text{oxygen} \\to \\text{carbon dioxide} + \\text{water}$ (releases energy). **Anaerobic** releases less energy and makes lactic acid (humans) or ethanol + CO₂ (yeast). **Photosynthesis** (chloroplasts): $\\text{CO}_2 + \\text{water} \\to \\text{glucose} + \\text{oxygen}$.",
+      "prerequisite_slugs": ["y7-bio-movement-breathing", "y8-bio-digestion-health"],
+      "confusable_with_slugs": ["y7-bio-movement-breathing"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "aerobic-vs-anaerobic-equations",
+          "prompt": "State the word equations for aerobic respiration and anaerobic respiration in human muscle.",
+          "answer": "Aerobic: glucose + oxygen → carbon dioxide + water. Anaerobic (human): glucose → lactic acid.",
+          "worked_example": "Anaerobic respiration during sprinting causes lactic acid build-up and an oxygen debt."
+        },
+        {
+          "slug": "photosynthesis-equation-and-limiting-factors",
+          "prompt": "State the word equation for photosynthesis and its three main limiting factors.",
+          "answer": "Carbon dioxide + water → glucose + oxygen (using light energy in chloroplasts). Limiting factors: light intensity, CO₂ concentration, and temperature.",
+          "worked_example": "At night, light intensity is the limiting factor."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "respiration-photosynthesis-graphs",
+          "description": "Compare aerobic, anaerobic, fermentation, and photosynthesis processes and plot/analyse rate graphs with lines of best fit.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": [
+            "aerobic-vs-anaerobic-equations",
+            "photosynthesis-equation-and-limiting-factors"
+          ],
+          "misconception_tags": ["thought-plants-only-photosynthesise-not-respire", "said-respiration-produces-energy-instead-of-releases"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-bio-plants",
+      "title": "B7: Plants, Leaves, Transpiration & Reproduction",
+      "year_group": 8,
+      "school_term": "Year 8 Module 3",
+      "order_index": 7,
+      "strand": "Biology",
+      "recap_markdown": "Leaves are adapted with a waxy cuticle, palisade mesophyll (rich in chloroplasts), spongy mesophyll (air spaces), and **stomata** (gas exchange & **transpiration**). Plants absorb **nitrates** (for amino acids/proteins) and **magnesium** (for chlorophyll) and reproduce via wind or insect pollination and seed dispersal.",
+      "prerequisite_slugs": ["y8-bio-respiration-photosynthesis"],
+      "confusable_with_slugs": ["y7-bio-reproduction"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "mineral-deficiencies-plants",
+          "prompt": "Why do plants need nitrate ions and magnesium ions?",
+          "answer": "Nitrates are needed to make amino acids and proteins for growth; magnesium is needed to make chlorophyll for photosynthesis.",
+          "worked_example": "Magnesium deficiency causes yellowing leaves (chlorosis)."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "leaf-structure-pollination-and-means",
+          "description": "Relate leaf and flower structures to photosynthesis, transpiration, pollination, and seed dispersal; calculate reliable means from repeated trials.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["mineral-deficiencies-plants"],
+          "misconception_tags": ["confused-pollination-with-fertilisation", "thought-plants-eat-soil"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-bio-variation-inheritance",
+      "title": "B8: Variation, DNA, Inheritance & Genetics",
+      "year_group": 8,
+      "school_term": "Year 8 Module 4",
+      "order_index": 8,
+      "strand": "Biology",
+      "recap_markdown": "**Chromosomes** in the nucleus are made of **DNA** divided into **genes** (double helix discovered using Franklin's X-ray data plus Watson, Crick & Wilkins). **Continuous variation** (e.g. height) forms a bell curve; **discontinuous** (e.g. blood group) fits distinct categories. Predict monohybrid crosses with **Punnett squares**.",
+      "prerequisite_slugs": ["y7-bio-reproduction", "y7-bio-interdependence-evolution"],
+      "confusable_with_slugs": ["y7-bio-interdependence-evolution"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "dna-gene-chromosome-hierarchy",
+          "prompt": "Order nucleus, chromosome, gene, and DNA from largest to smallest (or explain how they relate).",
+          "answer": "The nucleus contains chromosomes; each chromosome is a long coiled molecule of DNA; a gene is a short section of DNA coding for a protein/characteristic.",
+          "worked_example": "Humans have 46 chromosomes (23 pairs) in normal body cells."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "punnett-squares-variation-and-gm",
+          "description": "Distinguish continuous vs discontinuous variation, construct monohybrid Punnett squares, and evaluate genetic modification & gene banks.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["dna-gene-chromosome-hierarchy"],
+          "misconception_tags": ["confused-genes-and-chromosomes", "assumed-dominant-means-more-common"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-bio-gcse-cell-biology",
+      "title": "GCSE Biology 4.1: Cell Biology (AQA)",
+      "year_group": 9,
+      "school_term": "Year 9 Autumn–Spring (GCSE Start)",
+      "order_index": 9,
+      "strand": "Biology",
+      "gcse_bridge": true,
+      "recap_markdown": "AQA Topic 4.1 covers **eukaryotic vs prokaryotic cells**, **light vs electron microscopes** (magnification & resolution + standard form), **mitosis & stem cells**, and transport across membranes (**diffusion, osmosis, active transport**) plus **surface area : volume ratio**. Includes Required Practicals **RP1–RP3**.",
+      "prerequisite_slugs": ["y7-bio-cells", "y8-bio-variation-inheritance"],
+      "confusable_with_slugs": ["y9-bio-gcse-organisation"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "diffusion-osmosis-active-transport",
+          "prompt": "Compare diffusion, osmosis, and active transport.",
+          "answer": "Diffusion: passive net movement of particles down a concentration gradient. Osmosis: diffusion of water across a partially permeable membrane from dilute to concentrated solution. Active transport: movement against a concentration gradient using energy from respiration.",
+          "worked_example": "Root hair cells use active transport to absorb dilute mineral ions from soil."
+        },
+        {
+          "slug": "mitosis-and-stem-cells",
+          "prompt": "What happens during the cell cycle and mitosis, and why are stem cells medically significant?",
+          "answer": "DNA replicates and organelles double → mitosis divides chromosomes evenly → cytoplasm splits into two genetically identical cells. Undifferentiated stem cells (embryonic, adult bone marrow, plant meristems) can differentiate into specialised cells to treat disease.",
+          "worked_example": "Therapeutic cloning produces stem cells with the patient's own genes to avoid rejection."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "aqa-cell-biology-and-required-practicals",
+          "description": "Solve microscopy/standard-form magnification, SA:V ratio, osmosis % mass change (RP3), and antibiotic zone (πr², RP2) problems.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["diffusion-osmosis-active-transport", "mitosis-and-stem-cells"],
+          "misconception_tags": ["confused-osmosis-solute-vs-water-direction", "thought-active-transport-is-passive"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-bio-gcse-organisation",
+      "title": "GCSE Biology 4.2: Organisation (AQA)",
+      "year_group": 9,
+      "school_term": "Year 9 Spring–Summer (GCSE Start)",
+      "order_index": 10,
+      "strand": "Biology",
+      "gcse_bridge": true,
+      "recap_markdown": "AQA Topic 4.2 covers **lock-and-key enzyme action & denaturation** (RP4 food tests, RP5 amylase & pH), the **heart, double circulation & blood vessels**, **coronary heart disease treatments** & lifestyle risk factors (correlation vs causation), and **plant transport** (xylem transpiration vs phloem translocation).",
+      "prerequisite_slugs": ["y8-bio-digestion-health", "y8-bio-plants", "y9-bio-gcse-cell-biology"],
+      "confusable_with_slugs": ["y9-bio-gcse-cell-biology"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "enzyme-lock-and-key-denaturation",
+          "prompt": "Why does an enzyme stop working at very high temperatures or extreme pH?",
+          "answer": "Bonds holding the enzyme's structure break, changing the shape of the active site so the substrate can no longer bind — the enzyme is denatured (not 'killed').",
+          "worked_example": "Bile neutralises stomach acid and emulsifies fats to increase surface area for lipase."
+        },
+        {
+          "slug": "xylem-vs-phloem",
+          "prompt": "Contrast the roles of xylem and phloem in plants.",
+          "answer": "Xylem carries water and mineral ions upward from roots to leaves (transpiration stream); phloem transports dissolved sugars up and down the plant (translocation).",
+          "worked_example": "Higher temperature, wind, and lower humidity increase transpiration rate."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "aqa-organisation-enzymes-circulation-plants",
+          "description": "Evaluate enzyme rate (1/t) & food tests (RP4–RP5), CHD treatments, epidemiological scatter graphs, and plant transport.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["enzyme-lock-and-key-denaturation", "xylem-vs-phloem"],
+          "misconception_tags": ["said-enzymes-are-killed-by-heat", "confused-arteries-and-veins", "equated-correlation-with-causation"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-chem-particles",
+      "title": "C1: Particles, States of Matter & Lab Skills",
+      "year_group": 7,
+      "school_term": "Year 7 Module 1",
+      "order_index": 11,
+      "strand": "Chemistry",
+      "recap_markdown": "The **particle model** explains solids (fixed, vibrating), liquids (close, sliding), and gases (far apart, rapid random motion causing **gas pressure**). Know changes of state, **boiling vs evaporation**, **diffusion**, and how to identify **elements, compounds, and molecules** plus IV/DV/CV lab variables.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": ["y7-chem-separating-mixtures"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "boiling-vs-evaporation",
+          "prompt": "How does boiling differ from evaporation?",
+          "answer": "Boiling occurs throughout the liquid at a specific boiling point; evaporation happens only at the surface at any temperature below the boiling point.",
+          "worked_example": "Water evaporates from a puddle at 20°C but boils throughout at 100°C."
+        },
+        {
+          "slug": "elements-compounds-mixtures",
+          "prompt": "Distinguish between an element, a compound, and a mixture.",
+          "answer": "An element contains one type of atom; a compound has two or more different elements chemically bonded; a mixture contains substances not chemically bonded together.",
+          "worked_example": "O₂ is an element, H₂O is a compound, air is a mixture."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "particle-model-variables-and-graphs",
+          "description": "Use particle diagrams to explain states, diffusion, and gas pressure, and plan fair tests (IV/DV/CV, tables, means, graphs).",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["boiling-vs-evaporation", "elements-compounds-mixtures"],
+          "misconception_tags": ["thought-particles-expand-when-heated", "confused-compounds-and-mixtures"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-chem-separating-mixtures",
+      "title": "C2: Separating Mixtures & Solubility",
+      "year_group": 7,
+      "school_term": "Year 7 Module 2",
+      "order_index": 12,
+      "strand": "Chemistry",
+      "recap_markdown": "Choose separation methods by physical property: **filtration** (insoluble solid + liquid), **evaporation/crystallisation** (soluble solid), **distillation** (liquids with different boiling points), and **chromatography** (dissolved dyes with different solubilities). Read solubility curves carefully.",
+      "prerequisite_slugs": ["y7-chem-particles"],
+      "confusable_with_slugs": ["y7-chem-particles"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "separation-method-selection",
+          "prompt": "Match filtration, distillation, and chromatography to the types of mixtures they separate.",
+          "answer": "Filtration: insoluble solid from liquid; Distillation: liquids with different boiling points (or solvent from solution); Chromatography: dissolved soluble substances such as inks/dyes.",
+          "worked_example": "Draw the chromatography baseline in pencil because pencil graphite is insoluble in the solvent."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "choose-separation-techniques-and-solubility",
+          "description": "Explain filtration, distillation, chromatography, and saturated solutions, and extrapolate solubility graphs.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["separation-method-selection"],
+          "misconception_tags": ["thought-filtration-separates-dissolved-salt", "used-ink-for-chromatography-baseline"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-chem-acids-bases",
+      "title": "C3: Acids, Bases & Neutralisation",
+      "year_group": 7,
+      "school_term": "Year 7 Module 3",
+      "order_index": 13,
+      "strand": "Chemistry",
+      "recap_markdown": "Acids (pH < 7, high $\\text{H}^+$) and alkalis (pH > 7, $\\text{OH}^-$) react in **neutralisation** to form a **salt + water** (pH 7). Distinguish **concentrated vs dilute** (amount of acid per volume) from **strong vs weak** (degree of ionisation). Make pure dry salts from acid + excess insoluble base.",
+      "prerequisite_slugs": ["y7-chem-separating-mixtures"],
+      "confusable_with_slugs": ["y7-chem-reactions-metals"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "neutralisation-equation-and-salt-naming",
+          "prompt": "State the general equation for neutralisation and how hydrochloric, sulfuric, and nitric acids name their salts.",
+          "answer": "Acid + base → salt + water (ionic: H⁺ + OH⁻ → H₂O). Hydrochloric → chlorides, sulfuric → sulfates, nitric → nitrates.",
+          "worked_example": "Copper oxide + sulfuric acid → copper sulfate + water."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "ph-indicators-neutralisation-salt-making",
+          "description": "Use indicators/pH scale, distinguish strong/weak vs concentrated/dilute acids, and design salt-preparation methods.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["neutralisation-equation-and-salt-naming"],
+          "misconception_tags": ["confused-strong-acid-with-concentrated-acid", "forgot-filtration-step-in-salt-making"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-chem-reactions-metals",
+      "title": "C4: Reactions of Metals & Reactivity",
+      "year_group": 7,
+      "school_term": "Year 7 Module 4",
+      "order_index": 14,
+      "strand": "Chemistry",
+      "recap_markdown": "Metals form **basic oxides**; non-metals form **acidic oxides**. $\\text{Metal} + \\text{acid} \\to \\text{salt} + \\text{hydrogen}$ (squeaky pop test). A more reactive metal **displaces** a less reactive metal from its salt solution — use this to build the **reactivity series** and investigate metal **catalysts**.",
+      "prerequisite_slugs": ["y7-chem-acids-bases"],
+      "confusable_with_slugs": ["y7-chem-acids-bases"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "metal-acid-and-displacement",
+          "prompt": "What are the products of metal + acid, and when does a metal displacement reaction occur?",
+          "answer": "Metal + acid → salt + hydrogen. Displacement occurs when a more reactive metal replaces a less reactive metal from an aqueous salt solution.",
+          "worked_example": "Zinc + copper sulfate → zinc sulfate + copper (zinc is more reactive than copper)."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "metal-reactions-displacement-and-catalysts",
+          "description": "Write word/symbol equations for metal + oxygen, metal + acid, and displacement reactions to deduce reactivity order.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["metal-acid-and-displacement"],
+          "misconception_tags": ["wrote-water-instead-of-hydrogen-for-metal-plus-acid", "predicted-less-reactive-metal-displaces"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-chem-atoms-elements",
+      "title": "C5: Atoms, Elements, Formulae & Materials",
+      "year_group": 8,
+      "school_term": "Year 8 Module 1",
+      "order_index": 15,
+      "strand": "Chemistry",
+      "recap_markdown": "Atoms contain **protons (+1)** and **neutrons (0)** in the nucleus, surrounded by **electrons (−1)** in shells ($Z = 1\\text{–}20$). Individual atoms do NOT share the bulk melting point/colour of the element. Write chemical formulae and compare **simple molecules, giant lattices, polymers, ceramics, and composites**.",
+      "prerequisite_slugs": ["y7-chem-particles"],
+      "confusable_with_slugs": ["y8-chem-periodic-table"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "subatomic-particles-and-bulk-properties",
+          "prompt": "State the relative charges of protons, neutrons, and electrons, and explain why a single copper atom is not shiny or orange.",
+          "answer": "Proton +1, neutron 0, electron −1. Properties like colour, melting point, and conductivity are bulk properties arising from how millions of atoms bond together, not properties of one atom.",
+          "worked_example": "Carbon (Z=6, mass 12): 6 protons, 6 neutrons, 6 electrons."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "atomic-diagrams-formulae-and-materials",
+          "description": "Calculate subatomic particles (Z=1–20), write chemical formulae, and link structures of polymers/ceramics/composites to uses.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["subatomic-particles-and-bulk-properties"],
+          "misconception_tags": ["attributed-bulk-properties-to-single-atoms", "swapped-atomic-and-mass-numbers"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-chem-periodic-table",
+      "title": "C6: The Periodic Table (Groups 1, 7, 0 & Transition Metals)",
+      "year_group": 8,
+      "school_term": "Year 8 Module 2",
+      "order_index": 16,
+      "strand": "Chemistry",
+      "recap_markdown": "Elements are arranged by atomic number into **groups** (same outer electrons → similar chemical properties) and **periods** (electron shells). Know trends in **Group 1** (alkali metals: reactivity increases down), **Group 7** (halogens: reactivity decreases down), **Group 0** (inert noble gases), and **Transition metals**.",
+      "prerequisite_slugs": ["y8-chem-atoms-elements"],
+      "confusable_with_slugs": ["y8-chem-atoms-elements"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "group-1-7-0-trends",
+          "prompt": "How does reactivity change going down Group 1 versus going down Group 7, and why is Group 0 unreactive?",
+          "answer": "Group 1 reactivity increases down the group; Group 7 reactivity decreases down the group; Group 0 elements have full outer electron shells so they are inert.",
+          "worked_example": "Potassium reacts more vigorously with water than lithium; chlorine displaces bromine."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "predict-periodic-table-trends",
+          "description": "Use periodic table organisation to predict physical and chemical properties of Group 1, Group 7, Group 0, and transition metals.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["group-1-7-0-trends"],
+          "misconception_tags": ["confused-groups-and-periods", "assumed-group-7-reactivity-increases-down"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-chem-reactions-energy",
+      "title": "C7: Reactions, Conservation of Mass & Energy Changes",
+      "year_group": 8,
+      "school_term": "Year 8 Module 3",
+      "order_index": 17,
+      "strand": "Chemistry",
+      "recap_markdown": "**Conservation of mass:** total mass of reactants equals total mass of products (apparent mass changes happen when a gas enters or escapes an open system). **Exothermic** reactions release heat (temperature rises); **endothermic** reactions (e.g. thermal decomposition) absorb heat (temperature drops). Estimate energy change from **bond energies**.",
+      "prerequisite_slugs": ["y7-chem-reactions-metals", "y8-chem-atoms-elements"],
+      "confusable_with_slugs": ["y8-chem-earth-resources"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "exothermic-vs-endothermic",
+          "prompt": "How can you distinguish an exothermic reaction from an endothermic reaction using a thermometer?",
+          "answer": "Exothermic transfers energy to the surroundings so the thermometer reading rises; endothermic takes in energy from the surroundings so the thermometer reading falls.",
+          "worked_example": "Combustion and neutralisation are exothermic; thermal decomposition is endothermic."
+        },
+        {
+          "slug": "conservation-of-mass",
+          "prompt": "Why can magnesium appear to gain mass when burned in an open crucible?",
+          "answer": "Oxygen gas from the air reacts and bonds with the magnesium to form solid magnesium oxide; total mass of (Mg + O₂) is conserved.",
+          "worked_example": "2Mg + O₂ → 2MgO."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "balance-equations-mass-and-bond-energy",
+          "description": "Balance symbol equations, explain conservation of mass, evaluate fuels, and calculate reaction energy changes from bond energies.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["exothermic-vs-endothermic", "conservation-of-mass"],
+          "misconception_tags": ["changed-subscripts-when-balancing", "reversed-exo-and-endo-temperature-change"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-chem-earth-resources",
+      "title": "C8: Earth Structure, Rocks, Metal Extraction & Climate",
+      "year_group": 8,
+      "school_term": "Year 8 Module 4",
+      "order_index": 18,
+      "strand": "Chemistry",
+      "recap_markdown": "Understand Earth's layers and the **rock cycle** (igneous, sedimentary, metamorphic). Metals less reactive than carbon are extracted from ores by **reduction with carbon**; evaluate recycling. Follow the **carbon cycle** and explain how rising **greenhouse gases** ($\\text{CO}_2$, $\\text{CH}_4$) drive global warming and climate change.",
+      "prerequisite_slugs": ["y7-chem-reactions-metals", "y8-chem-reactions-energy"],
+      "confusable_with_slugs": ["y8-chem-reactions-energy"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "rock-cycle-types",
+          "prompt": "How are igneous, sedimentary, and metamorphic rocks formed?",
+          "answer": "Igneous: cooled magma/lava; Sedimentary: weathered fragments deposited in layers and compacted/cemented; Metamorphic: existing rock altered by intense heat and pressure.",
+          "worked_example": "Slow underground cooling forms large crystals (granite); fast cooling forms small crystals (basalt)."
+        },
+        {
+          "slug": "carbon-reduction-and-greenhouse-effect",
+          "prompt": "Which metals can be extracted by reduction with carbon, and what causes the enhanced greenhouse effect?",
+          "answer": "Metals below carbon in the reactivity series (e.g. iron, copper, zinc). Burning fossil fuels, deforestation, and agriculture increase greenhouse gases (CO₂, methane) that trap more outgoing infrared radiation.",
+          "worked_example": "Aluminium is more reactive than carbon so it must be extracted by electrolysis."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "earth-rocks-extraction-and-climate",
+          "description": "Identify rock types, evaluate metal extraction/recycling, and analyse carbon-cycle and greenhouse-gas data.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["rock-cycle-types", "carbon-reduction-and-greenhouse-effect"],
+          "misconception_tags": ["confused-ozone-depletion-with-global-warming"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-chem-gcse-foundations-atomic",
+      "title": "GCSE Chemistry: Foundations, Atomic Structure & Isotopes (AQA)",
+      "year_group": 9,
+      "school_term": "Year 9 Autumn (GCSE Start)",
+      "order_index": 19,
+      "strand": "Chemistry",
+      "gcse_bridge": true,
+      "recap_markdown": "Master balanced symbol equations and conservation of mass, trace the **historical atomic model** (Dalton → Thomson plum pudding → Rutherford gold foil → Bohr → Chadwick neutron), work with **atoms, ions & isotopes**, calculate **relative atomic mass ($A_r$)**, and draw electronic configurations ($Z=1\\text{–}20$).",
+      "prerequisite_slugs": ["y8-chem-atoms-elements", "y8-chem-reactions-energy"],
+      "confusable_with_slugs": ["y9-chem-gcse-periodic-table"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "isotopes-and-relative-atomic-mass",
+          "prompt": "What are isotopes, and how do you calculate relative atomic mass (Ar) from isotopic abundances?",
+          "answer": "Isotopes are atoms of the same element with the same number of protons but different numbers of neutrons. Ar = Σ(isotope mass × % abundance) ÷ 100.",
+          "worked_example": "Chlorine: 75% Cl-35 and 25% Cl-37 → Ar = (35×75 + 37×25)/100 = 35.5."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "aqa-atomic-models-ions-and-ar",
+          "description": "Explain atomic model evidence, determine p/n/e in atoms & ions, draw electron shells, and compute Ar.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["isotopes-and-relative-atomic-mass"],
+          "misconception_tags": ["changed-protons-for-ions", "forgot-to-divide-abundance-by-100"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-chem-gcse-periodic-table",
+      "title": "GCSE Chemistry: Development & Trends of the Periodic Table (AQA)",
+      "year_group": 9,
+      "school_term": "Year 9 Spring (GCSE Start)",
+      "order_index": 20,
+      "strand": "Chemistry",
+      "gcse_bridge": true,
+      "recap_markdown": "Explain how **Mendeleev** left gaps and swapped elements by properties (later explained by atomic number & isotopes). Explain **Group 0, Group 1, and Group 7** reactivity trends using **outer shell distance, shielding, and nuclear attraction**, plus halogen displacement reactions.",
+      "prerequisite_slugs": ["y8-chem-periodic-table", "y9-chem-gcse-foundations-atomic"],
+      "confusable_with_slugs": ["y9-chem-gcse-foundations-atomic"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "mendeleev-and-electronic-reactivity",
+          "prompt": "Why was Mendeleev's periodic table accepted, and why do Group 1 metals get more reactive down the group?",
+          "answer": "Mendeleev left gaps and accurately predicted properties of undiscovered elements. Down Group 1, atoms have more shells so the outer electron is further from the nucleus with more shielding and is lost more easily.",
+          "worked_example": "Conversely, Group 7 atoms must gain an electron, which gets harder as shells increase down the group."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "aqa-periodic-trends-and-halogen-displacement",
+          "description": "Explain Mendeleev's table, predict Group 0/1/7 trends via electronic structure, and write halogen displacement equations.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["mendeleev-and-electronic-reactivity"],
+          "misconception_tags": ["confused-electron-loss-and-gain-in-groups-1-and-7"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-chem-gcse-metals-pure-substances",
+      "title": "GCSE Chemistry: Metal Extraction (Redox) & Pure/Impure Analysis (AQA)",
+      "year_group": 9,
+      "school_term": "Year 9 Summer (GCSE Start)",
+      "order_index": 21,
+      "strand": "Chemistry",
+      "gcse_bridge": true,
+      "recap_markdown": "Explain metal reactions & displacement as **redox** (OIL RIG: Oxidation Is Loss, Reduction Is Gain of electrons) and metal extraction via carbon vs electrolysis. Assess **purity** using sharp melting/boiling points, define **formulations**, analyse **chromatography**, and know the **four gas tests** ($\\text{H}_2, \\text{O}_2, \\text{CO}_2, \\text{Cl}_2$).",
+      "prerequisite_slugs": ["y7-chem-separating-mixtures", "y8-chem-earth-resources", "y9-chem-gcse-periodic-table"],
+      "confusable_with_slugs": ["y7-chem-separating-mixtures"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "four-gas-tests-aqa",
+          "prompt": "State the chemical tests and positive results for hydrogen, oxygen, carbon dioxide, and chlorine.",
+          "answer": "Hydrogen: lit splint gives squeaky pop; Oxygen: relights a glowing splint; Carbon dioxide: turns limewater cloudy/milky; Chlorine: bleaches damp litmus paper white.",
+          "worked_example": "A pure substance melts at a single sharp temperature; an impure mixture melts over a range."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "aqa-redox-extraction-purity-and-gas-tests",
+          "description": "Explain redox in metal extraction/displacement, distinguish pure substances & formulations, and apply gas tests & separation analysis.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["four-gas-tests-aqa"],
+          "misconception_tags": ["mixed-up-lit-splint-and-glowing-splint", "confused-oxidation-and-reduction"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-phys-energy",
+      "title": "P1: Energy Stores, Transfers & Efficiency",
+      "year_group": 7,
+      "school_term": "Year 7 Module 1",
+      "order_index": 22,
+      "strand": "Physics",
+      "recap_markdown": "Energy is never created or destroyed (**conservation of energy**), only transferred between **stores** (kinetic, gravitational potential, elastic, chemical, thermal, nuclear, magnetic, electrostatic) via mechanical, electrical, heating, or radiation pathways. $\\text{Efficiency} = \\frac{\\text{useful output}}{\\text{total input}}$.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": ["y7-phys-thermal-1"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "conservation-of-energy-and-efficiency",
+          "prompt": "State the law of conservation of energy and the efficiency formula.",
+          "answer": "Energy cannot be created or destroyed, only transferred between stores. Efficiency = useful energy output ÷ total energy input (expressed as a decimal ≤ 1 or percentage ≤ 100%).",
+          "worked_example": "A lamp transfers 20 J light from 100 J electrical input → efficiency = 0.20 (20%)."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "energy-stores-and-efficiency-calcs",
+          "description": "Identify energy stores and pathways, interpret Sankey diagrams, and calculate efficiency.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["conservation-of-energy-and-efficiency"],
+          "misconception_tags": ["thought-wasted-energy-is-destroyed", "efficiency-greater-than-100-percent"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-phys-thermal-1",
+      "title": "P2: Thermal Energy Transfers 1",
+      "year_group": 7,
+      "school_term": "Year 7 Module 2",
+      "order_index": 23,
+      "strand": "Physics",
+      "recap_markdown": "**Temperature** measures average kinetic energy of particles (°C); **thermal energy** depends on temperature AND mass (J). Thermal energy flows from hotter to cooler objects via **conduction** (vibrating particles & free electrons in solids), **convection** (fluid density currents), and **infrared radiation**.",
+      "prerequisite_slugs": ["y7-phys-energy", "y7-chem-particles"],
+      "confusable_with_slugs": ["y7-phys-energy"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "conduction-convection-radiation",
+          "prompt": "Contrast conduction, convection, and infrared radiation.",
+          "answer": "Conduction transfers heat via particle vibrations (mostly solids); convection via bulk movement of warm less-dense fluids rising; radiation via infrared EM waves that can travel through a vacuum.",
+          "worked_example": "A vacuum flask eliminates conduction and convection across the vacuum gap."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "explain-thermal-transfer-and-cooling-graphs",
+          "description": "Explain conduction, convection, and radiation in everyday insulation contexts and interpret cooling-curve graphs.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["conduction-convection-radiation"],
+          "misconception_tags": ["thought-cold-flows-into-warm-objects", "thought-convection-happens-in-solids"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-phys-forces-1",
+      "title": "P3: Forces 1 (Balanced/Unbalanced Forces & Motion)",
+      "year_group": 7,
+      "school_term": "Year 7 Module 3",
+      "order_index": 24,
+      "strand": "Physics",
+      "recap_markdown": "Forces (measured in **Newtons, N**) are contact or non-contact. **Balanced forces** (resultant = 0 N) keep an object stationary or moving at constant velocity; **unbalanced forces** cause acceleration. $\\text{Speed} = \\frac{\\text{distance}}{\\text{time}}$; the gradient of a distance–time graph is speed.",
+      "prerequisite_slugs": [],
+      "confusable_with_slugs": ["y8-phys-forces-2"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "balanced-forces-and-speed-formula",
+          "prompt": "What happens to a moving object when the forces acting on it are balanced?",
+          "answer": "It continues moving at a constant speed in the same direction (zero acceleration); it does NOT automatically stop.",
+          "worked_example": "Speed = distance ÷ time; a flat horizontal section on a distance–time graph means stationary."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "resultant-forces-and-motion-graphs",
+          "description": "Measure forces, find resultant force, calculate speed/weight, and interpret distance–time graphs.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["balanced-forces-and-speed-formula"],
+          "misconception_tags": ["thought-constant-motion-requires-unbalanced-force", "confused-mass-and-weight"]
+        }
+      ]
+    },
+    {
+      "slug": "y7-phys-solar-system",
+      "title": "P4: Solar System & Space",
+      "year_group": 7,
+      "school_term": "Year 7 Module 4",
+      "order_index": 25,
+      "strand": "Physics",
+      "recap_markdown": "**Gravity** keeps planets orbiting the Sun and moons orbiting planets ($W = mg$). Earth's **24-hour rotation** causes day/night; Earth's **23.5° axial tilt** as it orbits the Sun causes **seasons** (not distance to the Sun!). Understand galaxies, light-years, and star life cycles.",
+      "prerequisite_slugs": ["y7-phys-forces-1"],
+      "confusable_with_slugs": ["y8-phys-light"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "cause-of-seasons-and-weight",
+          "prompt": "What causes the seasons on Earth, and how does weight differ from mass on another planet?",
+          "answer": "Seasons are caused by the tilt of Earth's axis changing sunlight concentration and day length during its orbit. Mass (kg) stays constant everywhere; weight (W = mg, in N) changes with gravitational field strength g.",
+          "worked_example": "A 50 kg astronaut weighs 490 N on Earth (g ≈ 9.8 N/kg) but only 80 N on the Moon (g ≈ 1.6 N/kg)."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "astronomy-data-gravity-and-seasons",
+          "description": "Explain orbits, seasons, gravity/weight across planets, and interpret astronomical data tables.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["cause-of-seasons-and-weight"],
+          "misconception_tags": ["thought-summer-is-when-earth-is-closer-to-sun", "thought-no-gravity-in-space"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-phys-forces-2",
+      "title": "P5: Forces 2 (Levers, Moments, Pressure & Magnets)",
+      "year_group": 8,
+      "school_term": "Year 8 Module 1",
+      "order_index": 26,
+      "strand": "Physics",
+      "recap_markdown": "**Moment** (turning effect) $= F \\times d$ (Nm); in equilibrium, clockwise = anticlockwise moments. **Pressure** $= \\frac{F}{A}$ (Pa or $\\text{N/m}^2$); liquid pressure increases with depth. **Magnets** have N/S poles, magnetic fields (N → S), and **electromagnets** strengthen with more turns, higher current, or an iron core.",
+      "prerequisite_slugs": ["y7-phys-forces-1"],
+      "confusable_with_slugs": ["y7-phys-forces-1"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "moments-and-pressure-formulae",
+          "prompt": "State the formulae for a moment and for pressure on a surface.",
+          "answer": "Moment = Force × perpendicular distance from pivot (Nm). Pressure = Force ÷ Area (N/m² or Pa).",
+          "worked_example": "Snowshoes increase area to reduce pressure on snow."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "levers-pressure-and-electromagnets",
+          "description": "Calculate moments/levers and pressure, interpret velocity–time graphs, and investigate magnetic fields & electromagnets.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["moments-and-pressure-formulae"],
+          "misconception_tags": ["multiplied-force-by-area-for-pressure", "forgot-perpendicular-distance-for-moment"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-phys-electricity-thermal-2",
+      "title": "P6: Electricity (Circuits, Current, Voltage & Resistance) & Thermal 2",
+      "year_group": 8,
+      "school_term": "Year 8 Module 2",
+      "order_index": 27,
+      "strand": "Physics",
+      "recap_markdown": "**Current** (A, ammeter in series) is flow of charge; **potential difference** (V, voltmeter in parallel) is energy per unit charge; **resistance** ($R = V/I$, $\\Omega$). In **series**, current is identical everywhere and voltage splits; in **parallel**, voltage is identical across branches and current splits. Extend thermal insulation & heating efficiency.",
+      "prerequisite_slugs": ["y7-phys-energy", "y7-phys-thermal-1"],
+      "confusable_with_slugs": ["y8-phys-sound", "y8-phys-light"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "series-vs-parallel-circuits",
+          "prompt": "How do current and potential difference behave in series vs parallel circuits?",
+          "answer": "Series: current is the same everywhere; potential difference splits across components. Parallel: potential difference is the same across each branch; total current splits between branches.",
+          "worked_example": "V = I × R → a 12 V battery across a 4 Ω resistor drives I = 3 A."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "build-measure-and-calculate-circuits",
+          "description": "Draw/build series and parallel circuits, take ammeter/voltmeter readings, calculate V = IR, and analyse thermal transfer efficiency.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["series-vs-parallel-circuits"],
+          "misconception_tags": ["thought-current-is-used-up-around-circuit", "connected-ammeter-in-parallel"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-phys-sound",
+      "title": "P7: Waves & Sound",
+      "year_group": 8,
+      "school_term": "Year 8 Module 3",
+      "order_index": 28,
+      "strand": "Physics",
+      "recap_markdown": "**Sound** is a **longitudinal wave** (vibrations parallel to energy transfer) that needs a medium — it travels fastest in solids and cannot travel in a vacuum. **Pitch** depends on **frequency** (Hz); **loudness** depends on **amplitude**. Wave speed: $v = f \\lambda$.",
+      "prerequisite_slugs": ["y7-chem-particles"],
+      "confusable_with_slugs": ["y8-phys-light"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "sound-wave-properties",
+          "prompt": "How do amplitude and frequency affect a sound wave, and what is the wave speed equation?",
+          "answer": "Higher amplitude = louder sound; higher frequency = higher pitch. Wave speed v = frequency f × wavelength λ.",
+          "worked_example": "A 500 Hz wave with wavelength 0.68 m has speed 500 × 0.68 = 340 m/s."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "interpret-oscilloscopes-and-wave-speed",
+          "description": "Compare longitudinal vs transverse waves, interpret oscilloscope traces, and calculate wave speed and echoes.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["sound-wave-properties"],
+          "misconception_tags": ["confused-pitch-with-loudness", "thought-sound-travels-in-space"]
+        }
+      ]
+    },
+    {
+      "slug": "y8-phys-light",
+      "title": "P8: Light, Reflection, Refraction & the EM Spectrum",
+      "year_group": 8,
+      "school_term": "Year 8 Module 4",
+      "order_index": 29,
+      "strand": "Physics",
+      "recap_markdown": "**Light** is a **transverse** electromagnetic wave travelling at $3 \\times 10^8\\text{ m/s}$ in a vacuum. **Law of reflection:** angle of incidence = angle of reflection (measured to the **normal**!). **Refraction** bends light toward the normal entering a denser medium. White light disperses into ROYGBIV; coloured filters absorb all wavelengths except the transmitted colour.",
+      "prerequisite_slugs": ["y8-phys-sound"],
+      "confusable_with_slugs": ["y8-phys-sound"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "reflection-refraction-normal",
+          "prompt": "From what line are angles of incidence, reflection, and refraction always measured?",
+          "answer": "From the normal — an imaginary line drawn at 90° (perpendicular) to the surface at the point where the ray strikes.",
+          "worked_example": "Entering glass from air, light slows down and bends toward the normal."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "ray-diagrams-colour-and-em-spectrum",
+          "description": "Draw accurate reflection/refraction ray diagrams, explain dispersion & colour filters, and order the EM spectrum.",
+          "difficulty_band": "core",
+          "depends_on_principle_slugs": ["reflection-refraction-normal"],
+          "misconception_tags": ["measured-angle-from-mirror-surface-not-normal", "thought-filters-add-colour-to-light"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-phys-gcse-energy-stores-calculations",
+      "title": "GCSE Physics: Energy Stores, Resources & Calculations (AQA)",
+      "year_group": 9,
+      "school_term": "Year 9 Autumn–Spring (GCSE Start)",
+      "order_index": 30,
+      "strand": "Physics",
+      "gcse_bridge": true,
+      "recap_markdown": "Quantify energy changes using $E_k = \\frac{1}{2}mv^2$, $E_p = mgh$, $E_e = \\frac{1}{2}ke^2$, $\\text{Power } P = E/t$, and $\\text{Efficiency}$. Rearrange equations, convert SI units (kJ, MW, cm), and evaluate **renewable vs non-renewable** energy resources for reliability, cost, and environmental impact.",
+      "prerequisite_slugs": ["y7-phys-energy", "y8-phys-electricity-thermal-2"],
+      "confusable_with_slugs": ["y9-phys-gcse-particle-thermal"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "gcse-energy-equations",
+          "prompt": "State the GCSE equations for kinetic energy, gravitational potential energy, and power.",
+          "answer": "Ek = ½mv², Ep = mgh, and Power P = E ÷ t (in Watts, J/s).",
+          "worked_example": "A 2 kg ball moving at 5 m/s has Ek = 0.5 × 2 × 5² = 25 J."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "aqa-energy-calculations-and-resources",
+          "description": "Select, rearrange, and apply GCSE energy/power/efficiency equations with SI unit conversions and evaluate energy resources.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["gcse-energy-equations"],
+          "misconception_tags": ["forgot-to-square-velocity-in-ek", "did-not-convert-kj-or-minutes-to-si"]
+        }
+      ]
+    },
+    {
+      "slug": "y9-phys-gcse-particle-thermal",
+      "title": "GCSE Physics: Particle Model, Internal Energy & Thermal Energy (AQA)",
+      "year_group": 9,
+      "school_term": "Year 9 Spring–Summer (GCSE Start)",
+      "order_index": 31,
+      "strand": "Physics",
+      "gcse_bridge": true,
+      "recap_markdown": "**Density** $\\rho = m/V$. **Internal energy** = total kinetic + potential energy of all particles. During a **change of state**, temperature stays constant while **specific latent heat** ($E = mL$) changes potential energy; otherwise **specific heat capacity** ($\\Delta E = mc\\Delta\\theta$) raises temperature. Explain **gas pressure** via particle collisions.",
+      "prerequisite_slugs": ["y7-chem-particles", "y7-phys-thermal-1", "y9-phys-gcse-energy-stores-calculations"],
+      "confusable_with_slugs": ["y9-phys-gcse-energy-stores-calculations"],
+      "reference_materials": [],
+      "principles": [
+        {
+          "slug": "specific-heat-vs-latent-heat",
+          "prompt": "When do you use ΔE = mcΔθ versus E = mL on a heating curve?",
+          "answer": "Use ΔE = mcΔθ (specific heat capacity) when temperature is changing; use E = mL (specific latent heat) on flat plateaus during a change of state when temperature stays constant.",
+          "worked_example": "Heating 2 kg water (c = 4200 J/kg°C) by 10°C takes 2 × 4200 × 10 = 84,000 J."
+        }
+      ],
+      "skills": [
+        {
+          "slug": "aqa-density-shc-latent-heat-and-gas-pressure",
+          "description": "Calculate density, specific heat capacity, and latent heat, interpret heating curves, and explain gas pressure kinetically.",
+          "difficulty_band": "extension",
+          "depends_on_principle_slugs": ["specific-heat-vs-latent-heat"],
+          "misconception_tags": ["thought-temperature-rises-during-melting", "confused-density-with-mass"]
+        }
+      ]
+    }
+  ]
+}

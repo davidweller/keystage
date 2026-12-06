@@ -1,0 +1,105 @@
+"use client";
+
+import { useMemo } from "react";
+import type { YearGroup } from "@/lib/types";
+import type { DemoTopic } from "@/lib/demo-data";
+import type { TopicVisualInfo } from "./ConstellationMap";
+
+interface Props {
+  topics: DemoTopic[];
+  getTopicVisualState: (topic: DemoTopic) => TopicVisualInfo;
+}
+
+const CELL_STYLES: Record<TopicVisualInfo["kind"], string> = {
+  strong: "bg-emerald-100 text-emerald-900 border-emerald-300",
+  learning: "bg-sky-100 text-sky-900 border-sky-300",
+  fading: "bg-amber-100 text-amber-900 border-amber-300",
+  rescue: "bg-rose-100 text-rose-900 border-rose-300",
+  flagged: "bg-purple-100 text-purple-900 border-purple-300",
+  unverified: "bg-slate-100 text-slate-600 border-slate-200",
+  locked: "bg-slate-50 text-slate-400 border-dashed border-slate-200",
+};
+
+export function ParentHeatmap({ topics, getTopicVisualState }: Props) {
+  const mathsByYear = useMemo(() => {
+    const maths = topics
+      .filter((t) => t.subject_slug === "ks3-maths")
+      .sort((a, b) => a.order_index - b.order_index);
+
+    return ([7, 8, 9] as YearGroup[]).map((year) => ({
+      year,
+      items: maths.filter((t) => t.year_group === year),
+    }));
+  }, [topics]);
+
+  return (
+    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-bold text-slate-900">
+            KS3 Maths Term-Plan Mastery Heatmap
+          </h3>
+          <p className="text-xs text-slate-500">
+            High-level mastery snapshot aligned to TGGS Years 7–9 — no private scratchpads or minor slips surfaced.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold">
+          <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-900">Strong</span>
+          <span className="rounded bg-sky-100 px-1.5 py-0.5 text-sky-900">Learning</span>
+          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">Fading</span>
+          <span className="rounded bg-rose-100 px-1.5 py-0.5 text-rose-900">Rescue</span>
+          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">Y7 Unverified</span>
+          <span className="rounded border border-dashed border-slate-300 px-1.5 py-0.5 text-slate-400">
+            Fog of War
+          </span>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {mathsByYear.map(({ year, items }) => (
+          <div
+            key={year}
+            className="space-y-2 rounded-xl border border-slate-100 bg-slate-50/50 p-3"
+          >
+            <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>Year {year} Maths</span>
+              <span className="text-[11px] font-medium text-slate-400">
+                {items.length} topics
+              </span>
+            </div>
+            <div className="space-y-1.5">
+              {items.map((topic) => {
+                const visual = getTopicVisualState(topic);
+                return (
+                  <div
+                    key={topic.id}
+                    className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] ${CELL_STYLES[visual.kind]}`}
+                  >
+                    <span className="truncate font-semibold" title={topic.title}>
+                      {topic.title}
+                    </span>
+                    <span className="shrink-0 font-mono text-[10px] opacity-85">
+                      {visual.kind === "strong"
+                        ? "Strong"
+                        : visual.kind === "rescue"
+                          ? "Rescue"
+                          : visual.kind === "fading"
+                            ? "Fading"
+                            : visual.kind === "flagged"
+                              ? "Flagged"
+                              : visual.kind === "locked"
+                                ? "Locked"
+                                : visual.kind === "unverified"
+                                  ? "Unverified"
+                                  : "Active"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
