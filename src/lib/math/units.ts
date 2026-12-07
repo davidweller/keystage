@@ -6,7 +6,23 @@
  */
 
 export interface UnitDefinition {
-  dimension: "length" | "mass" | "time" | "area" | "volume" | "angle" | "currency" | "percent";
+  dimension:
+    | "length"
+    | "mass"
+    | "time"
+    | "area"
+    | "volume"
+    | "angle"
+    | "currency"
+    | "percent"
+    | "force"
+    | "energy"
+    | "power"
+    | "voltage"
+    | "current"
+    | "speed"
+    | "frequency"
+    | "density";
   /** Multiplier to convert 1 of this unit into the base unit of its dimension */
   toBase: number;
   canonical: string;
@@ -63,6 +79,27 @@ const UNIT_TABLE: Record<string, UnitDefinition> = {
 
   // Percentage
   "%": { dimension: "percent", toBase: 1, canonical: "%" },
+
+  // Science SI units (Physics & Chemistry)
+  n: { dimension: "force", toBase: 1, canonical: "N" },
+  kn: { dimension: "force", toBase: 1000, canonical: "kN" },
+  j: { dimension: "energy", toBase: 1, canonical: "J" },
+  kj: { dimension: "energy", toBase: 1000, canonical: "kJ" },
+  mj: { dimension: "energy", toBase: 1_000_000, canonical: "MJ" },
+  w: { dimension: "power", toBase: 1, canonical: "W" },
+  kw: { dimension: "power", toBase: 1000, canonical: "kW" },
+  v: { dimension: "voltage", toBase: 1, canonical: "V" },
+  mv: { dimension: "voltage", toBase: 0.001, canonical: "mV" },
+  a: { dimension: "current", toBase: 1, canonical: "A" },
+  ma: { dimension: "current", toBase: 0.001, canonical: "mA" },
+  "m/s": { dimension: "speed", toBase: 1, canonical: "m/s" },
+  "km/h": { dimension: "speed", toBase: 1 / 3.6, canonical: "km/h" },
+  hz: { dimension: "frequency", toBase: 1, canonical: "Hz" },
+  khz: { dimension: "frequency", toBase: 1000, canonical: "kHz" },
+  "g/cm^3": { dimension: "density", toBase: 1000, canonical: "g/cm^3" },
+  "g/cm3": { dimension: "density", toBase: 1000, canonical: "g/cm^3" },
+  "kg/m^3": { dimension: "density", toBase: 1, canonical: "kg/m^3" },
+  "kg/m3": { dimension: "density", toBase: 1, canonical: "kg/m^3" },
 };
 
 export interface ExtractedQuantity {
@@ -113,9 +150,9 @@ export function extractUnit(rawInput: string): ExtractedQuantity {
     };
   }
 
-  // Trailing unit token with optional exponent like cm^2, cm², m^3, kg, g, mins
+  // Trailing unit token with optional compound slash and exponent like cm^2, m/s, g/cm^3, kJ, N
   const match = s.match(
-    /^(.*?)\s*([a-zA-Z]+(?:\s*\^\s*\{?[23]\}?|[²³23])?)$/
+    /^(.*?)\s*([a-zA-Z]+(?:\/[a-zA-Z]+)?(?:\s*\^\s*\{?[23]\}?|[²³23])?)$/
   );
   if (match) {
     const exprPart = match[1].trim();

@@ -2910,6 +2910,623 @@ export const TEMPLATE_REGISTRY: Record<string, TemplateGenerator> = {
       status: "verified_auto",
     };
   },
+
+  /**
+   * 24. KS3 Science (Physics P3): Speed = Distance ÷ Time
+   */
+  "science-speed-distance-time": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const speed = randInt(rng, 3, 18);
+    const time = difficulty === 1 ? randInt(rng, 4, 12) : randInt(rng, 5, 25);
+    const distance = speed * time;
+    const findDistance = difficulty === 3;
+    const expected = findDistance ? distance : speed;
+
+    return {
+      id: `tpl-sci-speed-${seed}`,
+      primary_skill_slug: "resultant-forces-and-motion-graphs",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-speed-distance-time",
+      template_params_json: { speed, time, distance, findDistance, seed },
+      prompt_markdown: findDistance
+        ? `A cyclist travels at a steady speed of ${speed} m/s for ${time} s. Calculate the distance travelled (include units, e.g. m).`
+        : `A sprinter runs ${distance} m in ${time} s. Calculate their average speed (include units, e.g. m/s).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: findDistance ? "m" : "m/s",
+        require_unit: true,
+        tolerance: 0.01,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: findDistance
+            ? `Rearrange speed = distance ÷ time to distance = speed × time.`
+            : `Use speed = distance ÷ time.`,
+          expected_expression: null,
+          flawed_explanation: findDistance
+            ? `Divide speed by time: ${speed} ÷ ${time}.`
+            : `Multiply distance by time: ${distance} × ${time}.`,
+          is_flawed_step: true,
+          mistake_reason: "Remember the DST triangle: Speed = Distance ÷ Time, so Distance = Speed × Time.",
+        },
+        {
+          step_number: 2,
+          explanation: findDistance
+            ? `Distance = ${speed} × ${time} = ${distance} m.`
+            : `Speed = ${distance} ÷ ${time} = ${speed} m/s.`,
+          expected_expression: String(expected),
+          flawed_explanation: findDistance
+            ? `Distance = ${Number((speed / time).toFixed(2))} m.`
+            : `Speed = ${distance * time} m/s.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(findDistance ? Number((speed / time).toFixed(2)) : distance * time),
+          misconception_tag: "inverted-speed-distance-time-formula",
+          feedback: "Check your formula: Speed = Distance ÷ Time (m/s), Distance = Speed × Time (m).",
+        },
+        {
+          latex: String(distance + time),
+          misconception_tag: "added-quantities-in-formula",
+          feedback: "Speed, distance, and time are linked by multiplication/division, not addition.",
+        },
+        {
+          latex: String(expected + 2),
+          misconception_tag: "arithmetic-slip",
+          feedback: "Re-check your calculation carefully.",
+        },
+      ]),
+      hint_principle: "Speed (m/s) = Distance (m) ÷ Time (s). Always include SI units!",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 25. KS3 Science (Physics P4): Weight = Mass × Gravitational Field Strength (W = mg)
+   */
+  "science-weight-gravity": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const useGrams = difficulty === 3;
+    const massKg = useGrams
+      ? pick(rng, [0.5, 1.5, 2.5, 3.5])
+      : randInt(rng, 4, 45);
+    const g = difficulty === 1 ? 10 : 9.8;
+    const expected = Number((massKg * g).toFixed(1));
+    const massPrompt = useGrams ? `${massKg * 1000} g` : `${massKg} kg`;
+
+    return {
+      id: `tpl-sci-weight-${seed}`,
+      primary_skill_slug: "astronomy-data-gravity-and-seasons",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: useGrams ? 3 : 2,
+      template_id: "science-weight-gravity",
+      template_params_json: { massKg, g, useGrams, seed },
+      prompt_markdown: `An object has a mass of ${massPrompt} on Earth (g = ${g} N/kg). Calculate its weight (include unit N).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "N",
+        require_unit: true,
+        tolerance: 0.05,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: useGrams
+            ? `Convert mass from grams to kilograms first: ${massKg * 1000} g ÷ 1000 = ${massKg} kg.`
+            : `Use Weight = mass × gravitational field strength (W = m × g).`,
+          expected_expression: useGrams ? String(massKg) : null,
+          flawed_explanation: useGrams
+            ? `Substitute ${massKg * 1000} g directly into W = m × g.`
+            : `Divide mass by g: ${massKg} ÷ ${g}.`,
+          is_flawed_step: true,
+          mistake_reason: useGrams
+            ? "Mass MUST be in kilograms (kg) before multiplying by g (N/kg)!"
+            : "Weight = mass × g (multiply, don't divide).",
+        },
+        {
+          step_number: 2,
+          explanation: `W = ${massKg} kg × ${g} N/kg = ${expected} N.`,
+          expected_expression: String(expected),
+          flawed_explanation: `W = ${useGrams ? massKg * 1000 * g : Number((massKg / g).toFixed(2))} N.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(massKg),
+          misconception_tag: "confused-mass-and-weight",
+          feedback: "Mass (kg) and Weight (N) are different! Multiply mass in kg by g to find weight in Newtons.",
+        },
+        {
+          latex: String(useGrams ? Number((massKg * 1000 * g).toFixed(1)) : Number((massKg / g).toFixed(1))),
+          misconception_tag: useGrams ? "forgot-grams-to-kg-conversion" : "divided-instead-of-multiplied",
+          feedback: useGrams
+            ? "Remember to convert grams to kilograms (÷ 1000) first!"
+            : "Multiply mass by g: W = m × g.",
+        },
+        {
+          latex: String(Number((massKg + g).toFixed(1))),
+          misconception_tag: "added-mass-and-gravity",
+          feedback: "Multiply mass by gravitational field strength (W = m × g).",
+        },
+      ]),
+      hint_principle: "Weight (N) = mass (kg) × gravitational field strength (N/kg). Convert g → kg first!",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 26. KS3/GCSE Science (Physics P1 & Y9 Energy): Efficiency & Energy Transfers
+   */
+  "science-efficiency-energy": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty <= 2) {
+      const total = pick(rng, [100, 200, 250, 400, 500, 800]);
+      const pct = pick(rng, [20, 25, 30, 40, 60, 75, 80]);
+      const useful = (total * pct) / 100;
+      const wasted = total - useful;
+
+      return {
+        id: `tpl-sci-eff-${seed}`,
+        primary_skill_slug: "energy-stores-and-efficiency-calcs",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: true,
+        command_word: "Calculate",
+        mark_value: 2,
+        template_id: "science-efficiency-energy",
+        template_params_json: { total, useful, pct, seed },
+        prompt_markdown: `A lamp receives ${total} J of electrical energy and transfers ${useful} J usefully as light. Calculate its percentage efficiency (include %).`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(pct),
+          unit: "%",
+          require_unit: false,
+          tolerance: 0.05,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Use Efficiency = (useful output energy ÷ total input energy) × 100%.`,
+            expected_expression: null,
+            flawed_explanation: `Divide total input by useful output: (${total} ÷ ${useful}) × 100%.`,
+            is_flawed_step: true,
+            mistake_reason: "Efficiency can NEVER exceed 100%! Always put useful output on top and total input on the bottom.",
+          },
+          {
+            step_number: 2,
+            explanation: `Efficiency = (${useful} ÷ ${total}) × 100% = ${pct}%.`,
+            expected_expression: String(pct),
+            flawed_explanation: `Efficiency = ${Math.round((total / useful) * 100)}%.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(pct), [
+          {
+            latex: String(100 - pct),
+            misconception_tag: "calculated-wasted-instead-of-useful",
+            feedback: `${100 - pct}% is the WASTED percentage (${wasted} J)—efficiency uses the useful output (${useful} J)!`,
+          },
+          {
+            latex: String(wasted),
+            misconception_tag: "subtracted-instead-of-percentage",
+            feedback: `${wasted} J is the wasted energy in joules—divide useful by total and multiply by 100 for % efficiency.`,
+          },
+          {
+            latex: String(Number((total / useful).toFixed(2))),
+            misconception_tag: "inverted-efficiency-fraction",
+            feedback: "Efficiency = useful ÷ total (always ≤ 100%).",
+          },
+        ]),
+        hint_principle: "Efficiency (%) = (useful energy output ÷ total energy input) × 100.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3 (Y9 GCSE Bridge): Kinetic Energy Ek = 0.5 * m * v^2
+    const m = randInt(rng, 2, 12) * 2;
+    const v = randInt(rng, 3, 10);
+    const expected = 0.5 * m * v * v;
+
+    return {
+      id: `tpl-sci-ke-${seed}`,
+      primary_skill_slug: "aqa-energy-calculations-and-resources",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 3,
+      template_id: "science-efficiency-energy",
+      template_params_json: { m, v, expected, seed },
+      prompt_markdown: `A trolley of mass ${m} kg moves at ${v} m/s. Calculate its kinetic energy using Ek = ½mv² (include unit J).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "J",
+        require_unit: true,
+        tolerance: 0.05,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Square the speed first: v² = ${v}² = ${v * v}.`,
+          expected_expression: String(v * v),
+          flawed_explanation: `Multiply ½ × ${m} × ${v} without squaring v.`,
+          is_flawed_step: true,
+          mistake_reason: "In Ek = ½mv², ONLY the speed v is squared—don't forget the square!",
+        },
+        {
+          step_number: 2,
+          explanation: `Ek = 0.5 × ${m} × ${v * v} = ${expected} J.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Ek = ${0.5 * m * v} J.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(0.5 * m * v),
+          misconception_tag: "forgot-to-square-velocity",
+          feedback: "Remember to square the velocity (v²) in Ek = ½mv²!",
+        },
+        {
+          latex: String(m * v * v),
+          misconception_tag: "forgot-half-in-ke",
+          feedback: "Don't forget the ½ (0.5) at the front of Ek = ½mv²!",
+        },
+        {
+          latex: String(0.5 * m * m * v * v),
+          misconception_tag: "squared-mass-and-velocity",
+          feedback: "Only the speed v is squared, not the mass m!",
+        },
+      ]),
+      hint_principle: "Kinetic energy Ek = 0.5 × mass (kg) × speed² (m/s)² measured in Joules (J).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 27. KS3 Science (Physics P6): Ohm's Law (V = I × R)
+   */
+  "science-ohms-law": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const current = difficulty === 1 ? randInt(rng, 2, 6) : pick(rng, [0.5, 1.5, 2, 2.5, 3, 4]);
+    const resistance = randInt(rng, 3, 15);
+    const voltage = Number((current * resistance).toFixed(1));
+    const findCurrent = difficulty === 3;
+    const expected = findCurrent ? current : voltage;
+
+    return {
+      id: `tpl-sci-ohm-${seed}`,
+      primary_skill_slug: "build-measure-and-calculate-circuits",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-ohms-law",
+      template_params_json: { current, resistance, voltage, findCurrent, seed },
+      prompt_markdown: findCurrent
+        ? `A ${resistance} Ω resistor has a potential difference of ${voltage} V across it. Calculate the current flowing through it (include unit A).`
+        : `A current of ${current} A flows through a ${resistance} Ω resistor. Calculate the potential difference across the resistor (include unit V).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: findCurrent ? "A" : "V",
+        require_unit: true,
+        tolerance: 0.05,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: findCurrent
+            ? `Rearrange V = I × R to I = V ÷ R.`
+            : `Use Ohm's Law: V = I × R.`,
+          expected_expression: null,
+          flawed_explanation: findCurrent
+            ? `Multiply voltage by resistance: ${voltage} × ${resistance}.`
+            : `Divide resistance by current: ${resistance} ÷ ${current}.`,
+          is_flawed_step: true,
+          mistake_reason: "Check Ohm's Law: V = I × R, so I = V ÷ R.",
+        },
+        {
+          step_number: 2,
+          explanation: findCurrent
+            ? `I = ${voltage} ÷ ${resistance} = ${current} A.`
+            : `V = ${current} × ${resistance} = ${voltage} V.`,
+          expected_expression: String(expected),
+          flawed_explanation: findCurrent
+            ? `I = ${voltage * resistance} A.`
+            : `V = ${Number((resistance / current).toFixed(2))} V.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(findCurrent ? Number((voltage * resistance).toFixed(1)) : Number((resistance / current).toFixed(2))),
+          misconception_tag: "inverted-ohms-law",
+          feedback: "V = I × R, so I = V ÷ R and R = V ÷ I.",
+        },
+        {
+          latex: String(Number((voltage + resistance).toFixed(1))),
+          misconception_tag: "added-electrical-quantities",
+          feedback: "Ohm's Law multiplies current and resistance (V = I × R).",
+        },
+        {
+          latex: String(Number((expected + 1.5).toFixed(1))),
+          misconception_tag: "arithmetic-slip",
+          feedback: "Double-check your arithmetic!",
+        },
+      ]),
+      hint_principle: "Ohm's Law: Potential difference V (volts) = Current I (amps) × Resistance R (ohms).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 28. KS3/GCSE Science (Physics Particle Model): Density = Mass ÷ Volume
+   */
+  "science-density-mass-volume": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const density = pick(rng, [2, 2.5, 3, 4, 5, 7.5, 8]);
+    const volume = randInt(rng, 4, 20);
+    const mass = Number((density * volume).toFixed(1));
+    const findMass = difficulty === 3;
+    const expected = findMass ? mass : density;
+
+    return {
+      id: `tpl-sci-dens-${seed}`,
+      primary_skill_slug: "aqa-density-shc-latent-heat-and-gas-pressure",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-density-mass-volume",
+      template_params_json: { density, volume, mass, findMass, seed },
+      prompt_markdown: findMass
+        ? `A metal block has a density of ${density} g/cm³ and a volume of ${volume} cm³. Calculate its mass (include unit g).`
+        : `A rock has a mass of ${mass} g and a volume of ${volume} cm³. Calculate its density (include unit g/cm^3).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: findMass ? "g" : "g/cm^3",
+        require_unit: true,
+        tolerance: 0.05,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: findMass
+            ? `Rearrange density = mass ÷ volume to mass = density × volume.`
+            : `Use density = mass ÷ volume.`,
+          expected_expression: null,
+          flawed_explanation: findMass
+            ? `Divide volume by density: ${volume} ÷ ${density}.`
+            : `Multiply mass by volume: ${mass} × ${volume}.`,
+          is_flawed_step: true,
+          mistake_reason: "Density = Mass ÷ Volume (g/cm³), so Mass = Density × Volume.",
+        },
+        {
+          step_number: 2,
+          explanation: findMass
+            ? `Mass = ${density} × ${volume} = ${mass} g.`
+            : `Density = ${mass} ÷ ${volume} = ${density} g/cm³.`,
+          expected_expression: String(expected),
+          flawed_explanation: findMass
+            ? `Mass = ${Number((volume / density).toFixed(2))} g.`
+            : `Density = ${mass * volume} g/cm³.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(findMass ? Number((volume / density).toFixed(2)) : Number((mass * volume).toFixed(1))),
+          misconception_tag: "inverted-density-formula",
+          feedback: "Density = Mass ÷ Volume (think of the unit g/cm³ — grams divided by cm³!).",
+        },
+        {
+          latex: String(Number((mass + volume).toFixed(1))),
+          misconception_tag: "added-mass-and-volume",
+          feedback: "Divide mass by volume rather than adding them.",
+        },
+        {
+          latex: String(Number((expected * 2).toFixed(1))),
+          misconception_tag: "arithmetic-slip",
+          feedback: "Re-check your calculation.",
+        },
+      ]),
+      hint_principle: "Density (g/cm³) = Mass (g) ÷ Volume (cm³).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 29. KS3 Science (Physics P7 Waves): Wave Speed = Frequency × Wavelength (v = fλ)
+   */
+  "science-wave-speed": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const freq = randInt(rng, 4, 25);
+    const wavelength = difficulty === 1 ? randInt(rng, 2, 8) : pick(rng, [0.5, 1.5, 2.5, 4]);
+    const speed = Number((freq * wavelength).toFixed(1));
+    const findFreq = difficulty === 3;
+    const expected = findFreq ? freq : speed;
+
+    return {
+      id: `tpl-sci-wave-${seed}`,
+      primary_skill_slug: "interpret-oscilloscopes-and-wave-speed",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-wave-speed",
+      template_params_json: { freq, wavelength, speed, findFreq, seed },
+      prompt_markdown: findFreq
+        ? `A water wave travels at ${speed} m/s with a wavelength of ${wavelength} m. Calculate its frequency (include unit Hz).`
+        : `A wave has a frequency of ${freq} Hz and a wavelength of ${wavelength} m. Calculate its wave speed (include unit m/s).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: findFreq ? "Hz" : "m/s",
+        require_unit: true,
+        tolerance: 0.05,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: findFreq
+            ? `Rearrange v = f × λ to f = v ÷ λ.`
+            : `Use the wave equation v = f × λ.`,
+          expected_expression: null,
+          flawed_explanation: findFreq
+            ? `Multiply speed by wavelength: ${speed} × ${wavelength}.`
+            : `Divide frequency by wavelength: ${freq} ÷ ${wavelength}.`,
+          is_flawed_step: true,
+          mistake_reason: "Wave speed v = frequency (f) × wavelength (λ).",
+        },
+        {
+          step_number: 2,
+          explanation: findFreq
+            ? `f = ${speed} ÷ ${wavelength} = ${freq} Hz.`
+            : `v = ${freq} × ${wavelength} = ${speed} m/s.`,
+          expected_expression: String(expected),
+          flawed_explanation: findFreq
+            ? `f = ${speed * wavelength} Hz.`
+            : `v = ${Number((freq / wavelength).toFixed(2))} m/s.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(findFreq ? Number((speed * wavelength).toFixed(1)) : Number((freq / wavelength).toFixed(2))),
+          misconception_tag: "inverted-wave-equation",
+          feedback: "Wave speed = frequency × wavelength (v = fλ), so f = v ÷ λ.",
+        },
+        {
+          latex: String(Number((freq + wavelength).toFixed(1))),
+          misconception_tag: "added-frequency-and-wavelength",
+          feedback: "Multiply frequency and wavelength—don't add them!",
+        },
+        {
+          latex: String(Number((expected + 3).toFixed(1))),
+          misconception_tag: "arithmetic-slip",
+          feedback: "Check your arithmetic carefully.",
+        },
+      ]),
+      hint_principle: "Wave speed (m/s) = frequency (Hz) × wavelength (m).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 30. KS3/GCSE Science (Biology B1 & Y9 Cells): Magnification = Image Size ÷ Actual Size
+   */
+  "science-magnification": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const actualMm = pick(rng, [0.02, 0.05, 0.1, 0.2, 0.25]);
+    const mag = difficulty === 1 ? pick(rng, [100, 200, 400]) : pick(rng, [150, 250, 500, 800]);
+    const imageMm = Number((actualMm * mag).toFixed(2));
+    const expected = mag;
+
+    return {
+      id: `tpl-sci-mag-${seed}`,
+      primary_skill_slug: "microscopy-and-cell-specialisation",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-magnification",
+      template_params_json: { actualMm, imageMm, mag, seed },
+      prompt_markdown: `Under a microscope, a cell with an actual diameter of ${actualMm} mm appears as an image ${imageMm} mm wide. Calculate the magnification.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0.1,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Use the IAM triangle: Magnification = Image size ÷ Actual size (both in mm).`,
+          expected_expression: null,
+          flawed_explanation: `Divide Actual size by Image size: ${actualMm} ÷ ${imageMm}.`,
+          is_flawed_step: true,
+          mistake_reason: "Magnification = Image ÷ Actual (I ÷ A), never Actual ÷ Image!",
+        },
+        {
+          step_number: 2,
+          explanation: `Magnification = ${imageMm} ÷ ${actualMm} = ×${expected}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Magnification = ${Number((actualMm / imageMm).toFixed(4))}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(Number((actualMm / imageMm).toFixed(4))),
+          misconception_tag: "inverted-magnification-formula",
+          feedback: "Remember IAM: Image size ÷ Actual size (magnification of a cell should be > 1)!",
+        },
+        {
+          latex: String(Number((imageMm * actualMm).toFixed(2))),
+          misconception_tag: "multiplied-image-and-actual",
+          feedback: "Divide image size by actual size, don't multiply them.",
+        },
+        {
+          latex: String(expected / 10),
+          misconception_tag: "decimal-place-value-error",
+          feedback: "Watch the decimal point when dividing by a small decimal!",
+        },
+      ]),
+      hint_principle: "IAM triangle: Magnification = Image size ÷ Actual size (make sure both are in the same units!).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
 };
 
 export function generateFromTemplate(

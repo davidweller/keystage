@@ -9,7 +9,7 @@ describe("Keystage API Route Handlers (end-to-end)", () => {
   it("lists all 23 templates, generates a verified question, and grades it accurately", async () => {
     const listRes = await getTemplates();
     const listData = (await listRes.json()) as { templates: string[] };
-    expect(listData.templates.length).toBe(23);
+    expect(listData.templates.length).toBeGreaterThanOrEqual(30);
 
     const qRes = await postQuestion(
       new Request("http://localhost/api/question", {

@@ -360,3 +360,277 @@ export async function generateVerifiedAiQuestion(
     usageLogs,
   };
 }
+
+export type UkCommandWord =
+  | "State"
+  | "Describe"
+  | "Explain"
+  | "Compare"
+  | "Evaluate";
+
+const RubricMarkingSchema = z.object({
+  marks_awarded: z.number().int().min(0).max(6),
+  max_marks: z.number().int().min(1).max(6),
+  strengths: z.string().min(2).max(280),
+  missing_points: z.string().min(2).max(280),
+});
+
+export interface RubricMarkOutcome {
+  marks_awarded: number;
+  max_marks: number;
+  fsrs_outcome: "good" | "hard" | "again";
+  correct: boolean;
+  strengths: string;
+  missing_points: string;
+  mode: "ai_sonnet" | "deterministic_rubric";
+}
+
+function mapMarksToFsrs(
+  awarded: number,
+  maxMarks: number
+): { fsrs_outcome: "good" | "hard" | "again"; correct: boolean } {
+  const ratio = maxMarks > 0 ? awarded / maxMarks : 0;
+  if (ratio >= 0.8) return { fsrs_outcome: "good", correct: true };
+  if (ratio >= 0.5) return { fsrs_outcome: "hard", correct: true };
+  return { fsrs_outcome: "again", correct: false };
+}
+
+function deterministicRubricFallback(input: {
+  markValue: number;
+  markSchemeAnswer: string;
+  studentResponse: string;
+}): RubricMarkOutcome {
+  const stop = new Set([
+    "about", "after", "because", "between", "could", "every", "from", "have",
+    "into", "more", "most", "only", "other", "should", "since", "some", "that",
+    "their", "there", "these", "they", "this", "through", "very", "what", "when",
+    "where", "which", "while", "with", "would",
+  ]);
+  const keywords = [
+    ...new Set(
+      (input.markSchemeAnswer.toLowerCase().match(/\b[a-z]{4,}\b/g) ?? []).filter(
+        (w) => !stop.has(w)
+      )
+    ),
+  ];
+  const studentLower = input.studentResponse.toLowerCase();
+  const matched = keywords.filter((kw) => studentLower.includes(kw));
+  const coverage = keywords.length > 0 ? matched.length / keywords.length : 0;
+  const awarded = Math.min(
+    input.markValue,
+    Math.round(coverage * input.markValue)
+  );
+  const { fsrs_outcome, correct } = mapMarksToFsrs(awarded, input.markValue);
+  const missed = keywords.filter((kw) => !studentLower.includes(kw)).slice(0, 4);
+
+  return {
+    marks_awarded: awarded,
+    max_marks: input.markValue,
+    fsrs_outcome,
+    correct,
+    strengths:
+      matched.length > 0
+        ? `Included key ideas: ${matched.slice(0, 4).join(", ")}.`
+        : "Good attempt—compare your phrasing carefully with the mark scheme.",
+    missing_points:
+      missed.length > 0
+        ? `To earn full marks, include concepts like: ${missed.join(", ")}.`
+        : "You covered all key marking points cleanly!",
+    mode: "deterministic_rubric",
+  };
+}
+
+/**
+ * Marks a UK KS3/GCSE command-word short written answer (1–6 marks) using Sonnet,
+ * mapping partial marks cleanly to FSRS outcomes (Good / Hard / Again).
+ * Gracefully degrades to keyword rubric scoring when BYOK API key is absent or cap is reached.
+ */
+export async function markShortWrittenRubric(
+  input: {
+    commandWord: UkCommandWord;
+    markValue: number;
+    prompt: string;
+    markSchemeAnswer: string;
+    studentResponse: string;
+    topicTitle: string;
+  },
+  config: ClaudeClientConfig = {}
+): Promise<{ result: RubricMarkOutcome; usage?: AiUsageLogEntry }> {
+  const availability = checkAiAvailability(config);
+  if (!availability.available) {
+    return {
+      result: deterministicRubricFallback(input),
+    };
+  }
+
+  try {
+    const { json, usage } = await callClaudeJson({
+      config,
+      purpose: "rubric_marking",
+      systemPrompt:
+        'You are a supportive UK KS3/GCSE examiner marking a short written answer strictly against the command word and mark scheme. Respond ONLY with JSON: {"marks_awarded": integer, "max_marks": integer, "strengths": string, "missing_points": string}.',
+      userPrompt: `Topic: ${input.topicTitle}\nCommand word: ${input.commandWord} (${input.markValue} marks)\nQuestion: ${input.prompt}\nMark scheme: ${input.markSchemeAnswer}\nStudent response: ${input.studentResponse}`,
+      maxTokens: 350,
+    });
+
+    const parsed = RubricMarkingSchema.safeParse(json);
+    if (!parsed.success) {
+      throw new Error("Invalid rubric response");
+    }
+    const clampedAwarded = Math.min(input.markValue, parsed.data.marks_awarded);
+    const { fsrs_outcome, correct } = mapMarksToFsrs(
+      clampedAwarded,
+      input.markValue
+    );
+
+    return {
+      result: {
+        marks_awarded: clampedAwarded,
+        max_marks: input.markValue,
+        fsrs_outcome,
+        correct,
+        strengths: parsed.data.strengths,
+        missing_points: parsed.data.missing_points,
+        mode: "ai_sonnet",
+      },
+      usage,
+    };
+  } catch {
+    return { result: deterministicRubricFallback(input) };
+  }
+}
+
+const VisionWorkingSchema = z.object({
+  transcription: z.string().min(1).max(600),
+  feedback: z.string().min(4).max(320),
+  possible_misconception: z.string().nullable().optional(),
+});
+
+export type VisionWorkingResult = z.infer<typeof VisionWorkingSchema>;
+
+/**
+ * Phase 2 On-Demand Vision Working Check (PRD §5.5):
+ * Analyses a cropped/downscaled PNG data URL from the student's scratchpad and
+ * returns the transcription FIRST so the student can confirm before any feedback/flag is logged.
+ */
+export async function checkScratchpadWorkingVision(
+  input: {
+    imageDataUrl: string;
+    promptMarkdown: string;
+    expectedLatex: string;
+  },
+  config: ClaudeClientConfig = {}
+): Promise<
+  | {
+      fallback: true;
+      reason: "missing_api_key" | "monthly_cap_exceeded" | "api_error";
+      message: string;
+    }
+  | {
+      fallback: false;
+      result: VisionWorkingResult;
+      usage: AiUsageLogEntry;
+    }
+> {
+  const availability = checkAiAvailability(config);
+  if (!availability.available) {
+    return {
+      fallback: true,
+      reason: availability.reason!,
+      message:
+        availability.reason === "missing_api_key"
+          ? "Vision working checks activate automatically once a parent adds an Anthropic BYOK key. Meanwhile, Paper Self-Check and local scratchpad are always free!"
+          : "Monthly AI spend cap reached—your scratchpad still works locally for rough working!",
+    };
+  }
+
+  const base64Match = input.imageDataUrl.match(
+    /^data:image\/(png|jpeg|webp);base64,(.+)$/
+  );
+  if (!base64Match) {
+    return {
+      fallback: true,
+      reason: "api_error",
+      message: "Could not read scratchpad image payload.",
+    };
+  }
+
+  const mediaType = `image/${base64Match[1]}` as
+    | "image/png"
+    | "image/jpeg"
+    | "image/webp";
+  const base64Data = base64Match[2];
+  const apiKey = (config.apiKey ?? process.env.ANTHROPIC_API_KEY ?? "").trim();
+  const { tier, model } = selectModelForPurpose(
+    "rubric_marking",
+    config.routing
+  );
+  const fetchFn = config.fetchImpl ?? fetch;
+
+  try {
+    const res = await fetchFn("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 450,
+        system:
+          'You read a UK KS3 student\'s handwritten scratchpad working. First transcribe what you see accurately, then give ONE supportive tip without spoiling the whole method. Respond ONLY with JSON: {"transcription": string, "feedback": string, "possible_misconception": string|null}.',
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "image",
+                source: {
+                  type: "base64",
+                  media_type: mediaType,
+                  data: base64Data,
+                },
+              },
+              {
+                type: "text",
+                text: `Question: ${input.promptMarkdown}\nExpected answer (for teacher verification only): ${input.expectedLatex}\nTranscribe the student's working and give brief, supportive step feedback.`,
+              },
+            ],
+          },
+        ],
+      }),
+    });
+
+    if (!res.ok) throw new Error(`Anthropic Vision HTTP ${res.status}`);
+    const data = (await res.json()) as RawClaudeResponse;
+    const text =
+      data.content?.find((b) => b.type === "text" && b.text)?.text ?? "";
+    const parsed = VisionWorkingSchema.safeParse(extractJsonObject(text));
+    if (!parsed.success) throw new Error("Invalid Vision schema");
+
+    const usage: AiUsageLogEntry = {
+      purpose: "rubric_marking",
+      model,
+      input_tokens: data.usage?.input_tokens ?? 0,
+      output_tokens: data.usage?.output_tokens ?? 0,
+      cached_tokens: data.usage?.cache_read_input_tokens ?? 0,
+      cost_gbp: estimateCostGbp({
+        tier,
+        inputTokens: data.usage?.input_tokens ?? 0,
+        cachedTokens: data.usage?.cache_read_input_tokens ?? 0,
+        outputTokens: data.usage?.output_tokens ?? 0,
+      }),
+      created_at: new Date().toISOString(),
+    };
+
+    return { fallback: false, result: parsed.data, usage };
+  } catch {
+    return {
+      fallback: true,
+      reason: "api_error",
+      message:
+        "Could not reach Vision right now—use Reveal Worked Solution to self-check your steps.",
+    };
+  }
+}

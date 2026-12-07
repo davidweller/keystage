@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   checkAiAvailability,
+  checkScratchpadWorkingVision,
   classifyNovelError,
   DEFAULT_MODEL_ROUTING,
   estimateCostGbp,
   extractJsonObject,
   generateVerifiedAiQuestion,
+  markShortWrittenRubric,
   selectModelForPurpose,
 } from "./claude-client";
 
@@ -133,5 +135,36 @@ describe("Server-side Claude AI wrapper", () => {
       expect(out.usageLogs[0].cached_tokens).toBe(800);
       expect(out.question?.answer_spec.expected_latex).toBe("5");
     }
+  });
+
+  it("scores command-word written answers deterministically when no API key is set", async () => {
+    const res = await markShortWrittenRubric(
+      {
+        commandWord: "Explain",
+        markValue: 3,
+        prompt: "What is the role of mitochondria?",
+        markSchemeAnswer:
+          "Mitochondria are the site of aerobic respiration releasing energy for the cell.",
+        studentResponse:
+          "Mitochondria carry out aerobic respiration and release energy.",
+        topicTitle: "Cells & Microscopy",
+      },
+      { apiKey: "" }
+    );
+    expect(res.result.mode).toBe("deterministic_rubric");
+    expect(res.result.marks_awarded).toBeGreaterThanOrEqual(2);
+    expect(res.result.correct).toBe(true);
+  });
+
+  it("returns a calm fallback for Vision working checks when no API key is set", async () => {
+    const res = await checkScratchpadWorkingVision(
+      {
+        imageDataUrl: "data:image/png;base64,iVBORw0KGgo=",
+        promptMarkdown: "Solve 2x + 3 = 11",
+        expectedLatex: "4",
+      },
+      { apiKey: "" }
+    );
+    expect(res.fallback).toBe(true);
   });
 });

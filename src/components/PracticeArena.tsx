@@ -319,7 +319,7 @@ export function PracticeArena({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600">
-            <span>Year {topic.year_group} Maths</span>
+            <span>Year {topic.year_group} {topic.subject_name}</span>
             <span>•</span>
             <span>Tier {reviewState.difficulty_tier}/3</span>
           </div>
@@ -437,8 +437,13 @@ export function PracticeArena({
               </div>
             )}
 
-            {/* Local Scratchpad */}
-            {showScratchpad && <ScratchpadCanvas />}
+            {/* Local Scratchpad (with optional on-demand Vision working check) */}
+            {showScratchpad && (
+              <ScratchpadCanvas
+                promptMarkdown={question.prompt_markdown}
+                expectedLatex={question.answer_spec.expected_latex}
+              />
+            )}
 
             {/* MODE: MULTIPLE CHOICE (MODALITY-WEIGHTED) */}
             {mode === "mcq" && mcqOptions.length > 0 && (

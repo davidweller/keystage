@@ -746,7 +746,7 @@ export function KeystageApp({
             <aside className="space-y-4">
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Live Maths Topics ({topics.filter((t) => Boolean(t.template_id)).length})
+                  Live Maths &amp; Science Topics ({topics.filter((t) => Boolean(t.template_id)).length})
                 </h3>
                 <div className="mt-2 max-h-80 space-y-1.5 overflow-y-auto pr-1">
                   {topics
