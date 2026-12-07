@@ -4273,6 +4273,583 @@ export const TEMPLATE_REGISTRY: Record<string, TemplateGenerator> = {
       status: "verified_auto",
     };
   },
+
+  /**
+   * 38. KS3 Computing (Year 8): Binary & Hexadecimal to Denary Conversion
+   */
+  "cs-binary-denary": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty <= 2) {
+      const value =
+        difficulty === 1 ? randInt(rng, 5, 31) : randInt(rng, 35, 220);
+      const bits = difficulty === 1 ? 5 : 8;
+      const binary = value.toString(2).padStart(bits, "0");
+      const onesCount = binary.split("").filter((b) => b === "1").length;
+      const reversedVal = parseInt(binary.split("").reverse().join(""), 2);
+
+      return {
+        id: `tpl-cs-bin-${seed}`,
+        primary_skill_slug: "binary-hex-addition-and-media-encoding",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Convert",
+        mark_value: 2,
+        template_id: "cs-binary-denary",
+        template_params_json: { binary, value, bits, seed },
+        prompt_markdown: `Convert the ${bits}-bit binary number ${binary} into denary (base 10).`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(value),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Write place-value column headings from right to left (1, 2, 4, 8, 16${
+              bits === 8 ? ", 32, 64, 128" : ""
+            }) under ${binary}.`,
+            expected_expression: null,
+            flawed_explanation: `Count how many 1s are in ${binary} (${onesCount}) or read the columns left-to-right starting at 1.`,
+            is_flawed_step: true,
+            mistake_reason: "Binary column values double from RIGHT to LEFT starting with 1 on the far right!",
+          },
+          {
+            step_number: 2,
+            explanation: `Add the place values where there is a 1: total = ${value}.`,
+            expected_expression: String(value),
+            flawed_explanation: `Result = ${reversedVal === value ? value + 2 : reversedVal}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(value), [
+          {
+            latex: String(reversedVal === value ? value + 4 : reversedVal),
+            misconception_tag: "reversed-binary-place-values",
+            feedback: "Place values start with 1 on the RIGHT and double moving left (128, 64, 32, 16, 8, 4, 2, 1)!",
+          },
+          {
+            latex: String(value - 1),
+            misconception_tag: "off-by-one-binary-addition",
+            feedback: "Check the rightmost 1s column carefully!",
+          },
+          {
+            latex: String(onesCount),
+            misconception_tag: "counted-ones-instead-of-place-values",
+            feedback: "Add the place values (1, 2, 4, 8, ...) of each 1 bit—don't just count the 1s.",
+          },
+        ]),
+        hint_principle: "Binary place values double from right to left: ..., 16, 8, 4, 2, 1. Add the headings under every 1.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3: Hexadecimal to Denary
+    const hi = randInt(rng, 1, 9);
+    const lo = randInt(rng, 10, 15);
+    const hexChars = "0123456789ABCDEF";
+    const hex = `${hexChars[hi]}${hexChars[lo]}`;
+    const expected = hi * 16 + lo;
+    const base10Trap = hi * 10 + lo;
+
+    return {
+      id: `tpl-cs-hex-${seed}`,
+      primary_skill_slug: "binary-hex-addition-and-media-encoding",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Convert",
+      mark_value: 2,
+      template_id: "cs-binary-denary",
+      template_params_json: { hex, hi, lo, expected, seed },
+      prompt_markdown: `Convert the hexadecimal number ${hex} (base 16) into denary (base 10).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Multiply the left hex digit (${hi}) by 16: ${hi} × 16 = ${hi * 16}.`,
+          expected_expression: String(hi * 16),
+          flawed_explanation: `Multiply the left digit by 10: ${hi} × 10 = ${hi * 10}.`,
+          is_flawed_step: true,
+          mistake_reason: "Hexadecimal is base 16, so the second column is 16s—not 10s!",
+        },
+        {
+          step_number: 2,
+          explanation: `Convert ${hexChars[lo]} to ${lo} and add: ${hi * 16} + ${lo} = ${expected}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Result = ${base10Trap}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(base10Trap),
+          misconception_tag: "used-base-10-for-hex-column",
+          feedback: "Hex is base 16, so multiply the first digit by 16 (not 10)!",
+        },
+        {
+          latex: String(hi * 16 + (lo - 1)),
+          misconception_tag: "miscounted-hex-letter-value",
+          feedback: "Remember: A=10, B=11, C=12, D=13, E=14, F=15.",
+        },
+        {
+          latex: String(hi + lo),
+          misconception_tag: "added-hex-digits-directly",
+          feedback: `Multiply ${hi} by 16 first before adding ${lo}!`,
+        },
+      ]),
+      hint_principle: "Hexadecimal uses base 16: A=10, B=11, C=12, D=13, E=14, F=15. Value = (first digit × 16) + second digit.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 39. KS3 Computing (Year 7 & Year 9): Bitmap File Size & Data Storage Units
+   */
+  "cs-bitmap-storage": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty === 1) {
+      const bytes = randInt(rng, 3, 16);
+      const bits = bytes * 8;
+
+      return {
+        id: `tpl-cs-bits-${seed}`,
+        primary_skill_slug: "explain-hardware-fde-and-storage",
+        secondary_skill_slugs: [],
+        question_type: "free_response",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Calculate",
+        mark_value: 1,
+        template_id: "cs-bitmap-storage",
+        template_params_json: { bytes, bits, seed },
+        prompt_markdown: `How many bits are there in ${bytes} bytes?`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(bits),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: "1 byte = 8 bits.",
+            expected_expression: "8",
+            flawed_explanation: "1 byte = 4 bits (a nibble).",
+            is_flawed_step: true,
+            mistake_reason: "4 bits is a nibble; 1 byte is 8 bits!",
+          },
+          {
+            step_number: 2,
+            explanation: `${bytes} × 8 = ${bits} bits.`,
+            expected_expression: String(bits),
+            flawed_explanation: `${bytes * 4} bits.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(bits), [
+          {
+            latex: String(bytes * 4),
+            misconception_tag: "confused-nibble-and-byte",
+            feedback: "A nibble is 4 bits—a byte is 8 bits!",
+          },
+          {
+            latex: String(bytes * 10),
+            misconception_tag: "used-10-bits-per-byte",
+            feedback: "There are 8 bits in a byte, not 10.",
+          },
+          {
+            latex: String(bytes + 8),
+            misconception_tag: "added-instead-of-multiplied",
+            feedback: "Multiply the number of bytes by 8.",
+          },
+        ]),
+        hint_principle: "Data units: 4 bits = 1 nibble, 8 bits = 1 byte, 1000 bytes = 1 kilobyte (KB).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 2–3: Bitmap image file size in BYTES
+    const width = pick(rng, [8, 10, 16, 20]);
+    const height = pick(rng, [8, 10, 12, 16]);
+    const depth = difficulty === 2 ? pick(rng, [4, 8]) : pick(rng, [8, 16, 24]);
+    const totalBits = width * height * depth;
+    const totalBytes = totalBits / 8;
+
+    return {
+      id: `tpl-cs-img-${seed}`,
+      primary_skill_slug: "justify-hardware-specs-os-and-licensing",
+      secondary_skill_slugs: ["binary-hex-addition-and-media-encoding"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "cs-bitmap-storage",
+      template_params_json: { width, height, depth, totalBits, totalBytes, seed },
+      prompt_markdown: `A bitmap icon is ${width} pixels wide by ${height} pixels high, with a colour depth of ${depth} bits per pixel. Calculate its file size in BYTES (excluding metadata).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(totalBytes),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Find total bits = width × height × colour depth = ${width} × ${height} × ${depth} = ${totalBits} bits.`,
+          expected_expression: String(totalBits),
+          flawed_explanation: `Stop at ${totalBits} and report it as bytes.`,
+          is_flawed_step: true,
+          mistake_reason: "Width × height × colour depth gives BITS—divide by 8 to convert to BYTES!",
+        },
+        {
+          step_number: 2,
+          explanation: `Divide by 8 bits per byte: ${totalBits} ÷ 8 = ${totalBytes} bytes.`,
+          expected_expression: String(totalBytes),
+          flawed_explanation: `File size = ${totalBits} bytes.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(totalBytes), [
+        {
+          latex: String(totalBits),
+          misconception_tag: "forgot-to-divide-bits-by-8",
+          feedback: `${totalBits} is in BITS—divide by 8 to get BYTES!`,
+        },
+        {
+          latex: String(width * height),
+          misconception_tag: "forgot-colour-depth",
+          feedback: "Multiply the pixel count by the colour depth (bits per pixel), then divide by 8.",
+        },
+        {
+          latex: String(Math.round(totalBits / 4)),
+          misconception_tag: "divided-by-4-instead-of-8",
+          feedback: "There are 8 bits in 1 byte, so divide total bits by 8!",
+        },
+      ]),
+      hint_principle: "Bitmap file size (bytes) = (width × height × colour depth in bits) ÷ 8.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 40. KS3 Computing (Year 8): Python Selection (if / elif / else) Trace
+   */
+  "cs-python-selection-trace": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const x = randInt(rng, 4, 18);
+    const threshold = randInt(rng, 6, 15);
+    const addAmt = randInt(rng, 3, 7);
+    const mult = randInt(rng, 2, 3);
+
+    const branch1 = x > threshold;
+    const expected = branch1 ? x * mult : x + addAmt;
+    const otherBranch = branch1 ? x + addAmt : x * mult;
+
+    const code = `x = ${x}; if x > ${threshold}: y = x * ${mult}; else: y = x + ${addAmt}; print(y)`;
+
+    return {
+      id: `tpl-cs-pyif-${seed}`,
+      primary_skill_slug: "python-selection-and-flowcharts",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Trace",
+      mark_value: 2,
+      template_id: "cs-python-selection-trace",
+      template_params_json: { x, threshold, addAmt, mult, expected, seed },
+      prompt_markdown: `Trace this Python code and write the exact number printed: ${code}`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Evaluate the condition (${x} > ${threshold}): this is ${
+            branch1 ? "True" : "False"
+          }, so Python runs the ${branch1 ? "if" : "else"} branch.`,
+          expected_expression: null,
+          flawed_explanation: `Run BOTH branches or pick the ${
+            branch1 ? "else" : "if"
+          } branch.`,
+          is_flawed_step: true,
+          mistake_reason: `In an if/else block, ONLY ONE branch executes—check whether ${x} > ${threshold} is strictly True!`,
+        },
+        {
+          step_number: 2,
+          explanation: branch1
+            ? `y = ${x} * ${mult} = ${expected}.`
+            : `y = ${x} + ${addAmt} = ${expected}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `y = ${otherBranch}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(otherBranch),
+          misconception_tag: "took-wrong-if-else-branch",
+          feedback: `Carefully check whether ${x} > ${threshold} is True or False (note: > is strictly greater than)!`,
+        },
+        {
+          latex: String(x * mult + addAmt),
+          misconception_tag: "executed-both-branches",
+          feedback: "An else branch ONLY runs when the if condition is False—never both!",
+        },
+        {
+          latex: String(x),
+          misconception_tag: "printed-unchanged-variable",
+          feedback: "The code prints y after the if/else block updates it.",
+        },
+      ]),
+      hint_principle: "Selection (if/else): evaluate the Boolean condition first, then run ONLY the matching branch.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 41. KS3 Computing (Year 7 & 8): Python Iteration (for / range loop trace)
+   */
+  "cs-python-loop-trace": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const start = difficulty === 1 ? 0 : randInt(rng, 1, 5);
+    const count = difficulty === 1 ? randInt(rng, 3, 5) : randInt(rng, 4, 6);
+    const step = difficulty <= 2 ? randInt(rng, 2, 4) : randInt(rng, 3, 5);
+
+    const expected = start + count * step;
+    const offByOneHigh = start + (count + 1) * step;
+    const offByOneLow = start + (count - 1) * step;
+
+    return {
+      id: `tpl-cs-pyloop-${seed}`,
+      primary_skill_slug: "python-for-while-validation-and-tracing",
+      secondary_skill_slugs: ["python-turtle-sequences-and-loops"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Trace",
+      mark_value: 2,
+      template_id: "cs-python-loop-trace",
+      template_params_json: { start, count, step, expected, seed },
+      prompt_markdown: `Trace this Python loop and find the printed value of total: total = ${start}; for i in range(${count}): total = total + ${step}; print(total)`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `range(${count}) repeats the loop body exactly ${count} times (for i = 0, 1, ..., ${count - 1}).`,
+          expected_expression: String(count),
+          flawed_explanation: `range(${count}) runs ${count + 1} times (including ${count}).`,
+          is_flawed_step: true,
+          mistake_reason: `Python's range(${count}) stops BEFORE ${count}, so it runs exactly ${count} times!`,
+        },
+        {
+          step_number: 2,
+          explanation: `Start at ${start} and add ${step} a total of ${count} times: ${start} + (${count} × ${step}) = ${expected}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `total = ${offByOneHigh}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(offByOneHigh),
+          misconception_tag: "off-by-one-python-range",
+          feedback: `range(${count}) runs ${count} times (0 to ${count - 1}), not ${count + 1} times!`,
+        },
+        {
+          latex: String(offByOneLow),
+          misconception_tag: "off-by-one-loop-count",
+          feedback: `Count every iteration of range(${count}): there are ${count} passes.`,
+        },
+        {
+          latex: String(count * step),
+          misconception_tag: "forgot-initial-accumulator-value",
+          feedback: `Don't forget total started at ${start} before the loop!`,
+        },
+      ]),
+      hint_principle: "In Python, for i in range(n) iterates exactly n times (i = 0, 1, ..., n − 1). Use a trace table!",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 42. KS3 Computing (Year 8 & 9): Spreadsheets & Python Zero-Based List Indexing
+   */
+  "cs-spreadsheet-and-lists": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty <= 2) {
+      const a1 = randInt(rng, 4, 12);
+      const a2 = randInt(rng, 5, 14);
+      const a3 = randInt(rng, 3, 11);
+      const sum = a1 + a2 + a3;
+      const mult = randInt(rng, 2, 4);
+      const expected = difficulty === 1 ? sum : sum * mult;
+      const formula =
+        difficulty === 1 ? "=SUM(A1:A3)" : `=SUM(A1:A3) * ${mult}`;
+
+      return {
+        id: `tpl-cs-sheet-${seed}`,
+        primary_skill_slug: "spreadsheet-modelling-and-conditional-functions",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Evaluate",
+        mark_value: 2,
+        template_id: "cs-spreadsheet-and-lists",
+        template_params_json: { a1, a2, a3, mult, expected, seed },
+        prompt_markdown: `In a spreadsheet, A1 = ${a1}, A2 = ${a2}, and A3 = ${a3}. What value is displayed by the formula ${formula}?`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `A1:A3 is a contiguous range including A1, A2, and A3: ${a1} + ${a2} + ${a3} = ${sum}.`,
+            expected_expression: String(sum),
+            flawed_explanation: `Add only the endpoints A1 and A3: ${a1} + ${a3} = ${a1 + a3}.`,
+            is_flawed_step: true,
+            mistake_reason: "A colon (A1:A3) means ALL cells from A1 THROUGH A3, including A2!",
+          },
+          {
+            step_number: 2,
+            explanation:
+              difficulty === 1
+                ? `SUM(A1:A3) = ${sum}.`
+                : `Multiply by ${mult}: ${sum} × ${mult} = ${expected}.`,
+            expected_expression: String(expected),
+            flawed_explanation: `Result = ${
+              difficulty === 1 ? a1 + a3 : (a1 + a3) * mult
+            }.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(expected), [
+          {
+            latex: String(difficulty === 1 ? a1 + a3 : (a1 + a3) * mult),
+            misconception_tag: "ignored-middle-cells-in-range",
+            feedback: "The range A1:A3 includes EVERY cell between A1 and A3 (A1, A2, and A3)!",
+          },
+          {
+            latex: String(difficulty === 1 ? a1 * a2 * a3 : a1 + a2 + a3 * mult),
+            misconception_tag: "spreadsheet-bidmas-or-function-error",
+            feedback: "Evaluate =SUM(A1:A3) first, then apply any operation outside it.",
+          },
+          {
+            latex: String(expected + 2),
+            misconception_tag: "arithmetic-slip",
+            feedback: "Check your addition carefully.",
+          },
+        ]),
+        hint_principle: "In spreadsheets, A1:A3 includes every cell from A1 to A3 inclusive; SUM adds them all.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3 (Year 9): Zero-based Python list indexing!
+    const nums = [
+      randInt(rng, 10, 19),
+      randInt(rng, 20, 29),
+      randInt(rng, 30, 39),
+      randInt(rng, 40, 49),
+    ];
+    const idx = pick(rng, [1, 2, 3]);
+    const expected = nums[idx];
+    const oneBasedTrap = nums[idx - 1];
+
+    return {
+      id: `tpl-cs-list-${seed}`,
+      primary_skill_slug: "python-functions-lists-and-2d-linear-search",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "State",
+      mark_value: 1,
+      template_id: "cs-spreadsheet-and-lists",
+      template_params_json: { nums, idx, expected, seed },
+      prompt_markdown: `Given the Python list scores = [${nums.join(", ")}], what number is returned by scores[${idx}]?`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Python lists are ZERO-indexed: index 0 is ${nums[0]}, index 1 is ${nums[1]}, index 2 is ${nums[2]}, index 3 is ${nums[3]}.`,
+          expected_expression: null,
+          flawed_explanation: `Start counting at 1: item ${idx} is ${oneBasedTrap}.`,
+          is_flawed_step: true,
+          mistake_reason: "Python list indices ALWAYS start at 0, not 1!",
+        },
+        {
+          step_number: 2,
+          explanation: `Therefore scores[${idx}] = ${expected}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `scores[${idx}] = ${oneBasedTrap}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(oneBasedTrap),
+          misconception_tag: "used-one-based-list-indexing",
+          feedback: "Python lists start at index 0! Count 0, 1, 2, 3 from the left.",
+        },
+        {
+          latex: String(nums[0]),
+          misconception_tag: "picked-first-element",
+          feedback: `${nums[0]} is at scores[0], not scores[${idx}].`,
+        },
+        {
+          latex: String(nums.length),
+          misconception_tag: "returned-list-length-instead-of-element",
+          feedback: `${nums.length} is len(scores), not the element at index ${idx}.`,
+        },
+      ]),
+      hint_principle: "Python list indexing is 0-based: the first item is index 0, the second is index 1, etc.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
 };
 
 export function generateFromTemplate(

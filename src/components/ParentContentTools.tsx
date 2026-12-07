@@ -26,6 +26,9 @@ interface Props {
 
 export function ParentContentTools({ topics }: Props) {
   const [subTab, setSubTab] = useState<"bank" | "importer">("bank");
+  const [bankSubject, setBankSubject] = useState<
+    "ks3-maths" | "ks3-science" | "ks3-computing"
+  >("ks3-maths");
   const [yearFilter, setYearFilter] = useState<"ALL" | 7 | 8 | 9>("ALL");
   const [previewTier, setPreviewTier] = useState<DifficultyTier>(2);
   const [previewQuestion, setPreviewQuestion] =
@@ -38,13 +41,13 @@ export function ParentContentTools({ topics }: Props) {
   const [diffReport, setDiffReport] = useState<SyllabusDiffReport | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
 
-  const mathsTopics = useMemo(
+  const bankTopics = useMemo(
     () =>
       topics
-        .filter((t) => t.subject_slug === "ks3-maths" && Boolean(t.template_id))
+        .filter((t) => t.subject_slug === bankSubject && Boolean(t.template_id))
         .filter((t) => yearFilter === "ALL" || t.year_group === yearFilter)
         .sort((a, b) => a.year_group - b.year_group || a.order_index - b.order_index),
-    [topics, yearFilter]
+    [topics, bankSubject, yearFilter]
   );
 
   async function inspectTemplate(topic: DemoTopic) {
@@ -158,7 +161,7 @@ export function ParentContentTools({ topics }: Props) {
             }`}
           >
             <Database className="h-3.5 w-3.5" />
-            Template Bank ({topics.filter((t) => t.subject_slug === "ks3-maths" && Boolean(t.template_id)).length})
+            Template Bank ({topics.filter((t) => Boolean(t.template_id)).length})
           </button>
           <button
             type="button"
@@ -179,6 +182,28 @@ export function ParentContentTools({ topics }: Props) {
         <div className="grid gap-4 lg:grid-cols-2">
           {/* Left: Filterable Template List */}
           <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              {(
+                [
+                  { slug: "ks3-maths", label: "Maths" },
+                  { slug: "ks3-science", label: "Science" },
+                  { slug: "ks3-computing", label: "Computing" },
+                ] as const
+              ).map((s) => (
+                <button
+                  key={s.slug}
+                  type="button"
+                  onClick={() => setBankSubject(s.slug)}
+                  className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                    bankSubject === s.slug
+                      ? "bg-indigo-600 text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-1">
                 {(["ALL", 7, 8, 9] as const).map((y) => (
@@ -216,7 +241,7 @@ export function ParentContentTools({ topics }: Props) {
             </div>
 
             <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
-              {mathsTopics.map((topic) => (
+              {bankTopics.map((topic) => (
                 <div
                   key={topic.id}
                   className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs"

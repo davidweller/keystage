@@ -120,6 +120,13 @@ export function KeystageApp({
   const [onboardingCompleted, setOnboardingCompleted] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showDigestPreview, setShowDigestPreview] = useState(false);
+  const [practiceSubjectFilter, setPracticeSubjectFilter] = useState<
+    "all" | "ks3-maths" | "ks3-science" | "ks3-computing"
+  >("all");
+  const [practiceYearFilter, setPracticeYearFilter] = useState<
+    "all" | 7 | 8 | 9
+  >("all");
+  const [monthlyAiCapGbp, setMonthlyAiCapGbp] = useState<5 | 10 | 15 | 25>(10);
   const [hydratedFromStorage, setHydratedFromStorage] = useState(false);
 
   // Hydrate demo progress from localStorage after mount (SSR-safe)
@@ -807,11 +814,59 @@ export function KeystageApp({
             <aside className="space-y-4">
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Live Maths &amp; Science Topics ({topics.filter((t) => Boolean(t.template_id)).length})
+                  Live Practice Topics ({topics.filter((t) => Boolean(t.template_id)).length})
                 </h3>
-                <div className="mt-2 max-h-80 space-y-1.5 overflow-y-auto pr-1">
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {(
+                    [
+                      { id: "all", label: "All" },
+                      { id: "ks3-maths", label: "Maths" },
+                      { id: "ks3-science", label: "Science" },
+                      { id: "ks3-computing", label: "CS" },
+                    ] as const
+                  ).map((sub) => (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => setPracticeSubjectFilter(sub.id)}
+                      className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold transition ${
+                        practiceSubjectFilter === sub.id
+                          ? "bg-indigo-600 text-white"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                  <span className="mx-0.5 text-slate-300">|</span>
+                  {(["all", 7, 8, 9] as const).map((yr) => (
+                    <button
+                      key={String(yr)}
+                      type="button"
+                      onClick={() => setPracticeYearFilter(yr)}
+                      className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold transition ${
+                        practiceYearFilter === yr
+                          ? "bg-slate-900 text-white"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      {yr === "all" ? "Y7–9" : `Y${yr}`}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-2.5 max-h-80 space-y-1.5 overflow-y-auto pr-1">
                   {topics
                     .filter((t) => Boolean(t.template_id))
+                    .filter(
+                      (t) =>
+                        practiceSubjectFilter === "all" ||
+                        t.subject_slug === practiceSubjectFilter
+                    )
+                    .filter(
+                      (t) =>
+                        practiceYearFilter === "all" ||
+                        t.year_group === practiceYearFilter
+                    )
                     .map((t) => (
                       <button
                         key={t.id}
@@ -1208,7 +1263,24 @@ export function KeystageApp({
                   </p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <div className="flex items-center gap-1.5 rounded-xl bg-slate-50 px-2.5 py-1.5 ring-1 ring-slate-200">
+                  <span className="font-semibold text-slate-600">Monthly Cap:</span>
+                  {([5, 10, 15, 25] as const).map((cap) => (
+                    <button
+                      key={cap}
+                      type="button"
+                      onClick={() => setMonthlyAiCapGbp(cap)}
+                      className={`rounded-lg px-2 py-0.5 font-mono font-bold transition ${
+                        monthlyAiCapGbp === cap
+                          ? "bg-indigo-600 text-white"
+                          : "bg-white text-slate-600 hover:bg-slate-100"
+                      }`}
+                    >
+                      £{cap}
+                    </button>
+                  ))}
+                </div>
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold ${
                     aiConfigured

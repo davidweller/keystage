@@ -1,6 +1,6 @@
 # Keystage — KS3 Smart Revision PWA
 
-Evidence-based KS3 revision PWA (Years 7–9) combining **modality-weighted FSRS spaced repetition** (`ts-fsrs`), an interactive **Starlight Constellation multi-year skill tree**, deterministic **Maths & Science grading** (`@cortex-js/compute-engine` + SI unit normalisation), **30 auto-verified TypeScript question generators**, **Phase 2 multi-subject interactive labs**, and **respectful parent oversight**.
+Evidence-based KS3 revision PWA (Years 7–9) combining **modality-weighted FSRS spaced repetition** (`ts-fsrs`), an interactive **Starlight Constellation multi-year skill tree**, deterministic **Maths, Science & Computing grading** (`@cortex-js/compute-engine` + SI unit normalisation), **42 auto-verified TypeScript question generators**, **Phase 2 multi-subject interactive labs**, and **respectful parent oversight**.
 
 See [Keystage PRD.md](./Keystage%20PRD.md) (Draft v0.3) for full product and learning-science specifications.
 
@@ -9,8 +9,8 @@ See [Keystage PRD.md](./Keystage%20PRD.md) (Draft v0.3) for full product and lea
 * **Interactive Multi-Subject Skill Tree (7 KS3 Subjects, 119 Topics):**
   * Starlight Constellation SVG view (with 3 sky themes, responsive horizontal/vertical layout, strand filters, and prerequisite/dependent/confusable beam highlighting) plus a List/Audit view.
   * Year 7 *Unverified* nodes (auto-verified via implicit prerequisite credit), Year 8 active nodes, Year 9 *Fog of War* with *"We did this in class"* unlock, **Guided Smart FSRS Daily Queue**, and **Holiday Mode**.
-* **40 Live Verified Topics (31/31 KS3 Maths + 9 KS3 Science):**
-  * 30 seeded, unit-tested TypeScript question generators across difficulty tiers 1–3, all verified via the Automated Verification Gate (Zod + Compute Engine self-check + non-equivalent misconception distractors).
+* **56 Live Verified Topics (31/31 KS3 Maths + 17/31 KS3 Science + 8/15 KS3 Computing):**
+  * 42 seeded, unit-tested TypeScript question generators across difficulty tiers 1–3, all verified via the Automated Verification Gate (Zod + Compute Engine self-check + non-equivalent misconception distractors).
   * Practice Arena with **Free Response**, **Multiple Choice**, **Spot the Mistake**, **Faded Examples**, **Paper Mode Self-Check**, 2-step progressive hints, curated per-mode touch keypad, DEG-mode **Scientific Calculator**, and private local `<canvas>` scratchpad (with optional on-demand Vision working check & transcription confirmation).
 * **Games, Diagnostics & Multi-Subject Labs:**
   * Unassisted **Test Out** diagnostic (3 medium-to-hard questions → 12-day FSRS verification window).

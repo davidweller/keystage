@@ -31,7 +31,9 @@
       "strand": "Web, AI & Digital Literacy",
       "recap_markdown": "Understand desktop apps vs web apps, **local vs cloud storage**, clean folder hierarchies, digital collaboration & etiquette (Teams, Outlook, OneNote), and designing clear, audience-tailored presentations.",
       "prerequisite_slugs": [],
-      "confusable_with_slugs": ["y9-cs-it-skills-for-life"],
+      "confusable_with_slugs": [
+        "y9-cs-it-skills-for-life"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -46,8 +48,12 @@
           "slug": "cloud-organisation-and-presentations",
           "description": "Manage local/cloud files, apply professional digital communication etiquette, and build audience-focused presentations.",
           "difficulty_band": "foundation",
-          "depends_on_principle_slugs": ["local-vs-cloud-storage"],
-          "misconception_tags": ["overcrowded-slides-with-walls-of-text"]
+          "depends_on_principle_slugs": [
+            "local-vs-cloud-storage"
+          ],
+          "misconception_tags": [
+            "overcrowded-slides-with-walls-of-text"
+          ]
         }
       ]
     },
@@ -59,8 +65,12 @@
       "order_index": 2,
       "strand": "Computer Systems & Networks",
       "recap_markdown": "Classify input, output, processing, and storage devices. Trace the **Fetch–Decode–Execute (FDE) cycle** using the **Control Unit (CU), ALU, primary memory, and buses**. Compare **magnetic, optical, and solid-state** storage and understand the role of the **Operating System**.",
-      "prerequisite_slugs": ["y7-cs-systems-communication"],
-      "confusable_with_slugs": ["y9-cs-how-computers-work"],
+      "prerequisite_slugs": [
+        "y7-cs-systems-communication"
+      ],
+      "confusable_with_slugs": [
+        "y9-cs-how-computers-work"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -75,8 +85,13 @@
           "slug": "explain-hardware-fde-and-storage",
           "description": "Classify hardware, sequence the FDE cycle, and justify magnetic/optical/SSD storage choices for given scenarios.",
           "difficulty_band": "core",
-          "depends_on_principle_slugs": ["fde-cycle-and-storage-types"],
-          "misconception_tags": ["confused-ram-with-secondary-storage"]
+          "depends_on_principle_slugs": [
+            "fde-cycle-and-storage-types"
+          ],
+          "misconception_tags": [
+            "confused-ram-with-secondary-storage"
+          ],
+          "template_id": "cs-bitmap-storage"
         }
       ]
     },
@@ -89,7 +104,9 @@
       "strand": "Algorithms & Programming",
       "recap_markdown": "Write your first **Python** programs in IDLE using **Turtle** graphics: sequences of instructions, coordinate positioning, **loops** to eliminate repetition, and clean **indentation, whitespace, and comments**.",
       "prerequisite_slugs": [],
-      "confusable_with_slugs": ["y8-cs-python-loops-turtle"],
+      "confusable_with_slugs": [
+        "y8-cs-python-loops-turtle"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -104,8 +121,14 @@
           "slug": "python-turtle-sequences-and-loops",
           "description": "Plan, code, comment, and debug Python Turtle programs using coordinates and loops to draw geometric patterns.",
           "difficulty_band": "core",
-          "depends_on_principle_slugs": ["loops-for-efficiency-and-indentation"],
-          "misconception_tags": ["used-interior-angle-instead-of-exterior-turn-angle", "indentation-error"]
+          "depends_on_principle_slugs": [
+            "loops-for-efficiency-and-indentation"
+          ],
+          "misconception_tags": [
+            "used-interior-angle-instead-of-exterior-turn-angle",
+            "indentation-error"
+          ],
+          "template_id": "cs-python-loop-trace"
         }
       ]
     },
@@ -117,8 +140,12 @@
       "order_index": 4,
       "strand": "Web, AI & Digital Literacy",
       "recap_markdown": "**HTML** defines structure and content (headings, paragraphs, images, lists, hyperlinks, `div`s); external **CSS stylesheets** control presentation consistently across pages via selectors and classes. Use **CSS Flexbox** for responsive layouts and intuitive navigation.",
-      "prerequisite_slugs": ["y7-cs-systems-communication"],
-      "confusable_with_slugs": ["y8-cs-networks"],
+      "prerequisite_slugs": [
+        "y7-cs-systems-communication"
+      ],
+      "confusable_with_slugs": [
+        "y8-cs-networks"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -133,8 +160,13 @@
           "slug": "build-multipage-html-css-flexbox-site",
           "description": "Build organised multi-page websites using semantic HTML, external CSS classes, Flexbox layouts, and optimised assets.",
           "difficulty_band": "core",
-          "depends_on_principle_slugs": ["html-css-separation-and-flexbox"],
-          "misconception_tags": ["broken-relative-file-paths", "unclosed-html-tags"]
+          "depends_on_principle_slugs": [
+            "html-css-separation-and-flexbox"
+          ],
+          "misconception_tags": [
+            "broken-relative-file-paths",
+            "unclosed-html-tags"
+          ]
         }
       ]
     },
@@ -146,8 +178,12 @@
       "order_index": 5,
       "strand": "Data & Representation",
       "recap_markdown": "Transistors switch on/off (1/0). Master units (**bit, nibble, byte, KB–TB**), **denary ↔ binary ↔ hexadecimal** conversions, **binary addition**, **ASCII** characters, **RGB pixel images**, and **sound sampling** (frequency & amplitude).",
-      "prerequisite_slugs": ["y7-cs-devices-systems"],
-      "confusable_with_slugs": ["y8-cs-spreadsheets"],
+      "prerequisite_slugs": [
+        "y7-cs-devices-systems"
+      ],
+      "confusable_with_slugs": [
+        "y8-cs-spreadsheets"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -162,8 +198,14 @@
           "slug": "binary-hex-addition-and-media-encoding",
           "description": "Convert between denary/binary/hex, perform binary addition with carries, and explain ASCII, RGB pixels, and sound sampling.",
           "difficulty_band": "core",
-          "depends_on_principle_slugs": ["why-hexadecimal-and-binary-units"],
-          "misconception_tags": ["forgot-carry-bit-in-binary-addition", "confused-bit-and-byte-factor-of-8"]
+          "depends_on_principle_slugs": [
+            "why-hexadecimal-and-binary-units"
+          ],
+          "misconception_tags": [
+            "forgot-carry-bit-in-binary-addition",
+            "confused-bit-and-byte-factor-of-8"
+          ],
+          "template_id": "cs-binary-denary"
         }
       ]
     },
@@ -175,8 +217,12 @@
       "order_index": 6,
       "strand": "Algorithms & Programming",
       "recap_markdown": "Design algorithms with **flowcharts** before coding. Combine `input()`, **variables**, **casting** (`int()`, `float()`), **f-strings**, and selection (`if` / `elif` / `else`, plus **nested conditionals**) to solve unseen problems.",
-      "prerequisite_slugs": ["y7-cs-programming-turtle"],
-      "confusable_with_slugs": ["y8-cs-python-loops-turtle"],
+      "prerequisite_slugs": [
+        "y7-cs-programming-turtle"
+      ],
+      "confusable_with_slugs": [
+        "y8-cs-python-loops-turtle"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -191,8 +237,14 @@
           "slug": "python-selection-and-flowcharts",
           "description": "Design flowcharts and write Python programs using casting, f-strings, and nested if/elif/else selection.",
           "difficulty_band": "core",
-          "depends_on_principle_slugs": ["casting-and-if-elif-else"],
-          "misconception_tags": ["used-single-equals-for-comparison", "forgot-int-cast-on-input"]
+          "depends_on_principle_slugs": [
+            "casting-and-if-elif-else"
+          ],
+          "misconception_tags": [
+            "used-single-equals-for-comparison",
+            "forgot-int-cast-on-input"
+          ],
+          "template_id": "cs-python-selection-trace"
         }
       ]
     },
@@ -204,8 +256,13 @@
       "order_index": 7,
       "strand": "Computer Systems & Networks",
       "recap_markdown": "Compare **LANs vs WANs**, networking hardware (**switches, routers, servers, WAPs**), and **topologies**. Distinguish the **Internet** (infrastructure) from the **World Wide Web** (webpages/HTTP), and trace **DNS** lookup (domain → IP address) and **packet** routing.",
-      "prerequisite_slugs": ["y7-cs-devices-systems", "y7-cs-web-development"],
-      "confusable_with_slugs": ["y8-cs-threats-security"],
+      "prerequisite_slugs": [
+        "y7-cs-devices-systems",
+        "y7-cs-web-development"
+      ],
+      "confusable_with_slugs": [
+        "y8-cs-threats-security"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -220,8 +277,13 @@
           "slug": "network-diagrams-hardware-and-packet-routing",
           "description": "Compare LAN/WAN/topologies, justify switches vs routers, and trace URL/DNS/packet journeys.",
           "difficulty_band": "core",
-          "depends_on_principle_slugs": ["internet-vs-www-and-dns"],
-          "misconception_tags": ["treated-internet-and-www-as-identical", "confused-switch-and-router"]
+          "depends_on_principle_slugs": [
+            "internet-vs-www-and-dns"
+          ],
+          "misconception_tags": [
+            "treated-internet-and-www-as-identical",
+            "confused-switch-and-router"
+          ]
         }
       ]
     },
@@ -233,8 +295,12 @@
       "order_index": 8,
       "strand": "Data & Representation",
       "recap_markdown": "Use dynamic **cell references** rather than hardcoded numbers so models recalculate automatically. Apply `SUM`, `AVERAGE`, `MAX`, `MIN`, `MODE.SNGL`, `IF`, **nested `IF`**, `COUNTIF`, **Goal Seek** what-if modelling, and appropriate charts.",
-      "prerequisite_slugs": ["y7-cs-systems-communication"],
-      "confusable_with_slugs": ["y8-cs-binary-data-representation"],
+      "prerequisite_slugs": [
+        "y7-cs-systems-communication"
+      ],
+      "confusable_with_slugs": [
+        "y8-cs-binary-data-representation"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -249,8 +315,14 @@
           "slug": "spreadsheet-modelling-and-conditional-functions",
           "description": "Build dynamic spreadsheet models using conditional/statistical functions, Goal Seek, and trend charts.",
           "difficulty_band": "core",
-          "depends_on_principle_slugs": ["dynamic-formulae-and-goal-seek"],
-          "misconception_tags": ["hardcoded-numbers-in-formulae", "missing-leading-equals-sign"]
+          "depends_on_principle_slugs": [
+            "dynamic-formulae-and-goal-seek"
+          ],
+          "misconception_tags": [
+            "hardcoded-numbers-in-formulae",
+            "missing-leading-equals-sign"
+          ],
+          "template_id": "cs-spreadsheet-and-lists"
         }
       ]
     },
@@ -262,8 +334,12 @@
       "order_index": 9,
       "strand": "Computer Systems & Networks",
       "recap_markdown": "Classify **malware** (viruses, worms, trojans, ransomware), **social engineering**, hacking techniques (**keylogging, MitM, DNS spoofing, brute force**), **DoS vs DDoS**, layered defences (firewalls, anti-malware, strong passwords), and modern AI risks (**prompt injection**).",
-      "prerequisite_slugs": ["y8-cs-networks"],
-      "confusable_with_slugs": ["y8-cs-networks"],
+      "prerequisite_slugs": [
+        "y8-cs-networks"
+      ],
+      "confusable_with_slugs": [
+        "y8-cs-networks"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -278,8 +354,13 @@
           "slug": "analyse-cybersecurity-threats-and-defences",
           "description": "Identify malware, network, social engineering, and AI prompt-injection threats in scenarios and recommend layered defences.",
           "difficulty_band": "core",
-          "depends_on_principle_slugs": ["malware-dos-and-prompt-injection"],
-          "misconception_tags": ["confused-worm-with-trojan", "thought-antivirus-stops-social-engineering"]
+          "depends_on_principle_slugs": [
+            "malware-dos-and-prompt-injection"
+          ],
+          "misconception_tags": [
+            "confused-worm-with-trojan",
+            "thought-antivirus-stops-social-engineering"
+          ]
         }
       ]
     },
@@ -291,8 +372,13 @@
       "order_index": 10,
       "strand": "Algorithms & Programming",
       "recap_markdown": "Choose the right **iteration** structure: count-controlled `for i in range(start, stop, step)` (remember `stop` is **exclusive**!) vs condition-controlled `while` and `while True` input-validation loops. Apply loops to sequences and optimised Turtle graphics.",
-      "prerequisite_slugs": ["y7-cs-programming-turtle", "y8-cs-python-selection"],
-      "confusable_with_slugs": ["y8-cs-python-selection"],
+      "prerequisite_slugs": [
+        "y7-cs-programming-turtle",
+        "y8-cs-python-selection"
+      ],
+      "confusable_with_slugs": [
+        "y8-cs-python-selection"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -307,8 +393,14 @@
           "slug": "python-for-while-validation-and-tracing",
           "description": "Write and trace for/range loops, conditional while validation loops, and optimised Turtle graphics.",
           "difficulty_band": "core",
-          "depends_on_principle_slugs": ["for-vs-while-and-range-stop"],
-          "misconception_tags": ["off-by-one-error-on-range-stop", "infinite-while-loop"]
+          "depends_on_principle_slugs": [
+            "for-vs-while-and-range-stop"
+          ],
+          "misconception_tags": [
+            "off-by-one-error-on-range-stop",
+            "infinite-while-loop"
+          ],
+          "template_id": "cs-python-loop-trace"
         }
       ]
     },
@@ -320,8 +412,12 @@
       "order_index": 11,
       "strand": "Algorithms & Programming",
       "recap_markdown": "Consolidate selection and loops, decompose code into reusable **subprograms / functions**, manipulate zero-indexed **1D and 2D lists** (`append`, indexing, iteration), and implement a **linear search** across a 2D list.",
-      "prerequisite_slugs": ["y8-cs-python-loops-turtle"],
-      "confusable_with_slugs": ["y9-cs-python-rpg-game"],
+      "prerequisite_slugs": [
+        "y8-cs-python-loops-turtle"
+      ],
+      "confusable_with_slugs": [
+        "y9-cs-python-rpg-game"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -336,8 +432,14 @@
           "slug": "python-functions-lists-and-2d-linear-search",
           "description": "Write modular Python programs combining functions, loops, 1D/2D lists, and linear search algorithms.",
           "difficulty_band": "extension",
-          "depends_on_principle_slugs": ["subprograms-and-2d-list-indexing"],
-          "misconception_tags": ["1-based-list-indexing-error", "defined-function-without-calling-it"]
+          "depends_on_principle_slugs": [
+            "subprograms-and-2d-list-indexing"
+          ],
+          "misconception_tags": [
+            "1-based-list-indexing-error",
+            "defined-function-without-calling-it"
+          ],
+          "template_id": "cs-spreadsheet-and-lists"
         }
       ]
     },
@@ -349,8 +451,13 @@
       "order_index": 12,
       "strand": "Computer Systems & Networks",
       "recap_markdown": "Deepen hardware architecture: **motherboard, BIOS & boot process**, **CPU performance** (clock speed, cores, RAM), volatile vs non-volatile storage, **peripherals & drivers** (USB/Bluetooth), **OS resource management**, and **open-source (Linux) vs proprietary software**.",
-      "prerequisite_slugs": ["y7-cs-devices-systems", "y8-cs-binary-data-representation"],
-      "confusable_with_slugs": ["y7-cs-devices-systems"],
+      "prerequisite_slugs": [
+        "y7-cs-devices-systems",
+        "y8-cs-binary-data-representation"
+      ],
+      "confusable_with_slugs": [
+        "y7-cs-devices-systems"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -365,8 +472,13 @@
           "slug": "justify-hardware-specs-os-and-licensing",
           "description": "Explain boot/FDE/OS interactions, recommend hardware specs for use cases, and evaluate open-source vs proprietary software.",
           "difficulty_band": "extension",
-          "depends_on_principle_slugs": ["cpu-performance-and-open-source"],
-          "misconception_tags": ["thought-more-cores-always-doubles-single-task-speed"]
+          "depends_on_principle_slugs": [
+            "cpu-performance-and-open-source"
+          ],
+          "misconception_tags": [
+            "thought-more-cores-always-doubles-single-task-speed"
+          ],
+          "template_id": "cs-bitmap-storage"
         }
       ]
     },
@@ -378,8 +490,12 @@
       "order_index": 13,
       "strand": "Web, AI & Digital Literacy",
       "recap_markdown": "Distinguish rule-based programs, **Machine Learning**, **narrow AI**, **Large Language Models (LLMs)**, **AI agents**, and **AGI**. Evaluate the **Turing Test**, AI-assisted software development, **deepfakes / misinformation / 'AI slop'**, and environmental & ethical impacts.",
-      "prerequisite_slugs": ["y8-cs-threats-security"],
-      "confusable_with_slugs": ["y8-cs-threats-security"],
+      "prerequisite_slugs": [
+        "y8-cs-threats-security"
+      ],
+      "confusable_with_slugs": [
+        "y8-cs-threats-security"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -394,8 +510,12 @@
           "slug": "evaluate-ai-systems-misinformation-and-ethics",
           "description": "Classify AI/ML/LLM/agent systems, assess reliability & misinformation, and construct balanced ethical/societal arguments.",
           "difficulty_band": "extension",
-          "depends_on_principle_slugs": ["narrow-ai-llms-vs-agi"],
-          "misconception_tags": ["thought-llms-verify-facts-like-a-database"]
+          "depends_on_principle_slugs": [
+            "narrow-ai-llms-vs-agi"
+          ],
+          "misconception_tags": [
+            "thought-llms-verify-facts-like-a-database"
+          ]
         }
       ]
     },
@@ -407,8 +527,13 @@
       "order_index": 14,
       "strand": "Web, AI & Digital Literacy",
       "recap_markdown": "Integrate **Word, PowerPoint, and Outlook** to plan, design, and deliver a cohesive multi-channel promotional campaign (e.g. a TGGS school event) with consistent branding, audience tailoring, and clean file management.",
-      "prerequisite_slugs": ["y7-cs-systems-communication", "y8-cs-spreadsheets"],
-      "confusable_with_slugs": ["y7-cs-systems-communication"],
+      "prerequisite_slugs": [
+        "y7-cs-systems-communication",
+        "y8-cs-spreadsheets"
+      ],
+      "confusable_with_slugs": [
+        "y7-cs-systems-communication"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -423,8 +548,12 @@
           "slug": "produce-cohesive-promotional-suite",
           "description": "Plan, integrate, and refine cohesive professional documents across Word, PowerPoint, and Outlook.",
           "difficulty_band": "core",
-          "depends_on_principle_slugs": ["cohesive-multi-app-communication"],
-          "misconception_tags": ["inconsistent-styling-across-deliverables"]
+          "depends_on_principle_slugs": [
+            "cohesive-multi-app-communication"
+          ],
+          "misconception_tags": [
+            "inconsistent-styling-across-deliverables"
+          ]
         }
       ]
     },
@@ -436,8 +565,12 @@
       "order_index": 15,
       "strand": "Algorithms & Programming",
       "recap_markdown": "Apply **decomposition** to design, build, test, and debug a complete multi-level text-based **Python RPG game**, structuring locations/levels as linked **subprograms** and managing player state/inventory with **variables, lists, selection, and loops**.",
-      "prerequisite_slugs": ["y9-cs-python-functions-lists"],
-      "confusable_with_slugs": ["y9-cs-python-functions-lists"],
+      "prerequisite_slugs": [
+        "y9-cs-python-functions-lists"
+      ],
+      "confusable_with_slugs": [
+        "y9-cs-python-functions-lists"
+      ],
       "reference_materials": [],
       "principles": [
         {
@@ -452,8 +585,12 @@
           "slug": "design-code-and-debug-python-rpg",
           "description": "Decompose, implement, test, and refine an interactive multi-subprogram Python RPG game.",
           "difficulty_band": "extension",
-          "depends_on_principle_slugs": ["decomposition-in-software-projects"],
-          "misconception_tags": ["coded-entire-game-in-one-giant-untested-block"]
+          "depends_on_principle_slugs": [
+            "decomposition-in-software-projects"
+          ],
+          "misconception_tags": [
+            "coded-entire-game-in-one-giant-untested-block"
+          ]
         }
       ]
     }
