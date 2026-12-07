@@ -123,12 +123,15 @@ export function extractUnit(rawInput: string): ExtractedQuantity {
   let s = rawInput.trim();
   if (!s) return { expressionLatex: "", unit: null, unitDef: null };
 
-  // Normalise LaTeX degree & text wrappers
+  // Normalise MathLive & LaTeX degree, percent, spacing & text wrappers
   s = s
+    .replace(/\\placeholder\{\}/g, "")
     .replace(/\^\{\\circ\}|\^\\circ|\\circ|\\degree/g, "°")
-    .replace(/\\text\{([^}]+)\}/g, "$1")
-    .replace(/\\mathrm\{([^}]+)\}/g, "$1")
-    .replace(/\\operatorname\{([^}]+)\}/g, "$1")
+    .replace(/\\%/g, "%")
+    .replace(/\\text\{([^}]+)\}/g, " $1 ")
+    .replace(/\\mathrm\{([^}]+)\}/g, " $1 ")
+    .replace(/\\operatorname\{([^}]+)\}/g, " $1 ")
+    .replace(/\\[,;:! ]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 

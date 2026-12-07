@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gradeAnswer } from "./grader";
+import { gradeAnswer, gradeChemicalEquation } from "./grader";
 
 describe("KS3 Compute Engine Maths & Science Grader", () => {
   it("grades numeric answers, strips variable assignment, and handles mixed numbers", () => {
@@ -205,5 +205,71 @@ describe("KS3 Compute Engine Maths & Science Grader", () => {
     expect(res.correct).toBe(false);
     expect(res.misconception_tag).toBe("confused-alternate-cointerior");
     expect(res.feedback).toContain("Alternate angles are equal");
+  });
+
+  it("handles MathLive-emitted LaTeX idioms (\\dfrac, \\left/\\right, \\text units, \\%)", () => {
+    expect(
+      gradeAnswer("\\dfrac{3}{4}", {
+        check_mode: "simplified_fraction",
+        expected_latex: "\\frac{3}{4}",
+      }).correct
+    ).toBe(true);
+
+    expect(
+      gradeAnswer("\\left(x+2\\right)\\left(x+3\\right)", {
+        check_mode: "factorised",
+        expected_latex: "(x+2)(x+3)",
+      }).correct
+    ).toBe(true);
+
+    expect(
+      gradeAnswer("1500\\text{ g}", {
+        check_mode: "numeric",
+        expected_latex: "1.5",
+        unit: "kg",
+        require_unit: true,
+      }).correct
+    ).toBe(true);
+
+    expect(
+      gradeAnswer("65^{\\circ}", {
+        check_mode: "numeric",
+        expected_latex: "65",
+        unit: "°",
+        require_unit: true,
+      }).correct
+    ).toBe(true);
+
+    expect(
+      gradeAnswer("50\\%", {
+        check_mode: "numeric",
+        expected_latex: "50",
+        unit: "%",
+      }).correct
+    ).toBe(true);
+  });
+
+  it("grades mhchem chemical equations deterministically and detects unbalanced stoichiometry", () => {
+    // Reordered reactants in mhchem syntax
+    const balanced = gradeChemicalEquation(
+      "\\ce{O2 + 2Mg -> 2MgO}",
+      "\\ce{2Mg + O2 -> 2MgO}"
+    );
+    expect(balanced.correct).toBe(true);
+
+    // Subscript LaTeX syntax with \rightarrow
+    const latexBalanced = gradeChemicalEquation(
+      "2Mg + O_2 \\rightarrow 2MgO",
+      "2Mg + O2 -> 2MgO"
+    );
+    expect(latexBalanced.correct).toBe(true);
+
+    // Right species, unbalanced stoichiometry
+    const unbalanced = gradeChemicalEquation(
+      "\\ce{Mg + O2 -> MgO}",
+      "\\ce{2Mg + O2 -> 2MgO}"
+    );
+    expect(unbalanced.correct).toBe(false);
+    expect(unbalanced.misconception_tag).toBe("unbalanced-chemical-equation");
   });
 });

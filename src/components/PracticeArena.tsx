@@ -28,6 +28,7 @@ import { GeometryDiagram } from "./GeometryDiagram";
 import { ScratchpadCanvas } from "./ScratchpadCanvas";
 import { ScientificCalculator } from "./ScientificCalculator";
 import { MathKeypad } from "./MathKeypad";
+import { MathLiveInput, type MathLiveInputHandle } from "./MathLiveInput";
 import { deterministicShuffle, formatMathDisplay } from "@/lib/math/display";
 
 type PracticeMode =
@@ -99,8 +100,9 @@ export function PracticeArena({
   const [selectedMcqLatex, setSelectedMcqLatex] = useState<string | null>(null);
   const [reportedBanner, setReportedBanner] = useState(false);
   const [flaggedBanner, setFlaggedBanner] = useState(false);
+  const [plainMathMode, setPlainMathMode] = useState(false);
   const startTimeRef = useRef<number>(Date.now());
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const mathInputRef = useRef<MathLiveInputHandle | null>(null);
 
   async function loadQuestion(seedOverride?: number) {
     setLoading(true);
@@ -148,13 +150,11 @@ export function PracticeArena({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [topic.id, initialMode]);
 
-  function insertMathSnippet(snippet: string) {
-    setAnswer((prev) => `${prev}${snippet}`);
-    inputRef.current?.focus();
+  function insertMathSnippet(latexSnippet: string, plainSnippet?: string) {
+    mathInputRef.current?.insert(latexSnippet, plainSnippet);
   }
 
-  async function handleCheckFreeResponse(e: React.FormEvent) {
-    e.preventDefault();
+  async function submitFreeResponse() {
     if (!question || !answer.trim()) return;
 
     const res = await fetch("/api/grade", {
@@ -207,6 +207,11 @@ export function PracticeArena({
           // Graceful deterministic fallback — no UI noise
         });
     }
+  }
+
+  async function handleCheckFreeResponse(e: React.FormEvent) {
+    e.preventDefault();
+    await submitFreeResponse();
   }
 
   function handleSpotMistakePick(stepNumber: number) {
@@ -501,8 +506,7 @@ export function PracticeArena({
               <div className="max-w-xs">
                 <ScientificCalculator
                   onInsertResult={(val) => {
-                    setAnswer(val);
-                    inputRef.current?.focus();
+                    mathInputRef.current?.setValue(val);
                   }}
                 />
               </div>
@@ -756,42 +760,43 @@ export function PracticeArena({
             {/* ANSWER INPUT FOR FREE RESPONSE & WORKED/FADED MODE */}
             {(mode === "free_response" || mode === "worked_example") && (
               <form onSubmit={handleCheckFreeResponse} className="space-y-3">
-                {/* Curated Per-Question-Type Touch Math Keypad */}
+                {/* Curated Per-Question-Type Touch Math Keypad + MathLive Palette */}
                 <MathKeypad
                   checkMode={question.answer_spec.check_mode}
+                  unitHint={question.answer_spec.unit}
+                  subjectSlug={topic.subject_slug}
+                  visualMathActive={!plainMathMode}
                   onInsert={insertMathSnippet}
-                  onBackspace={() => {
-                    setAnswer((prev) => prev.slice(0, -1));
-                    inputRef.current?.focus();
-                  }}
-                  onClear={() => {
-                    setAnswer("");
-                    inputRef.current?.focus();
-                  }}
+                  onBackspace={() => mathInputRef.current?.backspace()}
+                  onClear={() => mathInputRef.current?.clear()}
+                  onToggleVirtualKeyboard={() =>
+                    mathInputRef.current?.toggleVirtualKeyboard()
+                  }
+                  onTogglePlainMode={() => setPlainMathMode((p) => !p)}
                 />
 
                 <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    ref={inputRef}
-                    type="text"
+                  <MathLiveInput
+                    ref={mathInputRef}
                     value={answer}
-                    onChange={(e) => setAnswer(e.target.value)}
+                    onChange={setAnswer}
+                    onSubmit={submitFreeResponse}
+                    plainMode={plainMathMode}
                     placeholder={
                       question.answer_spec.check_mode === "factorised"
                         ? "e.g. 3(2x + 5) or (x + 2)(x + 3)"
                         : question.answer_spec.check_mode === "expanded"
-                          ? "e.g. x^2 + 5x + 6"
+                          ? "e.g. x² + 5x + 6"
                           : question.answer_spec.check_mode === "simplified_fraction"
                             ? "e.g. 3/4"
                             : question.answer_spec.check_mode === "standard_form"
-                              ? "e.g. 4.5 × 10^4"
+                              ? "e.g. 4.5 × 10⁴"
                               : question.answer_spec.check_mode === "ratio"
                                 ? "e.g. 2:3"
                                 : question.answer_spec.check_mode === "coordinate"
                                   ? "e.g. (5, -2)"
                                   : "Type your answer..."
                     }
-                    className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 font-mono text-base text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   />
                   <button
                     type="submit"

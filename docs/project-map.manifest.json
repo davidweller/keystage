@@ -381,20 +381,23 @@
       "track": "phase2",
       "prdSection": "§5.5, §7, §14.8",
       "weight": 8,
-      "status": "in_progress",
+      "status": "done",
       "dependsOn": ["practice-games", "ai-verification-gate"],
       "files": [
         "src/components/ScratchpadCanvas.tsx",
         "src/components/PracticeArena.tsx",
         "src/app/api/ai/check-working/route.ts",
-        "src/components/MathKeypad.tsx"
+        "src/components/MathKeypad.tsx",
+        "src/components/MathLiveInput.tsx",
+        "src/lib/math/grader.ts",
+        "src/lib/math/units.ts"
       ],
-      "notes": "On-demand canvas scratchpad & Paper-Mode camera/photo Vision working checks with student transcription confirmation are live! Remaining: full MathLive <math-field> (with mhchem) upgrade for iPad touch ergonomics.",
+      "notes": "Complete! On-demand canvas scratchpad & Paper-Mode camera/photo Vision working checks with student transcription confirmation, plus full MathLive <math-field> upgrade (with locally bundled offline KaTeX fonts in public/mathlive/fonts, mhchem chemical notation & deterministic equation balancing, curated per-mode touch keypad, and optional iPad Touch Palette).",
       "subtasks": [
         { "label": "On-demand canvas crop/PNG export -> Claude Vision /api/ai/check-working", "done": true },
         { "label": "Student transcription confirmation step before logging misconception", "done": true },
         { "label": "Camera/photo upload from Paper-Working Self-Check mode", "done": true },
-        { "label": "Upgrade text input + MathKeypad to full MathLive <math-field> (+ mhchem)", "done": false }
+        { "label": "Upgrade text input + MathKeypad to full MathLive <math-field> (+ mhchem)", "done": true }
       ]
     },
     {

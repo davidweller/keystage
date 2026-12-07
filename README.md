@@ -11,7 +11,7 @@ See [Keystage PRD.md](./Keystage%20PRD.md) (Draft v0.3) for full product and lea
   * Year 7 *Unverified* nodes (auto-verified via implicit prerequisite credit), Year 8 active nodes, Year 9 *Fog of War* with *"We did this in class"* unlock, **Guided Smart FSRS Daily Queue**, and **Holiday Mode**.
 * **77/77 (100%) Live Verified STEM Topics (31/31 KS3 Maths + 31/31 KS3 Science + 15/15 KS3 Computing):**
   * 55 seeded, unit-tested TypeScript question generators across difficulty tiers 1–3, all verified via the Automated Verification Gate (Zod + Compute Engine self-check + non-equivalent misconception distractors).
-  * Practice Arena with **Free Response**, **Multiple Choice**, **Spot the Mistake**, **Faded Examples**, **Paper Mode Self-Check** (with photo/camera upload & Vision transcription check), 2-step progressive hints, curated per-mode touch keypad, DEG-mode **Scientific Calculator**, and private local `<canvas>` scratchpad.
+  * Practice Arena with **Free Response** (visual **MathLive `<math-field>`** with offline bundled KaTeX fonts, `mhchem` chemical notation, curated per-mode touch keypad, and optional iPad Touch Palette), **Multiple Choice**, **Spot the Mistake**, **Faded Examples**, **Paper Mode Self-Check** (with photo/camera upload & Vision transcription check), 2-step progressive hints, DEG-mode **Scientific Calculator**, and private local `<canvas>` scratchpad.
 * **Games, Diagnostics & Multi-Subject Labs:**
   * Unassisted **Test Out** diagnostic (3 medium-to-hard questions → 12-day FSRS verification window).
   * **Mini-Quiz ("Practice for a Test")**, **5×5 Jeopardy Board**, and **Exam Countdown** (with post-test score vs FSRS forecast calibration) for Maths, Science, and Computing.

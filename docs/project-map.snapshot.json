@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:03:10.045Z",
+  "generatedAt": "2026-12-07T11:16:41.815Z",
   "project": {
     "name": "Keystage",
     "subtitle": "KS3 Smart Revision PWA — Living Project Map & Completion Tracker",
@@ -7,7 +7,7 @@
     "prdVersion": "Draft v0.3",
     "repoRoot": "E:/code/keystage"
   },
-  "overallProgress": 88,
+  "overallProgress": 89,
   "phases": [
     {
       "id": "pilot-v1",
@@ -27,10 +27,10 @@
       "shortName": "Phase 2",
       "tagline": "7-subject KS3 expansion, Science/Computing generators, interactive labs, rubrics & Vision checks",
       "color": "#38bdf8",
-      "progress": 95,
+      "progress": 100,
       "totalCount": 4,
-      "doneCount": 3,
-      "inProgressCount": 1,
+      "doneCount": 4,
+      "inProgressCount": 0,
       "plannedCount": 0
     },
     {
@@ -878,7 +878,7 @@
       "track": "phase2",
       "prdSection": "§5.5, §7, §14.8",
       "weight": 8,
-      "status": "in_progress",
+      "status": "done",
       "dependsOn": [
         "practice-games",
         "ai-verification-gate"
@@ -899,9 +899,21 @@
         {
           "path": "src/components/MathKeypad.tsx",
           "exists": true
+        },
+        {
+          "path": "src/components/MathLiveInput.tsx",
+          "exists": true
+        },
+        {
+          "path": "src/lib/math/grader.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/math/units.ts",
+          "exists": true
         }
       ],
-      "notes": "On-demand canvas scratchpad & Paper-Mode camera/photo Vision working checks with student transcription confirmation are live! Remaining: full MathLive <math-field> (with mhchem) upgrade for iPad touch ergonomics.",
+      "notes": "Complete! On-demand canvas scratchpad & Paper-Mode camera/photo Vision working checks with student transcription confirmation, plus full MathLive <math-field> upgrade (with locally bundled offline KaTeX fonts in public/mathlive/fonts, mhchem chemical notation & deterministic equation balancing, curated per-mode touch keypad, and optional iPad Touch Palette).",
       "subtasks": [
         {
           "label": "On-demand canvas crop/PNG export -> Claude Vision /api/ai/check-working",
@@ -917,12 +929,12 @@
         },
         {
           "label": "Upgrade text input + MathKeypad to full MathLive <math-field> (+ mhchem)",
-          "done": false
+          "done": true
         }
       ],
-      "progress": 75,
+      "progress": 100,
       "liveMetricLabel": null,
-      "doneSubtasks": 3,
+      "doneSubtasks": 4,
       "totalSubtasks": 4
     },
     {
@@ -1097,7 +1109,7 @@
     "totalReferences": 28,
     "generatorCount": 55,
     "testSuites": 16,
-    "testCases": 128
+    "testCases": 130
   },
   "subjects": [
     {
@@ -3084,7 +3096,12 @@
       {
         "name": "MathKeypad",
         "file": "src/components/MathKeypad.tsx",
-        "lines": 118
+        "lines": 197
+      },
+      {
+        "name": "MathLiveInput",
+        "file": "src/components/MathLiveInput.tsx",
+        "lines": 265
       },
       {
         "name": "MiniQuizView",
@@ -3119,7 +3136,7 @@
       {
         "name": "PracticeArena",
         "file": "src/components/PracticeArena.tsx",
-        "lines": 1007
+        "lines": 1012
       },
       {
         "name": "RecapFlashcardsModal",
@@ -3263,7 +3280,7 @@
         "name": "grader",
         "group": "math",
         "file": "src/lib/math/grader.ts",
-        "lines": 779
+        "lines": 886
       },
       {
         "name": "rich-text",
@@ -3281,7 +3298,7 @@
         "name": "units",
         "group": "math",
         "file": "src/lib/math/units.ts",
-        "lines": 212
+        "lines": 215
       },
       {
         "name": "local-store",
@@ -3429,11 +3446,11 @@
   },
   "tests": {
     "suiteCount": 16,
-    "totalCases": 128,
+    "totalCases": 130,
     "liveTestRun": {
-      "ranAt": "2026-12-07T11:03:09.730Z",
-      "numTotalTests": 128,
-      "numPassedTests": 128,
+      "ranAt": "2026-12-07T11:16:41.496Z",
+      "numTotalTests": 130,
+      "numPassedTests": 130,
       "numFailedTests": 0,
       "numTotalTestSuites": 33,
       "success": true,
@@ -3452,26 +3469,6 @@
           "passed": 4,
           "failed": 0,
           "total": 4
-        },
-        "src/lib/learning/cloze.test.ts": {
-          "passed": 1,
-          "failed": 0,
-          "total": 1
-        },
-        "src/lib/learning/exam-planner.test.ts": {
-          "passed": 1,
-          "failed": 0,
-          "total": 1
-        },
-        "src/lib/learning/fsrs.test.ts": {
-          "passed": 10,
-          "failed": 0,
-          "total": 10
-        },
-        "src/lib/learning/milestones.test.ts": {
-          "passed": 3,
-          "failed": 0,
-          "total": 3
         },
         "src/lib/curriculum/constellation-layout.test.ts": {
           "passed": 15,
@@ -3493,15 +3490,35 @@
           "failed": 0,
           "total": 1
         },
+        "src/lib/learning/cloze.test.ts": {
+          "passed": 1,
+          "failed": 0,
+          "total": 1
+        },
+        "src/lib/learning/exam-planner.test.ts": {
+          "passed": 1,
+          "failed": 0,
+          "total": 1
+        },
+        "src/lib/learning/fsrs.test.ts": {
+          "passed": 10,
+          "failed": 0,
+          "total": 10
+        },
+        "src/lib/learning/milestones.test.ts": {
+          "passed": 3,
+          "failed": 0,
+          "total": 3
+        },
         "src/lib/math/calc.test.ts": {
           "passed": 3,
           "failed": 0,
           "total": 3
         },
         "src/lib/math/grader.test.ts": {
-          "passed": 7,
+          "passed": 9,
           "failed": 0,
-          "total": 7
+          "total": 9
         },
         "src/lib/math/rich-text.test.ts": {
           "passed": 2,
@@ -3608,8 +3625,8 @@
       {
         "name": "grader.test.ts",
         "file": "src/lib/math/grader.test.ts",
-        "cases": 7,
-        "passed": 7,
+        "cases": 9,
+        "passed": 9,
         "failed": 0
       },
       {
@@ -3637,8 +3654,13 @@
   },
   "git": {
     "branch": "main",
-    "headShort": "b415fca",
+    "headShort": "5592a7b",
     "commits": [
+      {
+        "hash": "5592a7b",
+        "date": "2026-12-07",
+        "subject": "feat: 100% KS3 Science coverage (31/31), History timelines, Pin Studio & Reference Materials"
+      },
       {
         "hash": "b415fca",
         "date": "2026-12-07",
@@ -3691,31 +3713,39 @@
       },
       {
         "code": "M",
-        "file": "src/components/MultiSubjectPractice.tsx"
+        "file": "package.json"
       },
       {
         "code": "M",
-        "file": "src/components/ParentContentTools.tsx"
+        "file": "pnpm-lock.yaml"
       },
       {
         "code": "M",
-        "file": "src/data/curriculum/ks3-science.json"
+        "file": "src/components/MathKeypad.tsx"
       },
       {
         "code": "M",
-        "file": "src/lib/math/templates.ts"
+        "file": "src/components/PracticeArena.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/lib/math/grader.test.ts"
+      },
+      {
+        "code": "M",
+        "file": "src/lib/math/grader.ts"
+      },
+      {
+        "code": "M",
+        "file": "src/lib/math/units.ts"
       },
       {
         "code": "??",
-        "file": "src/components/PinLabelEditor.tsx"
+        "file": "public/mathlive/"
       },
       {
         "code": "??",
-        "file": "src/components/ReferenceMaterialsManager.tsx"
-      },
-      {
-        "code": "??",
-        "file": "src/lib/storage/parent-assets.ts"
+        "file": "src/components/MathLiveInput.tsx"
       }
     ]
   },
@@ -3837,6 +3867,18 @@
       "generators": 55,
       "liveTopics": 77,
       "tests": 128
+    },
+    {
+      "date": "2026-12-07",
+      "timestamp": "2026-12-07T11:16:41.815Z",
+      "commit": "5592a7b",
+      "overallProgress": 89,
+      "pilotV1": 100,
+      "phase2": 100,
+      "launchFuture": 30,
+      "generators": 55,
+      "liveTopics": 77,
+      "tests": 130
     }
   ]
 }
