@@ -4850,6 +4850,515 @@ export const TEMPLATE_REGISTRY: Record<string, TemplateGenerator> = {
       status: "verified_auto",
     };
   },
+
+  /**
+   * 43. KS3 Computing (Year 7 & 8): Networks, Packet Switching & Cloud Bandwidth
+   */
+  "cs-networks-packets": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty <= 2) {
+      const payloadKb = pick(rng, [2, 4, 5, 8]);
+      const packets = randInt(rng, 5, 18);
+      const fileKb = payloadKb * packets;
+
+      return {
+        id: `tpl-cs-pkt-${seed}`,
+        primary_skill_slug: "network-diagrams-hardware-and-packet-routing",
+        secondary_skill_slugs: ["cloud-organisation-and-presentations"],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: true,
+        command_word: "Calculate",
+        mark_value: 2,
+        template_id: "cs-networks-packets",
+        template_params_json: { fileKb, payloadKb, packets, seed },
+        prompt_markdown: `A ${fileKb} KB file is split into data packets, each carrying a ${payloadKb} KB payload. How many packets are needed to send the file across the network?`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(packets),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Divide total file size by the payload size per packet: ${fileKb} KB ÷ ${payloadKb} KB.`,
+            expected_expression: null,
+            flawed_explanation: `Multiply file size by packet size: ${fileKb} × ${payloadKb}.`,
+            is_flawed_step: true,
+            mistake_reason: "Splitting a file into packets divides the total size by each packet's payload!",
+          },
+          {
+            step_number: 2,
+            explanation: `${fileKb} ÷ ${payloadKb} = ${packets} packets.`,
+            expected_expression: String(packets),
+            flawed_explanation: `${fileKb * payloadKb} packets.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(packets), [
+          {
+            latex: String(fileKb * payloadKb),
+            misconception_tag: "multiplied-instead-of-divided-packets",
+            feedback: "Divide the total file size by the payload per packet.",
+          },
+          {
+            latex: String(fileKb - payloadKb),
+            misconception_tag: "subtracted-packet-size",
+            feedback: "Packet count is a division (file size ÷ packet payload), not subtraction.",
+          },
+          {
+            latex: String(packets + 2),
+            misconception_tag: "arithmetic-slip",
+            feedback: `Check ${fileKb} ÷ ${payloadKb} carefully.`,
+          },
+        ]),
+        hint_principle: "Number of packets = Total file size ÷ payload size per packet (rounded up if there is a remainder).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3: Cloud transfer time (MB to Megabits ÷ Mbps!)
+    const mbps = pick(rng, [8, 16, 20, 40]);
+    const seconds = randInt(rng, 4, 15);
+    const fileMb = (mbps * seconds) / 8;
+
+    return {
+      id: `tpl-cs-bw-${seed}`,
+      primary_skill_slug: "network-diagrams-hardware-and-packet-routing",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 3,
+      template_id: "cs-networks-packets",
+      template_params_json: { fileMb, mbps, seconds, seed },
+      prompt_markdown: `A ${fileMb} MB (megabyte) video is uploaded to cloud storage over a ${mbps} Mbps (megabits per second) connection. How many seconds does the upload take? (1 byte = 8 bits)`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(seconds),
+        unit: "s",
+        require_unit: false,
+        tolerance: 0.05,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Convert ${fileMb} MB (megabytes) to megabits by multiplying by 8: ${fileMb} × 8 = ${fileMb * 8} Mb.`,
+          expected_expression: String(fileMb * 8),
+          flawed_explanation: `Divide ${fileMb} MB directly by ${mbps} Mbps without converting bytes to bits.`,
+          is_flawed_step: true,
+          mistake_reason: "File size is in megaBYTES (MB), while network speed is in megaBITS per second (Mbps)—multiply MB by 8 first!",
+        },
+        {
+          step_number: 2,
+          explanation: `Time = ${fileMb * 8} Mb ÷ ${mbps} Mbps = ${seconds} seconds.`,
+          expected_expression: String(seconds),
+          flawed_explanation: `Time = ${Number((fileMb / mbps).toFixed(2))} s.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(seconds), [
+        {
+          latex: String(Number((fileMb / mbps).toFixed(2))),
+          misconception_tag: "forgot-bytes-to-bits-bandwidth",
+          feedback: "Multiply megabytes (MB) by 8 to convert to megabits (Mb) before dividing by Mbps!",
+        },
+        {
+          latex: String(fileMb * 8),
+          misconception_tag: "stopped-at-megabits",
+          feedback: `${fileMb * 8} is the size in megabits—now divide by ${mbps} Mbps!`,
+        },
+        {
+          latex: String(seconds * 2),
+          misconception_tag: "arithmetic-slip",
+          feedback: "Re-check (MB × 8) ÷ Mbps.",
+        },
+      ]),
+      hint_principle: "Transfer time (s) = (File size in MB × 8) ÷ Bandwidth in Mbps.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 44. KS3 Computing (Year 7 Web Dev & Y9 IT): CSS Box Model Total Width
+   */
+  "cs-web-css-box-model": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const content = randInt(rng, 10, 30) * 10;
+    const padding = randInt(rng, 1, 4) * 5;
+    const border = difficulty === 1 ? 0 : randInt(rng, 1, 5);
+    const margin = difficulty === 3 ? randInt(rng, 2, 5) * 5 : 0;
+    const expected = content + 2 * padding + 2 * border + 2 * margin;
+    const singleSideTrap = content + padding + border + margin;
+
+    const props = [
+      `width: ${content}px`,
+      `padding: ${padding}px`,
+      ...(border > 0 ? [`border: ${border}px solid`] : []),
+      ...(margin > 0 ? [`margin: ${margin}px`] : []),
+    ].join("; ");
+
+    return {
+      id: `tpl-cs-css-${seed}`,
+      primary_skill_slug: "build-multipage-html-css-flexbox-site",
+      secondary_skill_slugs: ["produce-cohesive-promotional-suite"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "cs-web-css-box-model",
+      template_params_json: { content, padding, border, margin, expected, seed },
+      prompt_markdown: `In the standard CSS content-box model, a card has: ${props}. What is its total horizontal space in pixels (px)?`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Remember padding${border > 0 ? ", border" : ""}${
+            margin > 0 ? ", and margin" : ""
+          } apply on BOTH the left and right sides!`,
+          expected_expression: String(2 * (padding + border + margin)),
+          flawed_explanation: `Add each value once: ${content} + ${padding}${
+            border > 0 ? ` + ${border}` : ""
+          }${margin > 0 ? ` + ${margin}` : ""} = ${singleSideTrap}px.`,
+          is_flawed_step: true,
+          mistake_reason: "Horizontal box-model width adds left AND right padding/border/margin (× 2)!",
+        },
+        {
+          step_number: 2,
+          explanation: `Total width = ${content} + 2 × (${padding + border + margin}) = ${expected}px.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Total = ${singleSideTrap}px.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(singleSideTrap),
+          misconception_tag: "added-css-box-sides-only-once",
+          feedback: "Padding, border, and margin appear on BOTH left and right sides—multiply them by 2!",
+        },
+        {
+          latex: String(content),
+          misconception_tag: "ignored-padding-and-border",
+          feedback: "In content-box sizing, padding and borders add to the content width.",
+        },
+        {
+          latex: String(expected + padding),
+          misconception_tag: "arithmetic-slip",
+          feedback: "Double-check content + 2×padding + 2×border + 2×margin.",
+        },
+      ]),
+      hint_principle: "CSS Box Model total horizontal space = content width + left/right padding + left/right border + left/right margin.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 45. KS3 Computing (Year 8): Cybersecurity — Brute-Force PIN Space & Caesar Shift
+   */
+  "cs-cybersecurity-password-space": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty <= 2) {
+      const digits = difficulty === 1 ? pick(rng, [2, 3]) : pick(rng, [4, 5]);
+      const expected = 10 ** digits;
+      const linearTrap = 10 * digits;
+
+      return {
+        id: `tpl-cs-pin-${seed}`,
+        primary_skill_slug: "analyse-cybersecurity-threats-and-defences",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Calculate",
+        mark_value: 2,
+        template_id: "cs-cybersecurity-password-space",
+        template_params_json: { digits, expected, seed },
+        prompt_markdown: `A numeric padlock PIN has ${digits} digits, where each digit can be any number from 0 to 9. How many possible PIN combinations must a brute-force attack try in the worst case?`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `There are 10 choices (0–9) for each of the ${digits} positions, so multiply 10 by itself ${digits} times (10^${digits}).`,
+            expected_expression: null,
+            flawed_explanation: `Multiply 10 × ${digits} = ${linearTrap}.`,
+            is_flawed_step: true,
+            mistake_reason: "Password search space grows EXPONENTIALLY (10ⁿ), not linearly (10 × n)!",
+          },
+          {
+            step_number: 2,
+            explanation: `10^${digits} = ${expected} possible PIN combinations.`,
+            expected_expression: String(expected),
+            flawed_explanation: `${linearTrap} combinations.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(expected), [
+          {
+            latex: String(linearTrap),
+            misconception_tag: "linear-instead-of-exponential-password-space",
+            feedback: "Each extra character MULTIPLIES the combinations by 10 (10ⁿ), not 10 × n!",
+          },
+          {
+            latex: String(9 ** digits),
+            misconception_tag: "forgot-digit-zero-in-pin",
+            feedback: "Digits 0 through 9 give 10 choices per position, not 9!",
+          },
+          {
+            latex: String(10 ** (digits - 1)),
+            misconception_tag: "off-by-one-power-of-10",
+            feedback: `Check the exponent: ${digits} positions means 10^${digits}.`,
+          },
+        ]),
+        hint_principle: "Brute-force search space = (alphabet size)^(password length). That's why longer passwords are exponentially stronger!",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3: Password cracking time at attempts/sec
+    const combos = pick(rng, [10000, 50000, 100000]);
+    const rate = pick(rng, [500, 1000, 2000]);
+    const expected = combos / rate;
+
+    return {
+      id: `tpl-cs-crack-${seed}`,
+      primary_skill_slug: "analyse-cybersecurity-threats-and-defences",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "cs-cybersecurity-password-space",
+      template_params_json: { combos, rate, expected, seed },
+      prompt_markdown: `An automated brute-force script tests ${rate} passwords per second. How many seconds will it take to test all ${combos} possible passwords?`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "s",
+        require_unit: false,
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Time = total passwords ÷ rate per second = ${combos} ÷ ${rate}.`,
+          expected_expression: null,
+          flawed_explanation: `Multiply ${combos} × ${rate}.`,
+          is_flawed_step: true,
+          mistake_reason: "Divide total attempts by attempts per second to find time in seconds!",
+        },
+        {
+          step_number: 2,
+          explanation: `${combos} ÷ ${rate} = ${expected} seconds.`,
+          expected_expression: String(expected),
+          flawed_explanation: `${combos * rate} seconds.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(expected * 10),
+          misconception_tag: "place-value-zero-cancellation-error",
+          feedback: "Cancel the trailing zeros carefully when dividing!",
+        },
+        {
+          latex: String(Number((rate / combos).toFixed(4))),
+          misconception_tag: "inverted-rate-division",
+          feedback: "Divide total passwords by passwords per second.",
+        },
+        {
+          latex: String(combos - rate),
+          misconception_tag: "subtracted-rate-from-total",
+          feedback: "Divide total combinations by the rate per second.",
+        },
+      ]),
+      hint_principle: "Cracking time (seconds) = total combinations ÷ guesses per second.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 46. KS3 Computing (Year 9 AI): Evaluating ML Classifier Accuracy (%)
+   */
+  "cs-ai-accuracy-metrics": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const total = difficulty === 1 ? pick(rng, [20, 40, 50]) : pick(rng, [80, 200, 400]);
+    const pct = pick(rng, [70, 75, 80, 85, 90, 95]);
+    const correct = Math.round((total * pct) / 100);
+    const actualPct = Number(((correct / total) * 100).toFixed(1));
+    const errors = total - correct;
+
+    return {
+      id: `tpl-cs-ai-${seed}`,
+      primary_skill_slug: "evaluate-ai-systems-misinformation-and-ethics",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "cs-ai-accuracy-metrics",
+      template_params_json: { total, correct, errors, pct: actualPct, seed },
+      prompt_markdown: `An AI spam filter is evaluated on ${total} test emails. It classifies ${correct} emails correctly and gets ${errors} wrong. Calculate its percentage accuracy (include %).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(actualPct),
+        unit: "%",
+        require_unit: false,
+        tolerance: 0.05,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Accuracy (%) = (correct predictions ÷ total test examples) × 100.`,
+          expected_expression: null,
+          flawed_explanation: `Divide errors (${errors}) by total (${total}) × 100.`,
+          is_flawed_step: true,
+          mistake_reason: "Errors ÷ total gives the ERROR rate—accuracy uses CORRECT predictions ÷ total!",
+        },
+        {
+          step_number: 2,
+          explanation: `(${correct} ÷ ${total}) × 100 = ${actualPct}%.`,
+          expected_expression: String(actualPct),
+          flawed_explanation: `${Number((100 - actualPct).toFixed(1))}%.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(actualPct), [
+        {
+          latex: String(Number((100 - actualPct).toFixed(1))),
+          misconception_tag: "calculated-error-rate-instead-of-accuracy",
+          feedback: `${Number((100 - actualPct).toFixed(1))}% is the error rate—accuracy is (correct ÷ total) × 100!`,
+        },
+        {
+          latex: String(correct),
+          misconception_tag: "reported-raw-count-instead-of-percentage",
+          feedback: `Divide ${correct} by ${total} and multiply by 100 to convert to a percentage.`,
+        },
+        {
+          latex: String(errors),
+          misconception_tag: "reported-error-count",
+          feedback: "Convert correct predictions out of total into a percentage.",
+        },
+        {
+          latex: String(Math.max(5, Math.round(actualPct - 10))),
+          misconception_tag: "arithmetic-slip",
+          feedback: `Check (${correct} ÷ ${total}) × 100 carefully.`,
+        },
+      ]),
+      hint_principle: "ML Accuracy (%) = (number of correct predictions ÷ total test examples) × 100.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 47. KS3 Computing (Year 9 Capstone): Tracing Decomposed Python Functions (RPG Damage)
+   */
+  "cs-python-function-return": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const atk = randInt(rng, 8, 22);
+    const def = randInt(rng, 2, 7);
+    const mult = difficulty === 1 ? 1 : difficulty === 2 ? 2 : 3;
+    const bonus = difficulty === 3 ? randInt(rng, 3, 8) : 0;
+    const expected = Math.max(1, atk * mult - def + bonus);
+    const noMultTrap = atk - def + bonus;
+
+    const code =
+      difficulty === 1
+        ? `def calc_damage(atk, shield): return atk - shield; print(calc_damage(${atk}, ${def}))`
+        : difficulty === 2
+          ? `def calc_damage(atk, shield): return (atk * ${mult}) - shield; print(calc_damage(${atk}, ${def}))`
+          : `def calc_damage(atk, shield): dmg = (atk * ${mult}) - shield; return dmg + ${bonus}; print(calc_damage(${atk}, ${def}))`;
+
+    return {
+      id: `tpl-cs-fn-${seed}`,
+      primary_skill_slug: "design-code-and-debug-python-rpg",
+      secondary_skill_slugs: ["python-functions-lists-and-2d-linear-search"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Trace",
+      mark_value: 2,
+      template_id: "cs-python-function-return",
+      template_params_json: { atk, def, mult, bonus, expected, seed },
+      prompt_markdown: `Trace this Python RPG function call and write the exact number printed: ${code}`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Bind parameters in order: atk = ${atk}, shield = ${def}.`,
+          expected_expression: null,
+          flawed_explanation: `Swap the parameter values (atk = ${def}, shield = ${atk}).`,
+          is_flawed_step: true,
+          mistake_reason: "Positional arguments bind in exact left-to-right order (first argument → first parameter)!",
+        },
+        {
+          step_number: 2,
+          explanation: `Evaluate return expression: (${atk} × ${mult}) − ${def}${
+            bonus > 0 ? ` + ${bonus}` : ""
+          } = ${expected}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Returns ${def * mult - atk + bonus}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(atk * mult + def + bonus),
+          misconception_tag: "added-shield-instead-of-subtracting",
+          feedback: "Check the operator: the function subtracts shield!",
+        },
+        {
+          latex: String(noMultTrap === expected ? expected + 2 : noMultTrap),
+          misconception_tag: "missed-multiplier-or-bonus-step",
+          feedback: "Trace every arithmetic operation inside the function carefully.",
+        },
+        {
+          latex: String(def * mult - atk + bonus),
+          misconception_tag: "swapped-function-arguments",
+          feedback: `First argument (${atk}) goes into atk; second (${def}) goes into shield.`,
+        },
+      ]),
+      hint_principle: "Match positional arguments to parameters left-to-right, then evaluate each line up to `return`.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
 };
 
 export function generateFromTemplate(

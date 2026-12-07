@@ -127,7 +127,41 @@ export function KeystageApp({
     "all" | 7 | 8 | 9
   >("all");
   const [monthlyAiCapGbp, setMonthlyAiCapGbp] = useState<5 | 10 | 15 | 25>(10);
+  const [byokKeyInput, setByokKeyInput] = useState("");
+  const [byokSaveStatus, setByokSaveStatus] = useState<string | null>(null);
+  const [byokSaving, setByokSaving] = useState(false);
   const [hydratedFromStorage, setHydratedFromStorage] = useState(false);
+
+  async function handleSaveParentAiSettings(e: React.FormEvent) {
+    e.preventDefault();
+    if (byokSaving) return;
+    setByokSaving(true);
+    setByokSaveStatus(null);
+    try {
+      const res = await fetch("/api/parent/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_ai_settings",
+          api_key: byokKeyInput.trim() || null,
+          monthly_cap_gbp: monthlyAiCapGbp,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setByokSaveStatus(data.error ?? "Failed to save AI settings");
+      } else {
+        setByokKeyInput("");
+        setByokSaveStatus(
+          data.persisted
+            ? `Saved securely to Supabase Vault${data.keyLastFour ? ` (•••${data.keyLastFour})` : ""} with £${monthlyAiCapGbp}/mo cap.`
+            : data.message ?? `Cap set to £${monthlyAiCapGbp}/mo.`
+        );
+      }
+    } finally {
+      setByokSaving(false);
+    }
+  }
 
   // Hydrate demo progress from localStorage after mount (SSR-safe)
   useEffect(() => {
@@ -1322,22 +1356,40 @@ export function KeystageApp({
             {/* Curriculum Diff-Safe Importer & Auto-Verified Question Bank Browser */}
             <ParentContentTools topics={topics} />
 
-            {/* AI Access & Model Routing Status (BYOK) */}
-            <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                  <Cpu className="h-5 w-5" />
+            {/* AI Access & Model Routing Status (BYOK via Supabase Vault) */}
+            <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                    <Cpu className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Claude AI Pipeline, BYOK Vault &amp; Verification Gate
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Haiku handles novel slip labelling &amp; Pass-2 linking; Sonnet generates questions auto-checked by Compute Engine before publishing.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Claude AI Pipeline &amp; Verification Gate
-                  </h3>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Haiku handles novel slip labelling &amp; Pass-2 linking; Sonnet generates questions auto-checked by Compute Engine before publishing.
-                  </p>
-                </div>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
+                    aiConfigured
+                      ? "bg-emerald-100 text-emerald-800"
+                      : "bg-slate-100 text-slate-700"
+                  }`}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {aiConfigured
+                    ? "Anthropic BYOK Active"
+                    : "Deterministic Fallback Active (No API Key Needed)"}
+                </span>
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs">
+
+              <form
+                onSubmit={handleSaveParentAiSettings}
+                className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-xs"
+              >
                 <div className="flex items-center gap-1.5 rounded-xl bg-slate-50 px-2.5 py-1.5 ring-1 ring-slate-200">
                   <span className="font-semibold text-slate-600">Monthly Cap:</span>
                   {([5, 10, 15, 25] as const).map((cap) => (
@@ -1355,19 +1407,27 @@ export function KeystageApp({
                     </button>
                   ))}
                 </div>
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold ${
-                    aiConfigured
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-slate-100 text-slate-700"
-                  }`}
+                <input
+                  type="password"
+                  value={byokKeyInput}
+                  onChange={(e) => setByokKeyInput(e.target.value)}
+                  placeholder="Optional BYOK key (sk-ant-...)"
+                  autoComplete="off"
+                  className="min-w-[220px] flex-1 rounded-xl border border-slate-300 px-3 py-1.5 font-mono text-xs outline-none focus:border-indigo-500"
+                />
+                <button
+                  type="submit"
+                  disabled={byokSaving}
+                  className="rounded-xl bg-slate-900 px-3.5 py-1.5 font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {aiConfigured
-                    ? "Anthropic BYOK Active"
-                    : "Deterministic Fallback Active (No API Key Needed)"}
-                </span>
-              </div>
+                  {byokSaving ? "Saving..." : "Save to Vault"}
+                </button>
+              </form>
+              {byokSaveStatus && (
+                <p className="text-xs font-medium text-indigo-700">
+                  {byokSaveStatus}
+                </p>
+              )}
             </section>
           </div>
         )}

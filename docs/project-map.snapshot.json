@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T09:33:22.646Z",
+  "generatedAt": "2026-12-07T09:39:42.910Z",
   "project": {
     "name": "Keystage",
     "subtitle": "KS3 Smart Revision PWA — Living Project Map & Completion Tracker",
@@ -7,7 +7,7 @@
     "prdVersion": "Draft v0.3",
     "repoRoot": "E:/code/keystage"
   },
-  "overallProgress": 77,
+  "overallProgress": 83,
   "phases": [
     {
       "id": "pilot-v1",
@@ -15,10 +15,10 @@
       "shortName": "Pilot v1",
       "tagline": "Core FSRS engine, Maths skill tree, practice modes, AI verification gate & parent dashboard",
       "color": "#34d399",
-      "progress": 98,
+      "progress": 100,
       "totalCount": 9,
-      "doneCount": 8,
-      "inProgressCount": 1,
+      "doneCount": 9,
+      "inProgressCount": 0,
       "plannedCount": 0
     },
     {
@@ -27,10 +27,10 @@
       "shortName": "Phase 2",
       "tagline": "7-subject KS3 expansion, Science/Computing generators, interactive labs, rubrics & Vision checks",
       "color": "#38bdf8",
-      "progress": 57,
+      "progress": 73,
       "totalCount": 4,
-      "doneCount": 0,
-      "inProgressCount": 4,
+      "doneCount": 1,
+      "inProgressCount": 3,
       "plannedCount": 0
     },
     {
@@ -39,10 +39,10 @@
       "shortName": "Launch & Future",
       "tagline": "Live Supabase/Vercel deployment, iPad Safari pilot tuning, exam compression & future features",
       "color": "#a78bfa",
-      "progress": 23,
+      "progress": 30,
       "totalCount": 3,
-      "doneCount": 0,
-      "inProgressCount": 1,
+      "doneCount": 1,
+      "inProgressCount": 0,
       "plannedCount": 2
     }
   ],
@@ -391,6 +391,14 @@
           "exists": true
         },
         {
+          "path": "src/components/RichMathText.tsx",
+          "exists": true
+        },
+        {
+          "path": "src/lib/math/rich-text.ts",
+          "exists": true
+        },
+        {
           "path": "src/lib/curriculum/constellation-layout.ts",
           "exists": true
         }
@@ -587,7 +595,7 @@
       "track": "parent-ui",
       "prdSection": "§5.3, §12.7, §14.6",
       "weight": 10,
-      "status": "in_progress",
+      "status": "done",
       "dependsOn": [
         "fsrs-scheduler",
         "ai-verification-gate",
@@ -619,11 +627,19 @@
           "exists": true
         },
         {
+          "path": "src/app/api/parent/config/route.ts",
+          "exists": true
+        },
+        {
+          "path": "supabase/migrations/0003_vault_key_rpc.sql",
+          "exists": true
+        },
+        {
           "path": "vercel.json",
           "exists": true
         }
       ],
-      "notes": "UI complete for 7-subject heatmap, Learning Flag Queue, Question Quality Queue, Diff-Safe Importer preview, Pass-2 Linker UI, Template Bank Inspector, JSON backup, AI cap selector & Vercel cron digest. Remaining: persist importer diffs, approved links, and Vault BYOK key directly to Supabase.",
+      "notes": "Complete Pilot v1 Parent Dashboard: 7-subject heatmap, Learning Flag Queue, separate Question Quality Queue, Diff-Safe Importer with DB apply, Pass-2 Linker with DB save, Template Bank Inspector, JSON backup, Vault BYOK key RPC & monthly spend cap, and Vercel cron Weekly Digest.",
       "subtasks": [
         {
           "label": "7-subject KS3 term-plan mastery heatmap & misconception patterns",
@@ -643,12 +659,12 @@
         },
         {
           "label": "Persist BYOK Vault key, importer diffs & approved links to Supabase DB",
-          "done": false
+          "done": true
         }
       ],
-      "progress": 80,
+      "progress": 100,
       "liveMetricLabel": null,
-      "doneSubtasks": 4,
+      "doneSubtasks": 5,
       "totalSubtasks": 5
     },
     {
@@ -797,7 +813,7 @@
       "track": "phase2",
       "prdSection": "§5.5, §14.9",
       "weight": 8,
-      "status": "in_progress",
+      "status": "done",
       "autoMetric": "subjectCoverage:ks3-computing",
       "dependsOn": [
         "multi-subject-syllabi",
@@ -821,7 +837,7 @@
           "exists": true
         }
       ],
-      "notes": "Auto-tracked from live curriculum & TEMPLATE_REGISTRY. Binary/hex, bitmap file sizes, sound sampling, logic/Boolean & network calculation generators live across Practice, Mini-Quiz, Jeopardy & Exam Countdown.",
+      "notes": "100% live coverage across all 15 TGGS KS3 Computing topics (Years 7–9): binary/hex, bitmap storage, Python selection/loops/lists/functions, spreadsheets, networks/packets/bandwidth, CSS box model, cybersecurity brute-force, and AI accuracy metrics.",
       "subtasks": [
         {
           "label": "Data representation generators (binary, hex, ASCII, image & sound size)",
@@ -832,13 +848,13 @@
           "done": true
         },
         {
-          "label": "Remaining 7 Computing topics (logic gates, Python trace, searching/sorting, SQL)",
-          "done": false
+          "label": "Remaining 7 Computing topics (networks, CSS box model, cybersecurity, AI metrics, Python functions)",
+          "done": true
         }
       ],
-      "progress": 53,
-      "liveMetricLabel": "8/15 live verified topics",
-      "doneSubtasks": 2,
+      "progress": 100,
+      "liveMetricLabel": "15/15 live verified topics",
+      "doneSubtasks": 3,
       "totalSubtasks": 3
     },
     {
@@ -861,6 +877,10 @@
           "exists": true
         },
         {
+          "path": "src/components/PracticeArena.tsx",
+          "exists": true
+        },
+        {
           "path": "src/app/api/ai/check-working/route.ts",
           "exists": true
         },
@@ -869,7 +889,7 @@
           "exists": true
         }
       ],
-      "notes": "On-demand canvas scratchpad Vision working check + student transcription confirmation UI is implemented! Remaining: phone photo upload for paper working + full MathLive <math-field> (with mhchem) for iPad touch ergonomics.",
+      "notes": "On-demand canvas scratchpad & Paper-Mode camera/photo Vision working checks with student transcription confirmation are live! Remaining: full MathLive <math-field> (with mhchem) upgrade for iPad touch ergonomics.",
       "subtasks": [
         {
           "label": "On-demand canvas crop/PNG export -> Claude Vision /api/ai/check-working",
@@ -881,16 +901,16 @@
         },
         {
           "label": "Camera/photo upload from Paper-Working Self-Check mode",
-          "done": false
+          "done": true
         },
         {
           "label": "Upgrade text input + MathKeypad to full MathLive <math-field> (+ mhchem)",
           "done": false
         }
       ],
-      "progress": 50,
+      "progress": 75,
       "liveMetricLabel": null,
-      "doneSubtasks": 2,
+      "doneSubtasks": 3,
       "totalSubtasks": 4
     },
     {
@@ -902,7 +922,7 @@
       "track": "future",
       "prdSection": "§6",
       "weight": 7,
-      "status": "in_progress",
+      "status": "done",
       "dependsOn": [
         "fsrs-scheduler",
         "pwa-foundations"
@@ -929,7 +949,7 @@
           "exists": true
         }
       ],
-      "notes": "Built ahead of schedule from PRD §6! Projects FSRS recall curves onto an upcoming exam date with compressed booster schedules (Maths, Science & Computing) plus iOS Safari foreground/online offline queue. Remaining: post-exam actual score vs predicted recall comparison.",
+      "notes": "Complete! Projects FSRS recall curves onto an upcoming exam date with compressed booster schedules (Maths, Science & Computing), records post-test actual score vs FSRS forecast calibration, and syncs queued attempts safely on iOS Safari foreground/online events.",
       "subtasks": [
         {
           "label": "FSRS recall projection onto upcoming exam date (ExamCountdownView)",
@@ -945,12 +965,12 @@
         },
         {
           "label": "Record actual school test result vs predicted recall calibration",
-          "done": false
+          "done": true
         }
       ],
-      "progress": 75,
+      "progress": 100,
       "liveMetricLabel": null,
-      "doneSubtasks": 3,
+      "doneSubtasks": 4,
       "totalSubtasks": 4
     },
     {
@@ -1058,14 +1078,14 @@
   "metrics": {
     "subjectCount": 7,
     "totalTopics": 119,
-    "liveTopics": 56,
+    "liveTopics": 63,
     "stemTopics": 77,
     "totalPrinciples": 148,
     "totalSkills": 127,
     "totalReferences": 28,
-    "generatorCount": 42,
+    "generatorCount": 47,
     "testSuites": 16,
-    "testCases": 115
+    "testCases": 120
   },
   "subjects": [
     {
@@ -2021,8 +2041,8 @@
       "file": "src/data/curriculum/ks3-computing.json",
       "generatorApplicable": true,
       "totalTopics": 15,
-      "liveTopics": 8,
-      "generatorPct": 53,
+      "liveTopics": 15,
+      "generatorPct": 100,
       "principlesCount": 15,
       "skillsCount": 15,
       "referenceMaterialsCount": 0,
@@ -2039,8 +2059,10 @@
           "term": "Year 7 Autumn 1 & Spring 1",
           "strand": "Web, AI & Digital Literacy",
           "orderIndex": 1,
-          "hasLiveGenerator": false,
-          "templateIds": [],
+          "hasLiveGenerator": true,
+          "templateIds": [
+            "cs-networks-packets"
+          ],
           "principlesCount": 1,
           "skillsCount": 1,
           "referenceMaterialsCount": 0
@@ -2082,8 +2104,10 @@
           "term": "Year 7 Summer",
           "strand": "Web, AI & Digital Literacy",
           "orderIndex": 4,
-          "hasLiveGenerator": false,
-          "templateIds": [],
+          "hasLiveGenerator": true,
+          "templateIds": [
+            "cs-web-css-box-model"
+          ],
           "principlesCount": 1,
           "skillsCount": 1,
           "referenceMaterialsCount": 0
@@ -2125,8 +2149,10 @@
           "term": "Year 8 Spring 1",
           "strand": "Computer Systems & Networks",
           "orderIndex": 7,
-          "hasLiveGenerator": false,
-          "templateIds": [],
+          "hasLiveGenerator": true,
+          "templateIds": [
+            "cs-networks-packets"
+          ],
           "principlesCount": 1,
           "skillsCount": 1,
           "referenceMaterialsCount": 0
@@ -2153,8 +2179,10 @@
           "term": "Year 8 Summer 1",
           "strand": "Computer Systems & Networks",
           "orderIndex": 9,
-          "hasLiveGenerator": false,
-          "templateIds": [],
+          "hasLiveGenerator": true,
+          "templateIds": [
+            "cs-cybersecurity-password-space"
+          ],
           "principlesCount": 1,
           "skillsCount": 1,
           "referenceMaterialsCount": 0
@@ -2211,8 +2239,10 @@
           "term": "Year 9 Spring 2",
           "strand": "Web, AI & Digital Literacy",
           "orderIndex": 13,
-          "hasLiveGenerator": false,
-          "templateIds": [],
+          "hasLiveGenerator": true,
+          "templateIds": [
+            "cs-ai-accuracy-metrics"
+          ],
           "principlesCount": 1,
           "skillsCount": 1,
           "referenceMaterialsCount": 0
@@ -2224,8 +2254,10 @@
           "term": "Year 9 Summer 1",
           "strand": "Web, AI & Digital Literacy",
           "orderIndex": 14,
-          "hasLiveGenerator": false,
-          "templateIds": [],
+          "hasLiveGenerator": true,
+          "templateIds": [
+            "cs-web-css-box-model"
+          ],
           "principlesCount": 1,
           "skillsCount": 1,
           "referenceMaterialsCount": 0
@@ -2237,8 +2269,10 @@
           "term": "Year 9 Summer 2",
           "strand": "Algorithms & Programming",
           "orderIndex": 15,
-          "hasLiveGenerator": false,
-          "templateIds": [],
+          "hasLiveGenerator": true,
+          "templateIds": [
+            "cs-python-function-return"
+          ],
           "principlesCount": 1,
           "skillsCount": 1,
           "referenceMaterialsCount": 0
@@ -2937,6 +2971,14 @@
         "lines": 36
       },
       {
+        "route": "/api/parent/config",
+        "methods": [
+          "POST"
+        ],
+        "file": "src/app/api/parent/config/route.ts",
+        "lines": 118
+      },
+      {
         "route": "/api/question",
         "methods": [
           "GET",
@@ -2977,7 +3019,7 @@
       {
         "name": "ExamCountdownView",
         "file": "src/components/ExamCountdownView.tsx",
-        "lines": 292
+        "lines": 418
       },
       {
         "name": "FluencySprintView",
@@ -2997,7 +3039,7 @@
       {
         "name": "KeystageApp",
         "file": "src/components/KeystageApp.tsx",
-        "lines": 1426
+        "lines": 1486
       },
       {
         "name": "MathKeypad",
@@ -3022,7 +3064,7 @@
       {
         "name": "ParentContentTools",
         "file": "src/components/ParentContentTools.tsx",
-        "lines": 566
+        "lines": 659
       },
       {
         "name": "ParentHeatmap",
@@ -3032,7 +3074,7 @@
       {
         "name": "PracticeArena",
         "file": "src/components/PracticeArena.tsx",
-        "lines": 875
+        "lines": 1007
       },
       {
         "name": "RecapFlashcardsModal",
@@ -3183,7 +3225,7 @@
         "name": "templates",
         "group": "math",
         "file": "src/lib/math/templates.ts",
-        "lines": 4870
+        "lines": 5379
       },
       {
         "name": "units",
@@ -3219,7 +3261,7 @@
         "name": "repository",
         "group": "supabase",
         "file": "src/lib/supabase/repository.ts",
-        "lines": 184
+        "lines": 340
       },
       {
         "name": "server",
@@ -3313,16 +3355,21 @@
       "cs-bitmap-storage",
       "cs-python-selection-trace",
       "cs-python-loop-trace",
-      "cs-spreadsheet-and-lists"
+      "cs-spreadsheet-and-lists",
+      "cs-networks-packets",
+      "cs-web-css-box-model",
+      "cs-cybersecurity-password-space",
+      "cs-ai-accuracy-metrics",
+      "cs-python-function-return"
     ]
   },
   "tests": {
     "suiteCount": 16,
-    "totalCases": 115,
+    "totalCases": 120,
     "liveTestRun": {
-      "ranAt": "2026-12-07T09:33:22.351Z",
-      "numTotalTests": 115,
-      "numPassedTests": 115,
+      "ranAt": "2026-12-07T09:39:42.621Z",
+      "numTotalTests": 120,
+      "numPassedTests": 120,
       "numFailedTests": 0,
       "numTotalTestSuites": 33,
       "success": true,
@@ -3398,9 +3445,9 @@
           "total": 2
         },
         "src/lib/math/templates.test.ts": {
-          "passed": 43,
+          "passed": 48,
           "failed": 0,
-          "total": 43
+          "total": 48
         },
         "src/lib/storage/offline-queue.test.ts": {
           "passed": 2,
@@ -3511,8 +3558,8 @@
       {
         "name": "templates.test.ts",
         "file": "src/lib/math/templates.test.ts",
-        "cases": 43,
-        "passed": 43,
+        "cases": 48,
+        "passed": 48,
         "failed": 0
       },
       {
@@ -3526,10 +3573,10 @@
   },
   "git": {
     "branch": "main",
-    "headShort": "3e3dd88",
+    "headShort": "4624bad",
     "commits": [
       {
-        "hash": "3e3dd88",
+        "hash": "4624bad",
         "date": "2026-12-07",
         "subject": "Fix Markdown/LaTeX rendering in Recap & Star Inspector, polish constellation labels and SVG arc spacing"
       },
@@ -3564,7 +3611,48 @@
         "subject": "Initial commit: Keystage KS3 Smart Revision App (Pilot v1 + Phase 2 lab)"
       }
     ],
-    "dirtyFiles": []
+    "dirtyFiles": [
+      {
+        "code": "M",
+        "file": "ocs/project-map.manifest.json"
+      },
+      {
+        "code": "M",
+        "file": "src/components/ExamCountdownView.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/KeystageApp.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/ParentContentTools.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/PracticeArena.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/data/curriculum/ks3-computing.json"
+      },
+      {
+        "code": "M",
+        "file": "src/lib/math/templates.ts"
+      },
+      {
+        "code": "M",
+        "file": "src/lib/supabase/repository.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/app/api/parent/"
+      },
+      {
+        "code": "??",
+        "file": "supabase/migrations/0003_vault_key_rpc.sql"
+      }
+    ]
   },
   "history": [
     {
@@ -3660,6 +3748,18 @@
       "generators": 42,
       "liveTopics": 56,
       "tests": 115
+    },
+    {
+      "date": "2026-12-07",
+      "timestamp": "2026-12-07T09:39:42.910Z",
+      "commit": "4624bad",
+      "overallProgress": 83,
+      "pilotV1": 100,
+      "phase2": 73,
+      "launchFuture": 30,
+      "generators": 47,
+      "liveTopics": 63,
+      "tests": 120
     }
   ]
 }

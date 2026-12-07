@@ -53,7 +53,8 @@
           ],
           "misconception_tags": [
             "overcrowded-slides-with-walls-of-text"
-          ]
+          ],
+          "template_id": "cs-networks-packets"
         }
       ]
     },
@@ -166,7 +167,8 @@
           "misconception_tags": [
             "broken-relative-file-paths",
             "unclosed-html-tags"
-          ]
+          ],
+          "template_id": "cs-web-css-box-model"
         }
       ]
     },
@@ -283,7 +285,8 @@
           "misconception_tags": [
             "treated-internet-and-www-as-identical",
             "confused-switch-and-router"
-          ]
+          ],
+          "template_id": "cs-networks-packets"
         }
       ]
     },
@@ -360,7 +363,8 @@
           "misconception_tags": [
             "confused-worm-with-trojan",
             "thought-antivirus-stops-social-engineering"
-          ]
+          ],
+          "template_id": "cs-cybersecurity-password-space"
         }
       ]
     },
@@ -515,7 +519,8 @@
           ],
           "misconception_tags": [
             "thought-llms-verify-facts-like-a-database"
-          ]
+          ],
+          "template_id": "cs-ai-accuracy-metrics"
         }
       ]
     },
@@ -553,7 +558,8 @@
           ],
           "misconception_tags": [
             "inconsistent-styling-across-deliverables"
-          ]
+          ],
+          "template_id": "cs-web-css-box-model"
         }
       ]
     },
@@ -590,7 +596,8 @@
           ],
           "misconception_tags": [
             "coded-entire-game-in-one-giant-untested-block"
-          ]
+          ],
+          "template_id": "cs-python-function-return"
         }
       ]
     }

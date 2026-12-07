@@ -49,6 +49,66 @@ export function ParentContentTools({ topics }: Props) {
   const [linkerMode, setLinkerMode] = useState<string | null>(null);
   const [proposedLinks, setProposedLinks] = useState<ProposedTopicLink[]>([]);
   const [approvedLinkKeys, setApprovedLinkKeys] = useState<Record<string, boolean>>({});
+  const [persistMessage, setPersistMessage] = useState<string | null>(null);
+  const [savingPersist, setSavingPersist] = useState(false);
+
+  async function handleApplyDiffToDb() {
+    if (!diffReport?.valid || !diffReport.parsedTopics || savingPersist) return;
+    setSavingPersist(true);
+    setPersistMessage(null);
+    try {
+      const res = await fetch("/api/parent/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "apply_syllabus_diff",
+          subject_slug: diffReport.subjectSlug ?? "ks3-maths",
+          topics: diffReport.parsedTopics,
+        }),
+      });
+      const data = await res.json();
+      setPersistMessage(
+        data.persisted
+          ? `Saved ${data.topicsUpserted} topic(s) to Supabase without orphaning FSRS history.`
+          : data.message ?? data.error ?? "Validated diff cleanly."
+      );
+    } finally {
+      setSavingPersist(false);
+    }
+  }
+
+  async function handleSaveApprovedLinksToDb() {
+    const approved = proposedLinks.filter((lnk) => {
+      const key = `${lnk.topic_slug}:${lnk.related_topic_slug}:${lnk.link_type}`;
+      return Boolean(approvedLinkKeys[key]);
+    });
+    if (approved.length === 0 || savingPersist) return;
+    setSavingPersist(true);
+    setPersistMessage(null);
+    try {
+      const res = await fetch("/api/parent/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_approved_links",
+          subject_slug: linkerSubject,
+          links: approved.map((l) => ({
+            topic_slug: l.topic_slug,
+            related_topic_slug: l.related_topic_slug,
+            link_type: l.link_type,
+          })),
+        }),
+      });
+      const data = await res.json();
+      setPersistMessage(
+        data.persisted
+          ? `Saved ${data.linksSaved} approved link(s) to Supabase.`
+          : data.message ?? data.error ?? "Approved links validated."
+      );
+    } finally {
+      setSavingPersist(false);
+    }
+  }
 
   async function runPass2Linker() {
     setLinkerLoading(true);
@@ -310,6 +370,24 @@ export function ParentContentTools({ topics }: Props) {
                       </div>
                     );
                   })}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
+                    <button
+                      type="button"
+                      disabled={
+                        savingPersist ||
+                        !Object.values(approvedLinkKeys).some(Boolean)
+                      }
+                      onClick={handleSaveApprovedLinksToDb}
+                      className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
+                    >
+                      {savingPersist ? "Saving..." : "Save Approved Links to DB"}
+                    </button>
+                    {persistMessage && (
+                      <span className="text-[11px] font-medium text-indigo-700">
+                        {persistMessage}
+                      </span>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -553,6 +631,21 @@ export function ParentContentTools({ topics }: Props) {
                           )}
                         </div>
                       ))}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
+                    <button
+                      type="button"
+                      disabled={savingPersist}
+                      onClick={handleApplyDiffToDb}
+                      className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
+                    >
+                      {savingPersist ? "Applying..." : "Apply Diff to Syllabus DB"}
+                    </button>
+                    {persistMessage && (
+                      <span className="text-[11px] font-medium text-indigo-700">
+                        {persistMessage}
+                      </span>
+                    )}
                   </div>
                 </>
               )}

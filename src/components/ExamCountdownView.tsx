@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  Award,
   CalendarClock,
   CheckCircle2,
   Clock,
@@ -34,6 +35,56 @@ export function ExamCountdownView({
   >("ks3-maths");
   const [examTitle, setExamTitle] = useState("Year 8 End-of-Term Assessment");
   const [examDateStr, setExamDateStr] = useState(() => defaultDateInDays(14));
+  const [actualScoreInput, setActualScoreInput] = useState("");
+  const [calibrationLog, setCalibrationLog] = useState<
+    Array<{
+      id: string;
+      examTitle: string;
+      predictedPct: number;
+      actualPct: number;
+      loggedAt: string;
+    }>
+  >([]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem("keystage_exam_calibrations_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setCalibrationLog(parsed);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  function handleLogActualResult(e: React.FormEvent) {
+    e.preventDefault();
+    const score = Number(actualScoreInput);
+    if (!Number.isFinite(score) || score < 0 || score > 100) return;
+    const entry = {
+      id: `cal-${Date.now()}`,
+      examTitle: examTitle.trim() || "School Test",
+      predictedPct: plan.overallPredictedRecallPct,
+      actualPct: Math.round(score),
+      loggedAt: new Date().toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+      }),
+    };
+    const next = [entry, ...calibrationLog].slice(0, 6);
+    setCalibrationLog(next);
+    setActualScoreInput("");
+    try {
+      window.localStorage.setItem(
+        "keystage_exam_calibrations_v1",
+        JSON.stringify(next)
+      );
+    } catch {
+      // Ignore
+    }
+  }
 
   const subjectTopics = useMemo(
     () =>
@@ -284,6 +335,81 @@ export function ExamCountdownView({
               </div>
             );
           })
+        )}
+      </div>
+
+      {/* Post-Exam Calibration: Compare Actual School Test Score vs FSRS Forecast */}
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="flex items-center gap-2">
+          <Award className="h-4 w-4 text-emerald-600" />
+          <h3 className="text-sm font-bold text-slate-900">
+            Post-Test Calibration (Actual Score vs FSRS Forecast)
+          </h3>
+        </div>
+        <p className="text-xs text-slate-500">
+          After you get your school test back, log your actual percentage here to see how closely FSRS predicted your real exam performance.
+        </p>
+        <form
+          onSubmit={handleLogActualResult}
+          className="flex flex-wrap items-center gap-2 text-xs"
+        >
+          <input
+            type="number"
+            min={0}
+            max={100}
+            value={actualScoreInput}
+            onChange={(e) => setActualScoreInput(e.target.value)}
+            placeholder="Actual test % (e.g. 88)"
+            className="w-48 rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs outline-none focus:border-indigo-500"
+          />
+          <button
+            type="submit"
+            disabled={!actualScoreInput.trim()}
+            className="rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
+          >
+            Compare Against {plan.overallPredictedRecallPct}% Forecast
+          </button>
+        </form>
+
+        {calibrationLog.length > 0 && (
+          <div className="space-y-1.5 pt-1">
+            {calibrationLog.map((entry) => {
+              const delta = entry.actualPct - entry.predictedPct;
+              return (
+                <div
+                  key={entry.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs"
+                >
+                  <div>
+                    <span className="font-bold text-slate-900">
+                      {entry.examTitle}
+                    </span>
+                    <span className="ml-2 text-slate-400">{entry.loggedAt}</span>
+                  </div>
+                  <div className="flex items-center gap-2 font-mono">
+                    <span className="text-slate-600">
+                      Predicted: <strong>{entry.predictedPct}%</strong>
+                    </span>
+                    <span className="text-slate-400">vs</span>
+                    <span className="text-indigo-700">
+                      Actual: <strong>{entry.actualPct}%</strong>
+                    </span>
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                        Math.abs(delta) <= 8
+                          ? "bg-emerald-100 text-emerald-800"
+                          : delta > 0
+                            ? "bg-sky-100 text-sky-800"
+                            : "bg-amber-100 text-amber-900"
+                      }`}
+                    >
+                      {delta >= 0 ? `+${delta}%` : `${delta}%`}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
     </div>

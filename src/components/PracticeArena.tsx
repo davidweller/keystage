@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   BookOpen,
   Calculator,
+  Camera,
   CheckCircle2,
   ChevronRight,
   Flag,
@@ -75,6 +76,13 @@ export function PracticeArena({
   const [showScratchpad, setShowScratchpad] = useState(false);
   const [showCalculator, setShowCalculator] = useState(false);
   const [paperRevealed, setPaperRevealed] = useState(false);
+  const [paperPhotoChecking, setPaperPhotoChecking] = useState(false);
+  const [paperVisionNotice, setPaperVisionNotice] = useState<string | null>(null);
+  const [paperVisionDraft, setPaperVisionDraft] = useState<{
+    transcription: string;
+    feedback: string;
+    confirmed: boolean;
+  } | null>(null);
   const [gradeResult, setGradeResult] = useState<GradeResult | null>(null);
   const [aiErrorInsight, setAiErrorInsight] = useState<{
     error_label: "likely_slip" | "likely_misconception";
@@ -99,6 +107,8 @@ export function PracticeArena({
     setAnswer("");
     setHintsUsed(0);
     setPaperRevealed(false);
+    setPaperVisionNotice(null);
+    setPaperVisionDraft(null);
     setShowCalculator(false);
     setGradeResult(null);
     setAiErrorInsight(null);
@@ -230,6 +240,67 @@ export function PracticeArena({
       misconceptionTag: isCorrect ? null : "missed-error-analysis",
     });
     setEngineFeedback(fb);
+  }
+
+  async function handlePaperPhotoUpload(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = e.target.files?.[0];
+    if (!file || !question) return;
+    setPaperPhotoChecking(true);
+    setPaperVisionNotice(null);
+    setPaperVisionDraft(null);
+
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return reject(new Error("Canvas unavailable"));
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.8));
+          };
+          img.onerror = () => reject(new Error("Could not decode image"));
+          img.src = String(reader.result);
+        };
+        reader.onerror = () => reject(new Error("Could not read file"));
+        reader.readAsDataURL(file);
+      });
+
+      const res = await fetch("/api/ai/check-working", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          image_data_url: dataUrl,
+          prompt_markdown: question.prompt_markdown,
+          expected_latex: question.answer_spec.expected_latex,
+        }),
+      });
+      const data = await res.json();
+      if (data.fallback) {
+        setPaperVisionNotice(data.message);
+      } else if (data.result) {
+        setPaperVisionDraft({
+          transcription: data.result.transcription,
+          feedback: data.result.feedback,
+          confirmed: false,
+        });
+      }
+    } catch {
+      setPaperVisionNotice(
+        "Could not process that photo—use Reveal Worked Mark Scheme to self-check cleanly."
+      );
+    } finally {
+      setPaperPhotoChecking(false);
+      e.target.value = "";
+    }
   }
 
   function handlePaperSelfGrade(gotItRight: boolean) {
@@ -574,17 +645,78 @@ export function PracticeArena({
             {mode === "paper_self_check" && (
               <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <p className="text-sm text-slate-700">
-                  Work this out in your real notebook, then reveal the step-by-step mark scheme to check your method.
+                  Work this out in your real notebook, then reveal the step-by-step mark scheme—or snap a photo of your paper working for an optional Vision step check.
                 </p>
-                {!paperRevealed ? (
-                  <button
-                    type="button"
-                    onClick={() => setPaperRevealed(true)}
-                    className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-                  >
-                    Reveal Worked Mark Scheme
-                  </button>
-                ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  {!paperRevealed && (
+                    <button
+                      type="button"
+                      onClick={() => setPaperRevealed(true)}
+                      className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                    >
+                      Reveal Worked Mark Scheme
+                    </button>
+                  )}
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">
+                    <Camera className="h-4 w-4" />
+                    <span>
+                      {paperPhotoChecking ? "Reading photo..." : "Snap / Upload Paper Working"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handlePaperPhotoUpload}
+                      disabled={paperPhotoChecking}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {paperVisionNotice && (
+                  <p className="rounded-lg bg-white p-2.5 text-xs text-slate-600 ring-1 ring-slate-200">
+                    {paperVisionNotice}
+                  </p>
+                )}
+
+                {paperVisionDraft && (
+                  <div className="space-y-2 rounded-xl border border-indigo-200 bg-white p-3 text-xs">
+                    <p className="font-bold text-indigo-900">
+                      Confirm transcription of your notebook photo:
+                    </p>
+                    <p className="rounded-lg bg-slate-50 p-2 font-mono text-slate-800">
+                      {paperVisionDraft.transcription}
+                    </p>
+                    {!paperVisionDraft.confirmed ? (
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPaperVisionDraft((prev) =>
+                              prev ? { ...prev, confirmed: true } : null
+                            )
+                          }
+                          className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
+                        >
+                          Yes, show step feedback
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPaperVisionDraft(null)}
+                          className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-50"
+                        >
+                          Misread — dismiss
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="font-medium text-emerald-800">
+                        {paperVisionDraft.feedback}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {paperRevealed && (
                   <div className="space-y-3">
                     <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
                       {question.worked_solution_steps.map((s) => (

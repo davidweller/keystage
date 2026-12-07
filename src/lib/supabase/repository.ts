@@ -181,3 +181,159 @@ export async function syncStudentSettingsToDb(params: {
   );
   return { persisted: true };
 }
+
+export async function saveParentAiSettingsToDb(params: {
+  apiKey?: string | null;
+  monthlyCapGbp: number;
+}): Promise<{ persisted: boolean; keyLastFour?: string | null }> {
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase.rpc("upsert_household_anthropic_key", {
+    p_api_key: params.apiKey?.trim() || null,
+    p_monthly_cap_gbp: params.monthlyCapGbp,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return {
+    persisted: true,
+    keyLastFour:
+      data && typeof data === "object" && "key_last_four" in data
+        ? (data.key_last_four as string | null)
+        : null,
+  };
+}
+
+export async function applySyllabusDiffToDb(params: {
+  householdId: string;
+  subjectSlug: string;
+  topics: Array<{
+    slug: string;
+    title: string;
+    year_group: 7 | 8 | 9;
+    school_term: string;
+    order_index: number;
+    principles: Array<{
+      slug: string;
+      prompt: string;
+      answer: string;
+      worked_example?: string;
+    }>;
+    skills: Array<{
+      slug: string;
+      description: string;
+      difficulty_band: string;
+      misconception_tags: string[];
+    }>;
+  }>;
+}): Promise<{ persisted: boolean; topicsUpserted: number }> {
+  const supabase = await createServerSupabaseClient();
+  const { data: subjectRow } = await supabase
+    .from("subjects")
+    .select("id")
+    .eq("household_id", params.householdId)
+    .eq("slug", params.subjectSlug)
+    .maybeSingle();
+
+  if (!subjectRow?.id) {
+    return { persisted: false, topicsUpserted: 0 };
+  }
+
+  let topicsUpserted = 0;
+  for (const t of params.topics) {
+    const { data: topicRow } = await supabase
+      .from("topics")
+      .upsert(
+        {
+          subject_id: subjectRow.id,
+          slug: t.slug,
+          title: t.title,
+          year_group: t.year_group,
+          school_term: t.school_term,
+          order_index: t.order_index,
+        },
+        { onConflict: "subject_id,slug" }
+      )
+      .select("id")
+      .single();
+
+    if (!topicRow?.id) continue;
+    topicsUpserted++;
+
+    for (const p of t.principles) {
+      await supabase.from("principles").upsert(
+        {
+          topic_id: topicRow.id,
+          slug: p.slug,
+          prompt: p.prompt,
+          answer: p.answer,
+          worked_example: p.worked_example ?? null,
+        },
+        { onConflict: "topic_id,slug" }
+      );
+    }
+
+    for (const s of t.skills) {
+      await supabase.from("skills").upsert(
+        {
+          topic_id: topicRow.id,
+          slug: s.slug,
+          description: s.description,
+          difficulty_band: s.difficulty_band,
+          misconception_tags_json: s.misconception_tags,
+        },
+        { onConflict: "topic_id,slug" }
+      );
+    }
+  }
+
+  return { persisted: true, topicsUpserted };
+}
+
+export async function saveApprovedLinksToDb(params: {
+  householdId: string;
+  subjectSlug: string;
+  links: Array<{
+    topic_slug: string;
+    related_topic_slug: string;
+    link_type: "prerequisite" | "confusable_with";
+  }>;
+}): Promise<{ persisted: boolean; linksSaved: number }> {
+  const supabase = await createServerSupabaseClient();
+  const { data: subjectRow } = await supabase
+    .from("subjects")
+    .select("id")
+    .eq("household_id", params.householdId)
+    .eq("slug", params.subjectSlug)
+    .maybeSingle();
+
+  if (!subjectRow?.id) return { persisted: false, linksSaved: 0 };
+
+  const { data: topicRows } = await supabase
+    .from("topics")
+    .select("id, slug")
+    .eq("subject_id", subjectRow.id);
+
+  const idBySlug = new Map<string, string>();
+  for (const row of topicRows ?? []) {
+    idBySlug.set(row.slug, row.id);
+  }
+
+  let linksSaved = 0;
+  for (const lnk of params.links) {
+    const srcId = idBySlug.get(lnk.topic_slug);
+    const relId = idBySlug.get(lnk.related_topic_slug);
+    if (!srcId || !relId || srcId === relId) continue;
+
+    const { error } = await supabase.from("topic_links").upsert(
+      {
+        topic_id: srcId,
+        related_topic_id: relId,
+        link_type: lnk.link_type,
+      },
+      { onConflict: "topic_id,related_topic_id,link_type" }
+    );
+    if (!error) linksSaved++;
+  }
+
+  return { persisted: true, linksSaved };
+}
