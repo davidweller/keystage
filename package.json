@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "seed:sql": "node scripts/generate-syllabus-seed.mjs"
+    "seed:sql": "node scripts/generate-syllabus-seed.mjs",
+    "map:update": "node scripts/update-project-map.mjs",
+    "map:update:tests": "node scripts/update-project-map.mjs --run-tests"
   },
   "dependencies": {
     "@cortex-js/compute-engine": "^0.30.2",

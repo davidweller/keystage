@@ -20,10 +20,10 @@ export function GeometryDiagram({ spec }: Props) {
 
     const unknownPos =
       relationship === "alternate"
-        ? { x: 102, y: 135, arcD: "M 103 145 A 24 24 0 0 1 142 125" }
+        ? { x: 92, y: 134, arcD: "M 103 145 A 24 24 0 0 1 142 125" }
         : relationship === "co_interior"
-          ? { x: 158, y: 135, arcD: "M 142 125 A 24 24 0 0 1 153 145" }
-          : { x: 152, y: 170, arcD: "M 153 145 A 24 24 0 0 1 114 165" };
+          ? { x: 164, y: 134, arcD: "M 142 125 A 24 24 0 0 1 153 145" }
+          : { x: 158, y: 174, arcD: "M 153 145 A 24 24 0 0 1 114 165" };
 
     return (
       <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-white p-4">

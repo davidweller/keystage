@@ -1,0 +1,466 @@
+{
+  "project": {
+    "name": "Keystage",
+    "subtitle": "KS3 Smart Revision PWA — Living Project Map & Completion Tracker",
+    "prdFile": "Keystage PRD.md",
+    "prdVersion": "Draft v0.3",
+    "repoRoot": "e:/code/keystage"
+  },
+  "phases": [
+    {
+      "id": "pilot-v1",
+      "name": "Pilot v1 — Maths MVP",
+      "shortName": "Pilot v1",
+      "tagline": "Core FSRS engine, Maths skill tree, practice modes, AI verification gate & parent dashboard",
+      "color": "#34d399"
+    },
+    {
+      "id": "phase-2",
+      "name": "Phase 2 — Multi-Subject & Vision",
+      "shortName": "Phase 2",
+      "tagline": "7-subject KS3 expansion, Science/Computing generators, interactive labs, rubrics & Vision checks",
+      "color": "#38bdf8"
+    },
+    {
+      "id": "launch-future",
+      "name": "Launch, QA & Post-Phase 2",
+      "shortName": "Launch & Future",
+      "tagline": "Live Supabase/Vercel deployment, iPad Safari pilot tuning, exam compression & future features",
+      "color": "#a78bfa"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "pwa-foundations",
+      "title": "Next.js PWA & Auth Shell",
+      "phase": "pilot-v1",
+      "column": 0,
+      "row": 0,
+      "track": "infra",
+      "prdSection": "§5.4, §7, §14.1",
+      "weight": 8,
+      "status": "done",
+      "dependsOn": [],
+      "files": [
+        "public/manifest.json",
+        "public/sw.js",
+        "src/app/layout.tsx",
+        "src/app/login/page.tsx",
+        "src/app/auth/signout/route.ts",
+        "src/lib/storage/offline-queue.ts"
+      ],
+      "notes": "Installable Next.js 15 App Router PWA with service worker, local demo persistence, iOS Safari-safe offline sync queue, and Parent (email) + Student (username + PIN) login page.",
+      "subtasks": [
+        { "label": "Next.js 15 App Router + TypeScript + Tailwind v4 setup", "done": true },
+        { "label": "PWA manifest, icon, and service worker (public/sw.js)", "done": true },
+        { "label": "Student (username + PIN) & Parent (email) login flow", "done": true },
+        { "label": "Local Demo Mode persistence + iOS Safari offline sync queue", "done": true },
+        { "label": "GitHub Actions CI pipeline (lint, typecheck, Vitest, build)", "done": true }
+      ]
+    },
+    {
+      "id": "db-schema-rls",
+      "title": "Multi-Subject Schema, RLS & Vault",
+      "phase": "pilot-v1",
+      "column": 0,
+      "row": 1,
+      "track": "infra",
+      "prdSection": "§9, §12.1, §14.2",
+      "weight": 9,
+      "status": "done",
+      "dependsOn": [],
+      "files": [
+        "supabase/migrations/0001_initial_schema.sql",
+        "supabase/migrations/0002_rls_and_vault.sql",
+        "supabase/seed/tggs_ks3_syllabus.sql",
+        "scripts/generate-syllabus-seed.mjs",
+        "src/lib/supabase/repository.ts"
+      ],
+      "notes": "Full 21-table Postgres schema (full ts-fsrs review_state, multi-year topics, reference_materials, flags, question_reports, ai_usage_logs), 37 household-isolated RLS policies, Supabase Vault helpers, and SQL seed generator.",
+      "subtasks": [
+        { "label": "21-table multi-subject Supabase Postgres migration", "done": true },
+        { "label": "37 household-scoped Row-Level Security policies", "done": true },
+        { "label": "Supabase Vault helpers for encrypted BYOK Anthropic keys", "done": true },
+        { "label": "TGGS KS3 syllabus SQL seed generator script", "done": true },
+        { "label": "Server-side Supabase state & attempt repository", "done": true }
+      ]
+    },
+    {
+      "id": "maths-curriculum",
+      "title": "Years 7–9 Maths Syllabus & Generators",
+      "phase": "pilot-v1",
+      "column": 1,
+      "row": 0,
+      "track": "curriculum",
+      "prdSection": "§4, §12.5, §14.2–3",
+      "weight": 12,
+      "status": "done",
+      "autoMetric": "subjectCoverage:ks3-maths",
+      "dependsOn": ["db-schema-rls"],
+      "files": [
+        "src/data/curriculum/ks3-maths.json",
+        "src/lib/math/templates.ts",
+        "src/lib/math/templates.test.ts",
+        "src/lib/curriculum/schema.ts"
+      ],
+      "notes": "All 31 KS3 Maths topics (Y7: 11, Y8: 10, Y9: 10) loaded with principles, prerequisite & confusable links, and 100% backed by seeded, auto-verified TypeScript generators across difficulty tiers 1–3.",
+      "subtasks": [
+        { "label": "Full Years 7–9 TGGS Maths curriculum JSON (31 topics)", "done": true },
+        { "label": "Cross-year prerequisite & confusable topic links", "done": true },
+        { "label": "Seeded TypeScript generators covering 31/31 Maths topics", "done": true },
+        { "label": "Automated Verification Gate unit tests across tiers 1–3", "done": true }
+      ]
+    },
+    {
+      "id": "grading-engine",
+      "title": "Compute Engine Grader & SI Units",
+      "phase": "pilot-v1",
+      "column": 1,
+      "row": 1,
+      "track": "engine",
+      "prdSection": "§7, §12.2, §14.3",
+      "weight": 10,
+      "status": "done",
+      "dependsOn": ["pwa-foundations"],
+      "files": [
+        "src/lib/math/grader.ts",
+        "src/lib/math/grader.test.ts",
+        "src/lib/math/units.ts",
+        "src/lib/math/calc.ts",
+        "src/app/api/grade/route.ts"
+      ],
+      "notes": "Deterministic @cortex-js/compute-engine grader with structural AST checks (factorised, expanded, simplified fraction, standard form), mixed numbers, ratios, coordinates, inequalities, multiple roots, and SI unit normalisation.",
+      "subtasks": [
+        { "label": "Compute Engine numeric & algebraic equivalence checking", "done": true },
+        { "label": "AST checks: factorised, expanded, simplified fraction, standard form", "done": true },
+        { "label": "Mixed numbers, ratios, coordinates, inequalities & multiple roots", "done": true },
+        { "label": "SI unit normalisation layer (g/kg, cm/m, mL/L, etc.)", "done": true },
+        { "label": "Structured distractor misconception matching at zero AI cost", "done": true }
+      ]
+    },
+    {
+      "id": "fsrs-scheduler",
+      "title": "Modality-Weighted FSRS & Escalation Engine",
+      "phase": "pilot-v1",
+      "column": 2,
+      "row": 0,
+      "track": "engine",
+      "prdSection": "§5.2, §12.3–4, §13",
+      "weight": 11,
+      "status": "done",
+      "dependsOn": ["grading-engine"],
+      "files": [
+        "src/lib/learning/fsrs.ts",
+        "src/lib/learning/fsrs.test.ts",
+        "src/lib/learning/escalation.ts",
+        "src/lib/learning/milestones.ts",
+        "src/components/DailyQueueCard.tsx"
+      ],
+      "notes": "Full ts-fsrs scheduler with modality caps (MCQ/hints/worked examples), separate difficulty tiering (1–3), decoupled confidence + hypercorrection, implicit prerequisite credit, Holiday Mode, Rescue Mission cap, and 3-stage escalation ladder.",
+      "subtasks": [
+        { "label": "Modality-weighted ts-fsrs scheduling & difficulty tiers 1–3", "done": true },
+        { "label": "Decoupled confidence calibration & hypercorrection trigger", "done": true },
+        { "label": "Implicit prerequisite credit + silent Year 7 verification", "done": true },
+        { "label": "Guided Daily Queue, Rescue Mission cap (1/session) & Holiday Mode", "done": true },
+        { "label": "3-stage escalation ladder + student 'I think I get it now' retry", "done": true }
+      ]
+    },
+    {
+      "id": "skill-tree-onboarding",
+      "title": "Starlight Skill Tree, Onboarding & Diagnostics",
+      "phase": "pilot-v1",
+      "column": 2,
+      "row": 1,
+      "track": "student-ui",
+      "prdSection": "§5.1, §14.4",
+      "weight": 10,
+      "status": "done",
+      "dependsOn": ["maths-curriculum", "fsrs-scheduler"],
+      "files": [
+        "src/components/ConstellationMap.tsx",
+        "src/components/SkillTreeView.tsx",
+        "src/components/OnboardingModal.tsx",
+        "src/components/TestOutModal.tsx",
+        "src/components/RecapFlashcardsModal.tsx",
+        "src/lib/curriculum/constellation-layout.ts"
+      ],
+      "notes": "Interactive SVG Starlight Constellation (3 themes, horizontal/vertical responsive layout, strand filters, prereq/confusable beams), List view, 5-min onboarding, Test Out diagnostic (12-day FSRS stability), and Quick Recap + Principle Flashcards.",
+      "subtasks": [
+        { "label": "Starlight Constellation SVG skill tree + 3 sky themes", "done": true },
+        { "label": "Year 7 Unverified, Year 8 active, Year 9 Fog of War + 'We did this in class'", "done": true },
+        { "label": "5-minute onboarding modal (avatar, theme, daily time goal)", "done": true },
+        { "label": "Unassisted Test Out diagnostic (3 questions -> 12-day FSRS window)", "done": true },
+        { "label": "Quick Recap Cheat Sheet + Principle Flashcards modal", "done": true }
+      ]
+    },
+    {
+      "id": "practice-games",
+      "title": "Practice Arena, Games & Fluency Sprint",
+      "phase": "pilot-v1",
+      "column": 3,
+      "row": 0,
+      "track": "student-ui",
+      "prdSection": "§5.1, §12.6, §14.4, §14.7",
+      "weight": 12,
+      "status": "done",
+      "dependsOn": ["skill-tree-onboarding", "grading-engine"],
+      "files": [
+        "src/components/PracticeArena.tsx",
+        "src/components/MathKeypad.tsx",
+        "src/components/ScratchpadCanvas.tsx",
+        "src/components/ScientificCalculator.tsx",
+        "src/components/GeometryDiagram.tsx",
+        "src/components/MiniQuizView.tsx",
+        "src/components/JeopardyBoardView.tsx",
+        "src/components/FluencySprintView.tsx",
+        "src/components/StudentProfileView.tsx"
+      ],
+      "notes": "All Pilot v1 practice modes (Free Response, MCQ, Spot the Mistake, Faded Examples, Paper Self-Check), 2-step Hints, curated touch keypad, DEG calculator, canvas scratchpad, Mini-Quiz, 5x5 Jeopardy, 60s Fluency Sprint, and Student Mastery Profile.",
+      "subtasks": [
+        { "label": "Free-response, MCQ, Spot the Mistake, Faded Examples & Paper Self-Check", "done": true },
+        { "label": "2-step progressive Hint Ladder & Calculator/Non-Calculator badges", "done": true },
+        { "label": "Curated per-mode touch keypad, DEG Scientific Calculator & HTML5 scratchpad", "done": true },
+        { "label": "Mini-Quiz ('Practice for a Test') & 5x5 Jeopardy Board", "done": true },
+        { "label": "60-second Fluency Sprint restricted to Principles & Strong skills", "done": true },
+        { "label": "Student Mastery Profile, calibration insights & milestone rewards", "done": true }
+      ]
+    },
+    {
+      "id": "ai-verification-gate",
+      "title": "Claude AI Wrapper & Verification Gate",
+      "phase": "pilot-v1",
+      "column": 3,
+      "row": 1,
+      "track": "ai",
+      "prdSection": "§4, §8, §12.5, §14.5",
+      "weight": 10,
+      "status": "done",
+      "dependsOn": ["grading-engine"],
+      "files": [
+        "src/lib/ai/claude-client.ts",
+        "src/lib/ai/claude-client.test.ts",
+        "src/lib/ai/verification-gate.ts",
+        "src/lib/ai/verification-gate.test.ts",
+        "src/app/api/ai/generate/route.ts",
+        "src/app/api/ai/classify-error/route.ts",
+        "src/app/api/ai/propose-links/route.ts"
+      ],
+      "notes": "Server-side Claude wrapper with Haiku/Sonnet routing, prompt caching, GBP cost estimation, spend cap guardrails, deterministic fallback, Pass-2 topic linker, and Automated Verification Gate (Zod + Compute Engine + non-equivalent distractors).",
+      "subtasks": [
+        { "label": "Server-side Claude wrapper (Haiku/Sonnet routing + prompt caching)", "done": true },
+        { "label": "Automated Verification Gate (Zod + Compute Engine + distractor checks)", "done": true },
+        { "label": "Novel error classifier (likely slip vs likely misconception)", "done": true },
+        { "label": "Pass-2 cross-year prerequisite & confusable linker API", "done": true },
+        { "label": "Graceful deterministic fallback when key unset or monthly cap hit", "done": true }
+      ]
+    },
+    {
+      "id": "parent-dashboard",
+      "title": "Respectful Parent Dashboard & Weekly Digest",
+      "phase": "pilot-v1",
+      "column": 4,
+      "row": 0.5,
+      "track": "parent-ui",
+      "prdSection": "§5.3, §12.7, §14.6",
+      "weight": 10,
+      "status": "in_progress",
+      "dependsOn": ["fsrs-scheduler", "ai-verification-gate", "db-schema-rls"],
+      "files": [
+        "src/components/KeystageApp.tsx",
+        "src/components/ParentHeatmap.tsx",
+        "src/components/ParentContentTools.tsx",
+        "src/lib/curriculum/diff-merge.ts",
+        "src/lib/email/weekly-digest.ts",
+        "src/app/api/cron/weekly-digest/route.ts",
+        "vercel.json"
+      ],
+      "notes": "UI complete for 7-subject heatmap, Learning Flag Queue, Question Quality Queue, Diff-Safe Importer preview, Pass-2 Linker UI, Template Bank Inspector, JSON backup, AI cap selector & Vercel cron digest. Remaining: persist importer diffs, approved links, and Vault BYOK key directly to Supabase.",
+      "subtasks": [
+        { "label": "7-subject KS3 term-plan mastery heatmap & misconception patterns", "done": true },
+        { "label": "Learning Flag Queue + separate Question Quality Quarantine Queue", "done": true },
+        { "label": "Diff-Safe Syllabus Importer preview, Pass-2 Linker & Template Bank UI", "done": true },
+        { "label": "One-click JSON syllabus backup & scheduled Weekly Digest cron route", "done": true },
+        { "label": "Persist BYOK Vault key, importer diffs & approved links to Supabase DB", "done": false }
+      ]
+    },
+    {
+      "id": "multi-subject-syllabi",
+      "title": "7-Subject KS3 Curriculum & Interactive Lab",
+      "phase": "phase-2",
+      "column": 5,
+      "row": 0,
+      "track": "phase2",
+      "prdSection": "§5.5, §12.2, §14.8–9",
+      "weight": 11,
+      "status": "in_progress",
+      "dependsOn": ["skill-tree-onboarding", "ai-verification-gate"],
+      "files": [
+        "src/data/curriculum/ks3-science.json",
+        "src/data/curriculum/ks3-computing.json",
+        "src/data/curriculum/ks3-english.json",
+        "src/data/curriculum/ks3-history.json",
+        "src/data/curriculum/ks3-geography.json",
+        "src/data/curriculum/ks3-rpe.json",
+        "src/components/MultiSubjectPractice.tsx",
+        "src/lib/learning/cloze.ts",
+        "src/app/api/ai/mark-rubric/route.ts"
+      ],
+      "notes": "All 7 subjects (119 topics, 28 reference materials) loaded into skill tree + Interactive Lab (Cloze Deletion, 5 SVG Pin & Label diagrams, History Timeline, UK Command-Word Rubric Marking). Remaining: parent-uploadable custom SVG Pin & Label editor and per-topic History timelines.",
+      "subtasks": [
+        { "label": "Load full Y7–9 Science, Computing, English, History, Geography & RPE JSONs", "done": true },
+        { "label": "Cloze Deletion active recall engine for principles & quotations", "done": true },
+        { "label": "Built-in SVG Pin & Label diagrams (Cell, Plant, Circuit, River, Volcano)", "done": true },
+        { "label": "UK Command-Word Rubric AI marking (State/Describe/Explain/Compare/Evaluate)", "done": true },
+        { "label": "Parent-uploadable custom SVG/image Pin & Label coordinate editor", "done": false },
+        { "label": "Topic-specific History timelines & reference_materials management UI", "done": false }
+      ]
+    },
+    {
+      "id": "science-generators",
+      "title": "KS3 Science Verified Generators",
+      "phase": "phase-2",
+      "column": 6,
+      "row": 0,
+      "track": "phase2",
+      "prdSection": "§5.5, §12.2, §14.9",
+      "weight": 10,
+      "status": "in_progress",
+      "autoMetric": "subjectCoverage:ks3-science",
+      "dependsOn": ["multi-subject-syllabi", "grading-engine"],
+      "files": [
+        "src/data/curriculum/ks3-science.json",
+        "src/lib/math/templates.ts",
+        "src/lib/math/units.ts"
+      ],
+      "notes": "Auto-tracked from live curriculum & TEMPLATE_REGISTRY. Biology, Chemistry & Physics quantitative/equation generators with SI unit grading; remaining 14 Science topics still need verified generators.",
+      "subtasks": [
+        { "label": "Physics calculation generators (speed, density, moments, circuits, waves, energy)", "done": true },
+        { "label": "Chemistry stoichiometry, pH, periodic table & reaction generators", "done": true },
+        { "label": "Biology microscopy, respiration & ecology quantitative generators", "done": true },
+        { "label": "Remaining KS3 Science topics + mhchem chemical equation balancing", "done": false }
+      ]
+    },
+    {
+      "id": "computing-generators",
+      "title": "KS3 Computing Verified Generators",
+      "phase": "phase-2",
+      "column": 6,
+      "row": 1,
+      "track": "phase2",
+      "prdSection": "§5.5, §14.9",
+      "weight": 8,
+      "status": "in_progress",
+      "autoMetric": "subjectCoverage:ks3-computing",
+      "dependsOn": ["multi-subject-syllabi", "grading-engine"],
+      "files": [
+        "src/data/curriculum/ks3-computing.json",
+        "src/lib/math/templates.ts",
+        "src/components/MiniQuizView.tsx",
+        "src/components/JeopardyBoardView.tsx"
+      ],
+      "notes": "Auto-tracked from live curriculum & TEMPLATE_REGISTRY. Binary/hex, bitmap file sizes, sound sampling, logic/Boolean & network calculation generators live across Practice, Mini-Quiz, Jeopardy & Exam Countdown.",
+      "subtasks": [
+        { "label": "Data representation generators (binary, hex, ASCII, image & sound size)", "done": true },
+        { "label": "Computing support in Practice filter, Mini-Quiz, Jeopardy & Exam Countdown", "done": true },
+        { "label": "Remaining 7 Computing topics (logic gates, Python trace, searching/sorting, SQL)", "done": false }
+      ]
+    },
+    {
+      "id": "vision-mathlive",
+      "title": "Vision Working Check & MathLive Upgrade",
+      "phase": "phase-2",
+      "column": 5,
+      "row": 1,
+      "track": "phase2",
+      "prdSection": "§5.5, §7, §14.8",
+      "weight": 8,
+      "status": "in_progress",
+      "dependsOn": ["practice-games", "ai-verification-gate"],
+      "files": [
+        "src/components/ScratchpadCanvas.tsx",
+        "src/app/api/ai/check-working/route.ts",
+        "src/components/MathKeypad.tsx"
+      ],
+      "notes": "On-demand canvas scratchpad Vision working check + student transcription confirmation UI is implemented! Remaining: phone photo upload for paper working + full MathLive <math-field> (with mhchem) for iPad touch ergonomics.",
+      "subtasks": [
+        { "label": "On-demand canvas crop/PNG export -> Claude Vision /api/ai/check-working", "done": true },
+        { "label": "Student transcription confirmation step before logging misconception", "done": true },
+        { "label": "Camera/photo upload from Paper-Working Self-Check mode", "done": false },
+        { "label": "Upgrade text input + MathKeypad to full MathLive <math-field> (+ mhchem)", "done": false }
+      ]
+    },
+    {
+      "id": "exam-countdown-offline",
+      "title": "Exam Countdown Compression & Offline Sync",
+      "phase": "launch-future",
+      "column": 7,
+      "row": 0,
+      "track": "future",
+      "prdSection": "§6",
+      "weight": 7,
+      "status": "in_progress",
+      "dependsOn": ["fsrs-scheduler", "pwa-foundations"],
+      "files": [
+        "src/lib/learning/exam-planner.ts",
+        "src/lib/learning/exam-planner.test.ts",
+        "src/components/ExamCountdownView.tsx",
+        "src/lib/storage/offline-queue.ts",
+        "src/lib/storage/offline-queue.test.ts"
+      ],
+      "notes": "Built ahead of schedule from PRD §6! Projects FSRS recall curves onto an upcoming exam date with compressed booster schedules (Maths, Science & Computing) plus iOS Safari foreground/online offline queue. Remaining: post-exam actual score vs predicted recall comparison.",
+      "subtasks": [
+        { "label": "FSRS recall projection onto upcoming exam date (ExamCountdownView)", "done": true },
+        { "label": "Multi-subject Exam Countdown support (Maths, Science, Computing)", "done": true },
+        { "label": "iOS Safari-safe offline attempt queue & reconnect flusher", "done": true },
+        { "label": "Record actual school test result vs predicted recall calibration", "done": false }
+      ]
+    },
+    {
+      "id": "prod-deploy-pilot",
+      "title": "Live Deployment, iOS QA & Pilot Tuning",
+      "phase": "launch-future",
+      "column": 7,
+      "row": 1,
+      "track": "infra",
+      "prdSection": "§10, §14.7, §15",
+      "weight": 10,
+      "status": "planned",
+      "dependsOn": ["parent-dashboard", "practice-games", "db-schema-rls"],
+      "files": [
+        ".env.example",
+        "vercel.json",
+        "README.md",
+        "supabase/migrations/0001_initial_schema.sql",
+        "supabase/migrations/0002_rls_and_vault.sql"
+      ],
+      "notes": "Ready for production provisioning: create UK/EU Supabase project (eu-west-2), run migrations + TGGS seed, deploy to Vercel with env vars & Resend digest, test on real iPad/iPhone Safari PWA, and tune FSRS from 2–3 weeks of real use.",
+      "subtasks": [
+        { "label": "Provision UK/EU Supabase project (eu-west-2) & apply migrations + seed", "done": false },
+        { "label": "Deploy to Vercel with Anthropic, Resend & CRON_SECRET env vars", "done": false },
+        { "label": "Real iPad & iPhone Safari PWA Home Screen & keypad ergonomics QA", "done": false },
+        { "label": "Student preference check-in & 2–3 week Pilot v1 tuning from logs", "done": false }
+      ]
+    },
+    {
+      "id": "future-homework-scale",
+      "title": "Homework Upload & Multi-Family Expansion",
+      "phase": "launch-future",
+      "column": 8,
+      "row": 0.5,
+      "track": "future",
+      "prdSection": "§6, §9",
+      "weight": 6,
+      "status": "planned",
+      "dependsOn": ["vision-mathlive", "prod-deploy-pilot"],
+      "files": [
+        "Keystage PRD.md"
+      ],
+      "notes": "Post-Phase 2 roadmap items: upload homework sheets/class notes to generate targeted practice, reusable game-template SDK, and formal UK Children's Code / GDPR flows if ever opened beyond the household.",
+      "subtasks": [
+        { "label": "Homework sheet / class notes photo upload -> targeted practice generator", "done": false },
+        { "label": "Reusable mini-game template framework informed by Pilot v1 analytics", "done": false },
+        { "label": "Teacher/multi-household UK Children's Code & GDPR export/deletion flows", "done": false }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import {
 import type { ConfidenceLevel } from "@/lib/types";
 import type { DemoTopic } from "@/lib/demo-data";
 import { MultiSubjectPractice } from "./MultiSubjectPractice";
+import { RichMathText } from "./RichMathText";
 
 interface Props {
   topic: DemoTopic;
@@ -170,7 +171,7 @@ export function RecapFlashcardsModal({
         ) : activeTab === "recap" ? (
           <div className="space-y-4">
             <p className="rounded-xl bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-700">
-              {topic.recap_markdown}
+              <RichMathText text={topic.recap_markdown} />
             </p>
 
             {topic.reference_materials.length > 0 && (
@@ -205,9 +206,13 @@ export function RecapFlashcardsModal({
                     </p>
                     {revealed ? (
                       <div className="mt-2 space-y-1 text-xs text-slate-700">
-                        <p className="font-medium text-emerald-800">{p.rule}</p>
+                        <p className="font-medium text-emerald-800">
+                          <RichMathText text={p.rule} />
+                        </p>
                         {p.example && (
-                          <p className="text-slate-500">Example: {p.example}</p>
+                          <p className="text-slate-500">
+                            Example: <RichMathText text={p.example} />
+                          </p>
                         )}
                       </div>
                     ) : (

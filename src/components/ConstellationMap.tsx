@@ -25,6 +25,7 @@ import {
   CONSTELLATION_THEMES,
   type ConstellationThemeId,
 } from "@/lib/curriculum/themes";
+import { RichMathText } from "./RichMathText";
 
 export type StarVisualKind =
   | "strong"
@@ -863,7 +864,7 @@ export function ConstellationMap({
                 </div>
 
                 <p className="rounded-xl border border-slate-100 bg-slate-50/90 p-3 text-xs leading-relaxed text-slate-700">
-                  {selectedTopic.recap_markdown}
+                  <RichMathText text={selectedTopic.recap_markdown} />
                 </p>
 
                 {selectedTopic.reference_materials.length > 0 && (

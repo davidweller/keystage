@@ -49,15 +49,35 @@ export function buildShortStarLabel(title: string): string {
     .replace(/\s+/g, " ")
     .trim();
 
-  // Keep concise before colon if colon exists and prefix is meaningful
+  // Keep concise before colon unless the prefix is a generic subject label (e.g. "Python")
   if (clean.includes(":")) {
     const [left, right] = clean.split(":").map((s) => s.trim());
-    clean = left.length >= 6 && left.length <= 22 ? left : right || left;
+    const genericPrefixes = new Set([
+      "python",
+      "capstone project",
+      "how computers work",
+    ]);
+    if (genericPrefixes.has(left.toLowerCase()) && right) {
+      const rightFirst = right.split(/[,&]/)[0].trim();
+      clean =
+        left.toLowerCase() === "python"
+          ? `Python: ${rightFirst}`
+          : rightFirst;
+    } else {
+      clean = left.length >= 6 && left.length <= 22 ? left : right || left;
+    }
   }
 
-  if (clean.length <= 21) return clean;
+  const stripDangling = (s: string) =>
+    s
+      .replace(/[\s,&:;–—-]+$/g, "")
+      .replace(/\s+(?:and|of|in|to|for|with|&)$/i, "")
+      .replace(/[\s,&:;–—-]+$/g, "")
+      .trim();
 
-  // Trim cleanly at word boundary
+  if (clean.length <= 21) return stripDangling(clean);
+
+  // Trim cleanly at word boundary and strip any trailing commas/ampersands
   const words = clean.split(" ");
   let out = "";
   for (const w of words) {
@@ -65,7 +85,7 @@ export function buildShortStarLabel(title: string): string {
     if (next.length > 20) break;
     out = next;
   }
-  return out || clean.slice(0, 20);
+  return stripDangling(out || clean.slice(0, 20));
 }
 
 /**
