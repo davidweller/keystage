@@ -634,3 +634,145 @@ export async function checkScratchpadWorkingVision(
     };
   }
 }
+
+const ProposedLinkSchema = z.object({
+  topic_slug: z.string().min(1),
+  related_topic_slug: z.string().min(1),
+  link_type: z.enum(["prerequisite", "confusable_with"]),
+  rationale: z.string().min(4).max(200),
+});
+
+const Pass2LinksSchema = z.object({
+  links: z.array(ProposedLinkSchema),
+});
+
+export type ProposedTopicLink = z.infer<typeof ProposedLinkSchema>;
+
+export interface Pass2TopicSummary {
+  slug: string;
+  title: string;
+  year_group: 7 | 8 | 9;
+  strand: string;
+  existing_prerequisites: string[];
+  existing_confusables: string[];
+}
+
+function deterministicPass2Links(
+  topics: Pass2TopicSummary[]
+): ProposedTopicLink[] {
+  const proposals: ProposedTopicLink[] = [];
+  const seen = new Set<string>();
+
+  const tokensOf = (title: string) =>
+    new Set(
+      (title.toLowerCase().match(/\b[a-z]{4,}\b/g) ?? []).filter(
+        (w) => !["year", "intro", "introduction", "basic", "problem", "solving", "using"].includes(w)
+      )
+    );
+
+  for (const dst of topics) {
+    const dstTokens = tokensOf(dst.title);
+    for (const src of topics) {
+      if (src.slug === dst.slug) continue;
+      if (src.strand !== dst.strand) continue;
+
+      const srcTokens = tokensOf(src.title);
+      const overlap = [...dstTokens].filter((t) => srcTokens.has(t));
+      if (overlap.length === 0) continue;
+
+      if (
+        src.year_group < dst.year_group &&
+        !dst.existing_prerequisites.includes(src.slug)
+      ) {
+        const key = `pre:${dst.slug}->${src.slug}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          proposals.push({
+            topic_slug: dst.slug,
+            related_topic_slug: src.slug,
+            link_type: "prerequisite",
+            rationale: `Spiral progression in ${dst.strand} (shared concept: ${overlap[0]}).`,
+          });
+        }
+      } else if (
+        src.year_group === dst.year_group &&
+        !dst.existing_confusables.includes(src.slug) &&
+        !src.existing_confusables.includes(dst.slug)
+      ) {
+        const pairKey = [src.slug, dst.slug].sort().join("<->");
+        if (!seen.has(pairKey)) {
+          seen.add(pairKey);
+          proposals.push({
+            topic_slug: dst.slug,
+            related_topic_slug: src.slug,
+            link_type: "confusable_with",
+            rationale: `Same-year ${dst.strand} topics sharing "${overlap[0]}" — good candidate for interleaved contrast.`,
+          });
+        }
+      }
+      if (proposals.length >= 12) return proposals;
+    }
+  }
+  return proposals;
+}
+
+/**
+ * Pass 2 Cross-Year & Confusable Topic Linker (PRD §12.5):
+ * Uses lightweight Haiku to review saved Years 7–9 topics and propose new
+ * `prerequisite` and `confusable_with` links for visual approval.
+ * Falls back cleanly to deterministic spiral-strand analysis when no API key is set.
+ */
+export async function proposePass2TopicLinks(
+  input: {
+    subjectName: string;
+    topics: Pass2TopicSummary[];
+  },
+  config: ClaudeClientConfig = {}
+): Promise<{
+  mode: "ai_haiku" | "deterministic_spiral";
+  links: ProposedTopicLink[];
+  usage?: AiUsageLogEntry;
+}> {
+  const validSlugs = new Set(input.topics.map((t) => t.slug));
+  const availability = checkAiAvailability(config);
+  if (!availability.available) {
+    return {
+      mode: "deterministic_spiral",
+      links: deterministicPass2Links(input.topics),
+    };
+  }
+
+  try {
+    const compactList = input.topics
+      .map(
+        (t) =>
+          `Y${t.year_group} [${t.strand}] ${t.slug}: ${t.title} (prereqs: ${t.existing_prerequisites.join(",") || "none"})`
+      )
+      .join("\n");
+
+    const { json, usage } = await callClaudeJson({
+      config,
+      purpose: "pass2_linking",
+      systemPrompt:
+        'You are a UK KS3 curriculum designer. Review Years 7–9 topics and propose up to 8 missing prerequisite or confusable_with links using ONLY the exact provided slugs. Respond strictly with JSON: {"links": [{"topic_slug": string, "related_topic_slug": string, "link_type": "prerequisite"|"confusable_with", "rationale": string}]}.',
+      userPrompt: `Subject: ${input.subjectName}\nTopics:\n${compactList}`,
+      maxTokens: 700,
+    });
+
+    const parsed = Pass2LinksSchema.safeParse(json);
+    if (!parsed.success) throw new Error("Invalid Pass-2 links schema");
+
+    const cleanLinks = parsed.data.links.filter(
+      (l) =>
+        l.topic_slug !== l.related_topic_slug &&
+        validSlugs.has(l.topic_slug) &&
+        validSlugs.has(l.related_topic_slug)
+    );
+    return { mode: "ai_haiku", links: cleanLinks, usage };
+  } catch {
+    return {
+      mode: "deterministic_spiral",
+      links: deterministicPass2Links(input.topics),
+    };
+  }
+}

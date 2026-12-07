@@ -8,6 +8,7 @@ import {
   extractJsonObject,
   generateVerifiedAiQuestion,
   markShortWrittenRubric,
+  proposePass2TopicLinks,
   selectModelForPurpose,
 } from "./claude-client";
 
@@ -166,5 +167,39 @@ describe("Server-side Claude AI wrapper", () => {
       { apiKey: "" }
     );
     expect(res.fallback).toBe(true);
+  });
+
+  it("proposes cross-year spiral links deterministically on Pass 2 when no API key is set", async () => {
+    const res = await proposePass2TopicLinks(
+      {
+        subjectName: "Maths",
+        topics: [
+          {
+            slug: "y7-angles",
+            title: "Angles on Straight Lines",
+            year_group: 7,
+            strand: "Geometry",
+            existing_prerequisites: [],
+            existing_confusables: [],
+          },
+          {
+            slug: "y8-angles-parallel",
+            title: "Angles in Parallel Lines",
+            year_group: 8,
+            strand: "Geometry",
+            existing_prerequisites: [],
+            existing_confusables: [],
+          },
+        ],
+      },
+      { apiKey: "" }
+    );
+    expect(res.mode).toBe("deterministic_spiral");
+    expect(res.links.length).toBe(1);
+    expect(res.links[0]).toMatchObject({
+      topic_slug: "y8-angles-parallel",
+      related_topic_slug: "y7-angles",
+      link_type: "prerequisite",
+    });
   });
 });

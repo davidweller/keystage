@@ -160,7 +160,81 @@ export function KeystageApp({
       setShowOnboarding(true);
     }
     setHydratedFromStorage(true);
-  }, []);
+
+    // When Supabase is configured & user is signed in, hydrate live Postgres state over local cache
+    if (supabaseConfigured) {
+      fetch("/api/state")
+        .then((r) => r.json())
+        .then((data) => {
+          if (!data?.authenticated) return;
+          if (data.settings) {
+            const b = data.settings.daily_time_budget_mins;
+            if (b === 10 || b === 15 || b === 20) setDailyBudgetMins(b);
+            if (
+              data.settings.active_theme === "aurora" ||
+              data.settings.active_theme === "nebula" ||
+              data.settings.active_theme === "dawn"
+            ) {
+              setThemeId(data.settings.active_theme);
+            }
+          }
+          if (Array.isArray(data.topicStates) && data.topicStates.length > 0) {
+            const overrides = new Map<string, UnlockState>();
+            for (const row of data.topicStates) {
+              const tSlug = row.topics?.slug;
+              const sSlug = row.topics?.subjects?.slug;
+              if (tSlug && sSlug && row.unlock_state) {
+                overrides.set(`${sSlug}::${tSlug}`, row.unlock_state as UnlockState);
+              }
+            }
+            if (overrides.size > 0) {
+              setTopics((prev) =>
+                prev.map((t) =>
+                  overrides.has(t.id)
+                    ? { ...t, unlock_state: overrides.get(t.id)! }
+                    : t
+                )
+              );
+            }
+          }
+          if (Array.isArray(data.reviewStates) && data.reviewStates.length > 0) {
+            const mapped: Record<string, ReviewStateRecord> = {};
+            for (const rs of data.reviewStates) {
+              const skSlug = rs.skills?.slug;
+              const tSlug = rs.skills?.topics?.slug;
+              const sSlug = rs.skills?.topics?.subjects?.slug;
+              if (skSlug && tSlug && sSlug) {
+                const localKey = `sk::${sSlug}::${tSlug}::${skSlug}`;
+                mapped[localKey] = {
+                  id: rs.id,
+                  student_id: rs.student_id,
+                  principle_id: rs.principle_id,
+                  skill_id: localKey,
+                  status: rs.status,
+                  difficulty_tier: rs.difficulty_tier,
+                  fsrs_state: rs.fsrs_state,
+                  stability: rs.stability,
+                  difficulty: rs.difficulty,
+                  reps: rs.reps,
+                  lapses: rs.lapses,
+                  elapsed_days: rs.elapsed_days,
+                  scheduled_days: rs.scheduled_days,
+                  learning_steps: rs.learning_steps,
+                  due_date: rs.due_date,
+                  last_review: rs.last_review,
+                };
+              }
+            }
+            if (Object.keys(mapped).length > 0) {
+              setReviewStates((prev) => ({ ...prev, ...mapped }));
+            }
+          }
+        })
+        .catch(() => {
+          // Stay smoothly on local cache if offline
+        });
+    }
+  }, [supabaseConfigured]);
 
   // Persist demo progress whenever core state changes
   useEffect(() => {

@@ -63,9 +63,9 @@ function shortColTitle(title: string): string {
 }
 
 export function JeopardyBoardView({ topics, onAttemptComplete }: Props) {
-  const [boardSubject, setBoardSubject] = useState<"ks3-maths" | "ks3-science">(
-    "ks3-maths"
-  );
+  const [boardSubject, setBoardSubject] = useState<
+    "ks3-maths" | "ks3-science" | "ks3-computing"
+  >("ks3-maths");
 
   const playableTopics = useMemo(() => {
     const subTopics = topics.filter(
@@ -194,7 +194,13 @@ export function JeopardyBoardView({ topics, onAttemptComplete }: Props) {
             <span>Mixed Review • 5 Topics × 5 Tiers</span>
           </div>
           <h2 className="mt-1 text-lg font-bold text-slate-900">
-            KS3 {boardSubject === "ks3-maths" ? "Maths" : "Science"} Jeopardy Board
+            KS3{" "}
+            {boardSubject === "ks3-maths"
+              ? "Maths"
+              : boardSubject === "ks3-science"
+                ? "Science"
+                : "Computing"}{" "}
+            Jeopardy Board
           </h2>
           <p className="text-xs text-slate-500">
             Pick any topic and point tier. Every unassisted tile feeds straight into your FSRS memory schedule.
@@ -230,6 +236,20 @@ export function JeopardyBoardView({ topics, onAttemptComplete }: Props) {
               }`}
             >
               Science
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setBoardSubject("ks3-computing");
+                resetBoard();
+              }}
+              className={`rounded-lg px-2.5 py-1 transition ${
+                boardSubject === "ks3-computing"
+                  ? "bg-white text-sky-700 shadow-2xs"
+                  : "text-slate-600"
+              }`}
+            >
+              CS
             </button>
           </div>
           <div className="flex items-center gap-2 rounded-xl bg-amber-50 px-3.5 py-2 text-amber-900 ring-1 ring-amber-200">

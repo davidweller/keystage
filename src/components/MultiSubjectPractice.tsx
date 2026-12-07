@@ -35,11 +35,32 @@ const SCIENCE_CELL_PINS: PinTarget[] = [
   { id: 4, x: 266, y: 88, label: "Cell Membrane", role: "Controls substances entering and leaving" },
 ];
 
+const SCIENCE_PLANT_PINS: PinTarget[] = [
+  { id: 1, x: 162, y: 88, label: "Permanent Vacuole", role: "Contains cell sap and keeps the cell turgid" },
+  { id: 2, x: 86, y: 66, label: "Chloroplast", role: "Contains chlorophyll for photosynthesis" },
+  { id: 3, x: 242, y: 58, label: "Cell Wall", role: "Made of cellulose to strengthen and support the cell" },
+  { id: 4, x: 96, y: 124, label: "Nucleus", role: "Contains genetic material (DNA)" },
+];
+
+const PHYSICS_CIRCUIT_PINS: PinTarget[] = [
+  { id: 1, x: 160, y: 34, label: "Cell / Battery", role: "Provides potential difference (push) to the circuit" },
+  { id: 2, x: 256, y: 92, label: "Ammeter (Series)", role: "Measures current in Amps (A)" },
+  { id: 3, x: 160, y: 146, label: "Filament Lamp / Resistor", role: "Transfers electrical energy to light & thermal stores" },
+  { id: 4, x: 64, y: 92, label: "Switch", role: "Opens or closes the circuit path" },
+];
+
 const GEOGRAPHY_RIVER_PINS: PinTarget[] = [
   { id: 1, x: 52, y: 42, label: "Source / V-Shaped Valley", role: "Steep upper course with vertical erosion" },
   { id: 2, x: 145, y: 92, label: "Meander", role: "Bend formed by lateral erosion & deposition" },
   { id: 3, x: 185, y: 132, label: "Oxbow Lake", role: "Cut-off meander loop left behind" },
   { id: 4, x: 268, y: 112, label: "Estuary / Mouth", role: "Wide tidal zone meeting the sea" },
+];
+
+const GEOGRAPHY_VOLCANO_PINS: PinTarget[] = [
+  { id: 1, x: 160, y: 148, label: "Magma Chamber", role: "Underground reservoir of molten rock" },
+  { id: 2, x: 160, y: 94, label: "Main Vent", role: "Central pipe carrying magma upward" },
+  { id: 3, x: 160, y: 48, label: "Crater", role: "Bowl-shaped opening at the summit" },
+  { id: 4, x: 224, y: 112, label: "Lava & Ash Layers", role: "Alternating layers forming a composite cone" },
 ];
 
 const HISTORY_TIMELINE_EVENTS = [
@@ -67,14 +88,51 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
   const [clozeChecked, setClozeChecked] = useState<Record<string, boolean>>({});
   const [clozeHints, setClozeHints] = useState<Record<string, boolean>>({});
 
-  // Pin & Label state (Science & Geography)
+  // Pin & Label state (Science & Geography — adapts diagram to topic!)
   const isPinSubject =
     topic.subject_slug === "ks3-science" ||
     topic.subject_slug === "ks3-geography";
-  const pins =
+  const lowerTitle = topic.title.toLowerCase();
+  const pinKind:
+    | "animal_cell"
+    | "plant_cell"
+    | "circuit"
+    | "river"
+    | "volcano" =
     topic.subject_slug === "ks3-geography"
+      ? lowerTitle.includes("tectonic") ||
+        lowerTitle.includes("hazard") ||
+        lowerTitle.includes("volcan") ||
+        lowerTitle.includes("earth")
+        ? "volcano"
+        : "river"
+      : lowerTitle.includes("electric") || lowerTitle.includes("circuit")
+        ? "circuit"
+        : lowerTitle.includes("plant") || lowerTitle.includes("photosynthesis")
+          ? "plant_cell"
+          : "animal_cell";
+
+  const pins =
+    pinKind === "river"
       ? GEOGRAPHY_RIVER_PINS
-      : SCIENCE_CELL_PINS;
+      : pinKind === "volcano"
+        ? GEOGRAPHY_VOLCANO_PINS
+        : pinKind === "circuit"
+          ? PHYSICS_CIRCUIT_PINS
+          : pinKind === "plant_cell"
+            ? SCIENCE_PLANT_PINS
+            : SCIENCE_CELL_PINS;
+
+  const pinDiagramTitle =
+    pinKind === "river"
+      ? "River Landforms"
+      : pinKind === "volcano"
+        ? "Composite Volcano"
+        : pinKind === "circuit"
+          ? "Series Circuit"
+          : pinKind === "plant_cell"
+            ? "Plant Cell"
+            : "Animal Cell";
   const [selectedPinId, setSelectedPinId] = useState<number>(1);
   const [pinAssignments, setPinAssignments] = useState<Record<number, string>>({});
   const [pinsChecked, setPinsChecked] = useState(false);
@@ -247,13 +305,7 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
           <div className="flex items-center justify-between">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
               <MapPin className="h-3.5 w-3.5" />
-              <span>
-                Interactive Pin &amp; Label (
-                {topic.subject_slug === "ks3-geography"
-                  ? "River Landforms"
-                  : "Animal Cell"}
-                )
-              </span>
+              <span>Interactive Pin &amp; Label ({pinDiagramTitle})</span>
             </div>
             <button
               type="button"
@@ -270,10 +322,9 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
 
           <div className="rounded-xl border border-slate-200 bg-white p-3">
             <svg viewBox="0 0 320 175" className="mx-auto h-40 w-full max-w-sm">
-              {topic.subject_slug === "ks3-geography" ? (
+              {pinKind === "river" ? (
                 <>
                   <rect width="320" height="175" rx="12" fill="#f0fdf4" />
-                  {/* River path */}
                   <path
                     d="M 28 36 Q 88 42, 118 76 T 175 96 T 236 106 L 304 114"
                     fill="none"
@@ -281,7 +332,6 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
                     strokeWidth="12"
                     strokeLinecap="round"
                   />
-                  {/* Oxbow cut-off */}
                   <path
                     d="M 164 128 Q 186 148, 206 126"
                     fill="none"
@@ -289,6 +339,39 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
                     strokeWidth="7"
                     strokeLinecap="round"
                   />
+                </>
+              ) : pinKind === "volcano" ? (
+                <>
+                  <rect width="320" height="175" rx="12" fill="#fff7ed" />
+                  <polygon points="48,162 140,44 180,44 272,162" fill="#78350f" opacity="0.85" />
+                  <ellipse cx="160" cy="150" rx="52" ry="18" fill="#ef4444" />
+                  <rect x="151" y="46" width="18" height="104" fill="#f97316" />
+                  <ellipse cx="160" cy="46" rx="22" ry="7" fill="#fb923c" />
+                </>
+              ) : pinKind === "circuit" ? (
+                <>
+                  <rect width="320" height="175" rx="12" fill="#f8fafc" />
+                  <rect
+                    x="64"
+                    y="34"
+                    width="192"
+                    height="112"
+                    rx="10"
+                    fill="none"
+                    stroke="#334155"
+                    strokeWidth="3.5"
+                  />
+                  <rect x="138" y="22" width="44" height="24" rx="6" fill="#fef3c7" stroke="#d97706" strokeWidth="2" />
+                  <circle cx="160" cy="146" r="18" fill="#e0e7ff" stroke="#4f46e5" strokeWidth="2" />
+                </>
+              ) : pinKind === "plant_cell" ? (
+                <>
+                  <rect width="320" height="175" rx="12" fill="#f0fdf4" />
+                  <rect x="46" y="26" width="228" height="126" rx="22" fill="#dcfce7" stroke="#15803d" strokeWidth="5" />
+                  <rect x="56" y="36" width="208" height="106" rx="16" fill="#ecfdf5" stroke="#22c55e" strokeWidth="2" />
+                  <ellipse cx="162" cy="88" rx="58" ry="30" fill="#bae6fd" stroke="#0284c7" strokeWidth="2" />
+                  <ellipse cx="86" cy="66" rx="14" ry="8" fill="#16a34a" />
+                  <circle cx="96" cy="124" r="16" fill="#c7d2fe" stroke="#4338ca" strokeWidth="2" />
                 </>
               ) : (
                 <>

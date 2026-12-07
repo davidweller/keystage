@@ -44,9 +44,9 @@ export function MiniQuizView({
   onPracticeTopic,
   onQuizComplete,
 }: Props) {
-  const [quizSubject, setQuizSubject] = useState<"ks3-maths" | "ks3-science">(
-    "ks3-maths"
-  );
+  const [quizSubject, setQuizSubject] = useState<
+    "ks3-maths" | "ks3-science" | "ks3-computing"
+  >("ks3-maths");
 
   const playableTopics = useMemo(
     () =>
@@ -63,7 +63,9 @@ export function MiniQuizView({
       .map((t) => t.id)
   );
 
-  function handleSubjectSwitch(nextSub: "ks3-maths" | "ks3-science") {
+  function handleSubjectSwitch(
+    nextSub: "ks3-maths" | "ks3-science" | "ks3-computing"
+  ) {
     setQuizSubject(nextSub);
     const defaults = topics
       .filter((t) => t.subject_slug === nextSub && Boolean(t.template_id))
@@ -204,7 +206,17 @@ export function MiniQuizView({
                 Mixed Mini-Quiz Builder
               </h2>
               <p className="mt-0.5 text-xs text-slate-600">
-                Pick <strong>2 to 4 KS3 {quizSubject === "ks3-maths" ? "Maths" : "Science"} topics</strong> for a mixed interleaved quiz. Great before a class test—never disrupts your daily FSRS review queue.
+                Pick{" "}
+                <strong>
+                  2 to 4 KS3{" "}
+                  {quizSubject === "ks3-maths"
+                    ? "Maths"
+                    : quizSubject === "ks3-science"
+                      ? "Science"
+                      : "Computing"}{" "}
+                  topics
+                </strong>{" "}
+                for a mixed interleaved quiz. Great before a class test—never disrupts your daily FSRS review queue.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -230,6 +242,17 @@ export function MiniQuizView({
                   }`}
                 >
                   Science
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSubjectSwitch("ks3-computing")}
+                  className={`rounded-lg px-2.5 py-1 transition ${
+                    quizSubject === "ks3-computing"
+                      ? "bg-white text-sky-700 shadow-2xs"
+                      : "text-slate-600"
+                  }`}
+                >
+                  CS
                 </button>
               </div>
               <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">

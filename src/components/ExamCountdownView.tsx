@@ -29,9 +29,9 @@ export function ExamCountdownView({
   reviewStates,
   onPracticeTopic,
 }: Props) {
-  const [subject, setSubject] = useState<"ks3-maths" | "ks3-science">(
-    "ks3-maths"
-  );
+  const [subject, setSubject] = useState<
+    "ks3-maths" | "ks3-science" | "ks3-computing"
+  >("ks3-maths");
   const [examTitle, setExamTitle] = useState("Year 8 End-of-Term Assessment");
   const [examDateStr, setExamDateStr] = useState(() => defaultDateInDays(14));
 
@@ -55,7 +55,9 @@ export function ExamCountdownView({
       .map((t) => t.id)
   );
 
-  function switchSubject(nextSub: "ks3-maths" | "ks3-science") {
+  function switchSubject(
+    nextSub: "ks3-maths" | "ks3-science" | "ks3-computing"
+  ) {
     setSubject(nextSub);
     const defaults = topics
       .filter((t) => t.subject_slug === nextSub && Boolean(t.template_id))
@@ -137,6 +139,17 @@ export function ExamCountdownView({
               }`}
             >
               Science
+            </button>
+            <button
+              type="button"
+              onClick={() => switchSubject("ks3-computing")}
+              className={`rounded-lg px-2.5 py-1 transition ${
+                subject === "ks3-computing"
+                  ? "bg-white text-sky-700 shadow-2xs"
+                  : "text-slate-600"
+              }`}
+            >
+              CS
             </button>
           </div>
         </div>
