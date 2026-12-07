@@ -22,7 +22,9 @@ export interface UnitDefinition {
     | "current"
     | "speed"
     | "frequency"
-    | "density";
+    | "density"
+    | "pressure"
+    | "moment";
   /** Multiplier to convert 1 of this unit into the base unit of its dimension */
   toBase: number;
   canonical: string;
@@ -100,6 +102,11 @@ const UNIT_TABLE: Record<string, UnitDefinition> = {
   "g/cm3": { dimension: "density", toBase: 1000, canonical: "g/cm^3" },
   "kg/m^3": { dimension: "density", toBase: 1, canonical: "kg/m^3" },
   "kg/m3": { dimension: "density", toBase: 1, canonical: "kg/m^3" },
+  pa: { dimension: "pressure", toBase: 1, canonical: "Pa" },
+  kpa: { dimension: "pressure", toBase: 1000, canonical: "kPa" },
+  "n/m^2": { dimension: "pressure", toBase: 1, canonical: "N/m^2" },
+  "n/m2": { dimension: "pressure", toBase: 1, canonical: "N/m^2" },
+  nm: { dimension: "moment", toBase: 1, canonical: "Nm" },
 };
 
 export interface ExtractedQuantity {

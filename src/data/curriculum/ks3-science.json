@@ -150,7 +150,8 @@
           "misconception_tags": [
             "confused-breathing-with-cellular-respiration",
             "thought-muscles-push"
-          ]
+          ],
+          "template_id": "science-breathing-rate"
         }
       ]
     },
@@ -356,7 +357,8 @@
           "misconception_tags": [
             "confused-genes-and-chromosomes",
             "assumed-dominant-means-more-common"
-          ]
+          ],
+          "template_id": "science-punnett-probability"
         }
       ]
     },
@@ -572,7 +574,8 @@
           "misconception_tags": [
             "confused-strong-acid-with-concentrated-acid",
             "forgot-filtration-step-in-salt-making"
-          ]
+          ],
+          "template_id": "science-ph-scale"
         }
       ]
     },
@@ -648,7 +651,8 @@
           "misconception_tags": [
             "attributed-bulk-properties-to-single-atoms",
             "swapped-atomic-and-mass-numbers"
-          ]
+          ],
+          "template_id": "science-atomic-structure"
         }
       ]
     },
@@ -732,7 +736,8 @@
           "misconception_tags": [
             "changed-subscripts-when-balancing",
             "reversed-exo-and-endo-temperature-change"
-          ]
+          ],
+          "template_id": "science-relative-formula-mass"
         }
       ]
     },
@@ -817,7 +822,8 @@
           "misconception_tags": [
             "changed-protons-for-ions",
             "forgot-to-divide-abundance-by-100"
-          ]
+          ],
+          "template_id": "science-atomic-structure"
         }
       ]
     },
@@ -897,7 +903,8 @@
           "misconception_tags": [
             "mixed-up-lit-splint-and-glowing-splint",
             "confused-oxidation-and-reduction"
-          ]
+          ],
+          "template_id": "science-conservation-of-mass"
         }
       ]
     },
@@ -1087,7 +1094,8 @@
           "misconception_tags": [
             "multiplied-force-by-area-for-pressure",
             "forgot-perpendicular-distance-for-moment"
-          ]
+          ],
+          "template_id": "science-moments-pressure"
         }
       ]
     },

@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { YearGroup } from "@/lib/types";
 import type { DemoTopic } from "@/lib/demo-data";
+import { ALL_SUBJECT_SYLLABI } from "@/lib/curriculum";
 import type { TopicVisualInfo } from "./ConstellationMap";
 
 interface Props {
@@ -21,26 +22,32 @@ const CELL_STYLES: Record<TopicVisualInfo["kind"], string> = {
 };
 
 export function ParentHeatmap({ topics, getTopicVisualState }: Props) {
-  const mathsByYear = useMemo(() => {
-    const maths = topics
-      .filter((t) => t.subject_slug === "ks3-maths")
+  const [subjectSlug, setSubjectSlug] = useState<string>("ks3-maths");
+
+  const activeSyllabus =
+    ALL_SUBJECT_SYLLABI.find((s) => s.subject.slug === subjectSlug) ??
+    ALL_SUBJECT_SYLLABI[0];
+
+  const subjectByYear = useMemo(() => {
+    const subTopics = topics
+      .filter((t) => t.subject_slug === activeSyllabus.subject.slug)
       .sort((a, b) => a.order_index - b.order_index);
 
     return ([7, 8, 9] as YearGroup[]).map((year) => ({
       year,
-      items: maths.filter((t) => t.year_group === year),
+      items: subTopics.filter((t) => t.year_group === year),
     }));
-  }, [topics]);
+  }, [topics, activeSyllabus.subject.slug]);
 
   return (
     <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-slate-900">
-            KS3 Maths Term-Plan Mastery Heatmap
+            KS3 Term-Plan Mastery Heatmap — {activeSyllabus.subject.name}
           </h3>
           <p className="text-xs text-slate-500">
-            High-level mastery snapshot aligned to TGGS Years 7–9 — no private scratchpads or minor slips surfaced.
+            High-level mastery snapshot aligned to TGGS Years 7–9 across all {ALL_SUBJECT_SYLLABI.length} subjects — no private scratchpads surfaced.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold">
@@ -55,14 +62,34 @@ export function ParentHeatmap({ topics, getTopicVisualState }: Props) {
         </div>
       </div>
 
+      {/* Multi-Subject Switcher */}
+      <div className="flex flex-wrap gap-1.5">
+        {ALL_SUBJECT_SYLLABI.map((s) => (
+          <button
+            key={s.subject.slug}
+            type="button"
+            onClick={() => setSubjectSlug(s.subject.slug)}
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              s.subject.slug === activeSyllabus.subject.slug
+                ? "bg-indigo-600 text-white shadow-2xs"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            }`}
+          >
+            {s.subject.short_name}
+          </button>
+        ))}
+      </div>
+
       <div className="grid gap-4 md:grid-cols-3">
-        {mathsByYear.map(({ year, items }) => (
+        {subjectByYear.map(({ year, items }) => (
           <div
             key={year}
             className="space-y-2 rounded-xl border border-slate-100 bg-slate-50/50 p-3"
           >
             <div className="flex items-center justify-between text-xs font-bold text-slate-700">
-              <span>Year {year} Maths</span>
+              <span>
+                Year {year} {activeSyllabus.subject.short_name}
+              </span>
               <span className="text-[11px] font-medium text-slate-400">
                 {items.length} topics
               </span>

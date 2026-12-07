@@ -3527,6 +3527,752 @@ export const TEMPLATE_REGISTRY: Record<string, TemplateGenerator> = {
       status: "verified_auto",
     };
   },
+
+  /**
+   * 31. KS3/GCSE Chemistry (C5 & Y9 Atomic Structure): Protons, Neutrons & Electrons
+   */
+  "science-atomic-structure": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const elements: Array<{ name: string; symbol: string; z: number; a: number }> = [
+      { name: "Lithium", symbol: "Li", z: 3, a: 7 },
+      { name: "Carbon", symbol: "C", z: 6, a: 12 },
+      { name: "Oxygen", symbol: "O", z: 8, a: 16 },
+      { name: "Fluorine", symbol: "F", z: 9, a: 19 },
+      { name: "Sodium", symbol: "Na", z: 11, a: 23 },
+      { name: "Magnesium", symbol: "Mg", z: 12, a: 24 },
+      { name: "Aluminium", symbol: "Al", z: 13, a: 27 },
+      { name: "Phosphorus", symbol: "P", z: 15, a: 31 },
+      { name: "Chlorine", symbol: "Cl", z: 17, a: 35 },
+      { name: "Potassium", symbol: "K", z: 19, a: 39 },
+    ];
+    const el = pick(rng, elements);
+    const neutrons = el.a - el.z;
+    const askNeutrons = difficulty >= 2;
+    const expected = askNeutrons ? neutrons : el.z;
+
+    return {
+      id: `tpl-chem-atom-${seed}`,
+      primary_skill_slug: "atomic-diagrams-formulae-and-materials",
+      secondary_skill_slugs: ["aqa-atomic-models-ions-and-ar"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-atomic-structure",
+      template_params_json: { ...el, askNeutrons, seed },
+      prompt_markdown: askNeutrons
+        ? `An atom of ${el.name} (${el.symbol}) has atomic number ${el.z} and mass number ${el.a}. How many NEUTRONS are in its nucleus?`
+        : `A neutral atom of ${el.name} (${el.symbol}) has atomic number ${el.z} and mass number ${el.a}. How many ELECTRONS does it have?`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: askNeutrons
+            ? `Atomic number (${el.z}) = protons; Mass number (${el.a}) = protons + neutrons.`
+            : `In a neutral atom, the number of electrons equals the number of protons (the atomic number).`,
+          expected_expression: String(el.z),
+          flawed_explanation: askNeutrons
+            ? `Add atomic number and mass number: ${el.a} + ${el.z}.`
+            : `Use the mass number (${el.a}) as the number of electrons.`,
+          is_flawed_step: true,
+          mistake_reason: askNeutrons
+            ? "Neutrons = Mass number MINUS Atomic number (A − Z), never A + Z!"
+            : "Electrons equal the atomic number (protons), not the mass number!",
+        },
+        {
+          step_number: 2,
+          explanation: askNeutrons
+            ? `Neutrons = ${el.a} − ${el.z} = ${neutrons}.`
+            : `Number of electrons = ${el.z}.`,
+          expected_expression: String(expected),
+          flawed_explanation: askNeutrons
+            ? `Neutrons = ${el.a + el.z}.`
+            : `Electrons = ${el.a}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(askNeutrons ? el.a : el.a),
+          misconception_tag: "used-mass-number-directly",
+          feedback: `${el.a} is the mass number (protons + neutrons).`,
+        },
+        {
+          latex: String(askNeutrons ? el.z : neutrons),
+          misconception_tag: "confused-protons-and-neutrons",
+          feedback: askNeutrons
+            ? `${el.z} is the number of protons—subtract it from ${el.a} to find neutrons!`
+            : `Electrons equal the atomic number (${el.z}), not the neutron count.`,
+        },
+        {
+          latex: String(el.a + el.z),
+          misconception_tag: "added-mass-and-atomic-number",
+          feedback: "Subtract atomic number from mass number: neutrons = A − Z.",
+        },
+      ]),
+      hint_principle: "Atomic number (Z) = protons = electrons (in a neutral atom). Neutrons = Mass number (A) − Atomic number (Z).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 32. KS3/GCSE Chemistry (C5/C7): Relative Formula Mass (Mr)
+   */
+  "science-relative-formula-mass": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const tier1 = [
+      { formula: "H₂O", arInfo: "H = 1, O = 16", mr: 18, wrongSum: 17, steps: "2 × 1 + 16 = 18" },
+      { formula: "CO₂", arInfo: "C = 12, O = 16", mr: 44, wrongSum: 28, steps: "12 + (2 × 16) = 44" },
+      { formula: "MgO", arInfo: "Mg = 24, O = 16", mr: 40, wrongSum: 32, steps: "24 + 16 = 40" },
+      { formula: "CH₄", arInfo: "C = 12, H = 1", mr: 16, wrongSum: 13, steps: "12 + (4 × 1) = 16" },
+    ];
+    const tier23 = [
+      { formula: "CaCO₃", arInfo: "Ca = 40, C = 12, O = 16", mr: 100, wrongSum: 68, steps: "40 + 12 + (3 × 16) = 100" },
+      { formula: "H₂SO₄", arInfo: "H = 1, S = 32, O = 16", mr: 98, wrongSum: 49, steps: "(2 × 1) + 32 + (4 × 16) = 98" },
+      { formula: "NaOH", arInfo: "Na = 23, O = 16, H = 1", mr: 40, wrongSum: 39, steps: "23 + 16 + 1 = 40" },
+      { formula: "NH₃", arInfo: "N = 14, H = 1", mr: 17, wrongSum: 15, steps: "14 + (3 × 1) = 17" },
+    ];
+    const item = pick(rng, difficulty === 1 ? tier1 : tier23);
+
+    return {
+      id: `tpl-chem-mr-${seed}`,
+      primary_skill_slug: "balance-equations-mass-and-bond-energy",
+      secondary_skill_slugs: ["atomic-diagrams-formulae-and-materials"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-relative-formula-mass",
+      template_params_json: { formula: item.formula, mr: item.mr, seed },
+      prompt_markdown: `Calculate the relative formula mass (Mr) of ${item.formula}. (Relative atomic masses: ${item.arInfo}.)`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(item.mr),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Count each type of atom in ${item.formula} using the subscript numbers.`,
+          expected_expression: null,
+          flawed_explanation: `Add each element's Ar once, ignoring the subscript multipliers.`,
+          is_flawed_step: true,
+          mistake_reason: "Subscript numbers multiply the element directly before them!",
+        },
+        {
+          step_number: 2,
+          explanation: `Sum all atomic masses: ${item.steps}.`,
+          expected_expression: String(item.mr),
+          flawed_explanation: `Mr = ${item.wrongSum}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(item.mr), [
+        {
+          latex: String(item.wrongSum),
+          misconception_tag: "ignored-formula-subscripts",
+          feedback: "Remember to multiply each element's Ar by its subscript number in the formula!",
+        },
+        {
+          latex: String(item.mr * 2),
+          misconception_tag: "doubled-entire-formula",
+          feedback: "A subscript only multiplies the atom immediately before it, not the whole molecule.",
+        },
+        {
+          latex: String(item.mr - 2),
+          misconception_tag: "arithmetic-slip",
+          feedback: "Double-check your addition of atomic masses.",
+        },
+      ]),
+      hint_principle: "Relative formula mass (Mr) = sum of the relative atomic masses (Ar) of every atom in the formula.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 33. KS3 Chemistry (C7): Conservation of Mass in Chemical Reactions
+   */
+  "science-conservation-of-mass": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const m1 = difficulty === 1 ? randInt(rng, 10, 40) : Number((randInt(rng, 12, 85) / 10).toFixed(1));
+    const m2 = difficulty === 1 ? randInt(rng, 12, 35) : Number((randInt(rng, 15, 75) / 10).toFixed(1));
+    const total = Number((m1 + m2).toFixed(1));
+    const findReactant = difficulty >= 2;
+    const expected = findReactant ? m2 : total;
+
+    return {
+      id: `tpl-chem-mass-${seed}`,
+      primary_skill_slug: "balance-equations-mass-and-bond-energy",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-conservation-of-mass",
+      template_params_json: { m1, m2, total, findReactant, seed },
+      prompt_markdown: findReactant
+        ? `In a closed container, ${m1} g of magnesium reacts completely with oxygen to form ${total} g of magnesium oxide. Calculate the mass of oxygen that reacted (include unit g).`
+        : `In a sealed flask, ${m1} g of reactant A reacts completely with ${m2} g of reactant B. Calculate the total mass of products formed (include unit g).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "g",
+        require_unit: true,
+        tolerance: 0.05,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: "By the law of conservation of mass, total mass of reactants = total mass of products.",
+          expected_expression: null,
+          flawed_explanation: findReactant
+            ? `Add the two masses: ${total} + ${m1}.`
+            : `Subtract the smaller mass from the larger.`,
+          is_flawed_step: true,
+          mistake_reason: "Total mass of reactants ALWAYS equals total mass of products in a closed system.",
+        },
+        {
+          step_number: 2,
+          explanation: findReactant
+            ? `Mass of oxygen = ${total} g − ${m1} g = ${m2} g.`
+            : `Total product mass = ${m1} g + ${m2} g = ${total} g.`,
+          expected_expression: String(expected),
+          flawed_explanation: findReactant
+            ? `${Number((total + m1).toFixed(1))} g.`
+            : `${Number(Math.abs(m1 - m2).toFixed(1))} g.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(findReactant ? Number((total + m1).toFixed(1)) : Number(Math.abs(m1 - m2).toFixed(1)) || 5),
+          misconception_tag: "wrong-operation-conservation-of-mass",
+          feedback: "Write Reactant 1 + Reactant 2 = Product, then solve for the missing mass.",
+        },
+        {
+          latex: String(m1),
+          misconception_tag: "assumed-equal-masses",
+          feedback: "The oxygen adds mass to the magnesium to make the magnesium oxide total.",
+        },
+        {
+          latex: String(Number((expected + 2).toFixed(1))),
+          misconception_tag: "arithmetic-slip",
+          feedback: "Check your addition/subtraction carefully.",
+        },
+      ]),
+      hint_principle: "Law of Conservation of Mass: atoms are neither created nor destroyed, so total mass of reactants = total mass of products.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 34. KS3 Physics (P5 Forces 2): Moments (M = F × d) & Pressure (P = F ÷ A)
+   */
+  "science-moments-pressure": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty <= 2) {
+      const force = randInt(rng, 4, 25) * 2;
+      const dist = difficulty === 1 ? randInt(rng, 2, 6) : pick(rng, [0.5, 1.5, 2.5, 3.5]);
+      const moment = Number((force * dist).toFixed(1));
+
+      return {
+        id: `tpl-phys-mom-${seed}`,
+        primary_skill_slug: "levers-pressure-and-electromagnets",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: true,
+        command_word: "Calculate",
+        mark_value: 2,
+        template_id: "science-moments-pressure",
+        template_params_json: { force, dist, moment, seed },
+        prompt_markdown: `A force of ${force} N acts perpendicularly at a distance of ${dist} m from a pivot. Calculate the moment of the force (include unit Nm).`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(moment),
+          unit: "Nm",
+          require_unit: true,
+          tolerance: 0.05,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: "Use Moment = Force × perpendicular distance from pivot.",
+            expected_expression: null,
+            flawed_explanation: `Divide force by distance: ${force} ÷ ${dist}.`,
+            is_flawed_step: true,
+            mistake_reason: "Moment is Force MULTIPLIED by distance (Nm), whereas Pressure is Force DIVIDED by area!",
+          },
+          {
+            step_number: 2,
+            explanation: `Moment = ${force} N × ${dist} m = ${moment} Nm.`,
+            expected_expression: String(moment),
+            flawed_explanation: `Moment = ${Number((force / dist).toFixed(1))} Nm.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(moment), [
+          {
+            latex: String(Number((force / dist).toFixed(1))),
+            misconception_tag: "divided-instead-of-multiplied-moment",
+            feedback: "Moment = Force × distance (measured in Nm)!",
+          },
+          {
+            latex: String(Number((force + dist).toFixed(1))),
+            misconception_tag: "added-force-and-distance",
+            feedback: "Multiply force by perpendicular distance from the pivot.",
+          },
+          {
+            latex: String(Number((moment * 2).toFixed(1))),
+            misconception_tag: "arithmetic-slip",
+            feedback: "Double-check your multiplication.",
+          },
+        ]),
+        hint_principle: "Moment (Nm) = Force (N) × perpendicular distance from the pivot (m).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3: Pressure = Force ÷ Area (Pa)
+    const pressure = randInt(rng, 20, 90) * 5;
+    const area = pick(rng, [0.5, 2, 4, 5]);
+    const force = Number((pressure * area).toFixed(1));
+
+    return {
+      id: `tpl-phys-pres-${seed}`,
+      primary_skill_slug: "levers-pressure-and-electromagnets",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-moments-pressure",
+      template_params_json: { force, area, pressure, seed },
+      prompt_markdown: `A crate exerts a force of ${force} N over a base area of ${area} m². Calculate the pressure on the floor (include unit Pa).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(pressure),
+        unit: "Pa",
+        require_unit: true,
+        tolerance: 0.1,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: "Use Pressure = Force ÷ Area (1 Pa = 1 N/m²).",
+          expected_expression: null,
+          flawed_explanation: `Multiply force by area: ${force} × ${area}.`,
+          is_flawed_step: true,
+          mistake_reason: "Smaller area creates HIGHER pressure—divide Force by Area!",
+        },
+        {
+          step_number: 2,
+          explanation: `Pressure = ${force} ÷ ${area} = ${pressure} Pa.`,
+          expected_expression: String(pressure),
+          flawed_explanation: `Pressure = ${Number((force * area).toFixed(1))} Pa.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(pressure), [
+        {
+          latex: String(Number((force * area).toFixed(1))),
+          misconception_tag: "multiplied-force-by-area",
+          feedback: "Pressure = Force ÷ Area (not Force × Area)!",
+        },
+        {
+          latex: String(Number((area / force).toFixed(4))),
+          misconception_tag: "inverted-pressure-formula",
+          feedback: "Put Force on top and Area on the bottom: P = F ÷ A.",
+        },
+        {
+          latex: String(Number((force + area).toFixed(1))),
+          misconception_tag: "added-force-and-area",
+          feedback: "Divide force by area to calculate pressure.",
+        },
+      ]),
+      hint_principle: "Pressure (Pa or N/m²) = Force (N) ÷ Area (m²).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 35. KS3 Biology (B8 Genetics): Punnett Square Inheritance Probability
+   */
+  "science-punnett-probability": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const scenarios = [
+      {
+        cross: "Bb × Bb (both parents heterozygous)",
+        ask: "having the recessive phenotype (bb)",
+        pct: 25,
+        explanation: "The 4 equally likely outcomes are BB, Bb, Bb, bb — 1 out of 4 (25%) is bb.",
+      },
+      {
+        cross: "Bb × Bb (both parents heterozygous)",
+        ask: "showing the dominant phenotype (BB or Bb)",
+        pct: 75,
+        explanation: "The 4 outcomes are BB, Bb, Bb, bb — 3 out of 4 (75%) have at least one dominant B allele.",
+      },
+      {
+        cross: "Bb × bb (one heterozygous, one homozygous recessive)",
+        ask: "inheriting the recessive phenotype (bb)",
+        pct: 50,
+        explanation: "The 4 outcomes are Bb, Bb, bb, bb — 2 out of 4 (50%) are bb.",
+      },
+    ];
+    const chosen =
+      difficulty === 1 ? scenarios[2] : pick(rng, scenarios);
+
+    return {
+      id: `tpl-bio-punnett-${seed}`,
+      primary_skill_slug: "punnett-squares-variation-and-gm",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-punnett-probability",
+      template_params_json: { cross: chosen.cross, pct: chosen.pct, seed },
+      prompt_markdown: `In a genetic cross ${chosen.cross} (where B is dominant and b is recessive), what is the percentage probability of an offspring ${chosen.ask}? (Include %)`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(chosen.pct),
+        unit: "%",
+        require_unit: false,
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Draw a 2×2 Punnett square with the parental alleles from ${chosen.cross}.`,
+          expected_expression: null,
+          flawed_explanation: "Assume all alleles split 50/50 regardless of parent genotypes.",
+          is_flawed_step: true,
+          mistake_reason: "Always fill out all 4 boxes of the Punnett square and count matching boxes out of 4!",
+        },
+        {
+          step_number: 2,
+          explanation: chosen.explanation,
+          expected_expression: String(chosen.pct),
+          flawed_explanation: `Probability = ${chosen.pct === 50 ? 25 : 50}%.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(chosen.pct), [
+        {
+          latex: String(100 - chosen.pct),
+          misconception_tag: "confused-dominant-and-recessive-phenotype",
+          feedback: "Check whether the question asks for dominant (at least one B) or recessive (bb only)!",
+        },
+        {
+          latex: String(chosen.pct === 50 ? 25 : 50),
+          misconception_tag: "assumed-50-percent-genetics",
+          feedback: "Count the exact boxes out of 4 in the 2×2 Punnett square (each box is 25%).",
+        },
+        {
+          latex: "100",
+          misconception_tag: "forgot-recessive-allele-combination",
+          feedback: "Check all 4 combinations of alleles from both parents.",
+        },
+      ]),
+      hint_principle: "Each of the 4 boxes in a 2×2 Punnett square represents 25% (1/4). A recessive trait only appears with two recessive alleles (bb).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 36. KS3 Chemistry (C3 Acids & Bases): pH Scale & Hydrogen Ion Concentration
+   */
+  "science-ph-scale": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty === 1) {
+      const startPh = randInt(rng, 1, 5);
+      const stepsToNeutral = 7 - startPh;
+
+      return {
+        id: `tpl-chem-ph-${seed}`,
+        primary_skill_slug: "ph-indicators-neutralisation-salt-making",
+        secondary_skill_slugs: [],
+        question_type: "free_response",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Calculate",
+        mark_value: 1,
+        template_id: "science-ph-scale",
+        template_params_json: { startPh, stepsToNeutral, seed },
+        prompt_markdown: `An acid has a pH of ${startPh}. By how many pH units must its pH increase to become completely neutral?`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(stepsToNeutral),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: "A neutral solution (such as pure water) has pH 7.",
+            expected_expression: "7",
+            flawed_explanation: "A neutral solution has pH 0.",
+            is_flawed_step: true,
+            mistake_reason: "pH 0–1 is a very strong acid; neutral sits in the middle of the 0–14 scale at pH 7!",
+          },
+          {
+            step_number: 2,
+            explanation: `Increase needed = 7 − ${startPh} = ${stepsToNeutral} pH units.`,
+            expected_expression: String(stepsToNeutral),
+            flawed_explanation: `Change = ${startPh}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(stepsToNeutral), [
+          {
+            latex: String(14 - startPh),
+            misconception_tag: "confused-neutral-7-with-alkali-14",
+            feedback: "pH 14 is a strong alkali—neutral is pH 7!",
+          },
+          {
+            latex: String(7),
+            misconception_tag: "gave-neutral-ph-instead-of-change",
+            feedback: "Neutral is pH 7, so subtract the starting pH to find the increase!",
+          },
+          {
+            latex: String(startPh),
+            misconception_tag: "assumed-neutral-is-zero",
+            feedback: "Neutral is pH 7 on the 0–14 pH scale, not pH 0.",
+          },
+        ]),
+        hint_principle: "Acids have pH < 7, neutral solutions have pH = 7, and alkalis have pH > 7.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 2–3: Logarithmic pH factor (each pH unit = factor of 10 in H+ concentration!)
+    const diff = difficulty === 2 ? 2 : 3;
+    const lowPh = randInt(rng, 1, 3);
+    const highPh = lowPh + diff;
+    const expected = 10 ** diff;
+
+    return {
+      id: `tpl-chem-ph-log-${seed}`,
+      primary_skill_slug: "ph-indicators-neutralisation-salt-making",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-ph-scale",
+      template_params_json: { lowPh, highPh, diff, expected, seed },
+      prompt_markdown: `Acid X has pH ${lowPh} and Acid Y has pH ${highPh}. How many times greater is the H⁺ ion concentration in Acid X than in Acid Y?`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Find the difference in pH: ${highPh} − ${lowPh} = ${diff} pH units.`,
+          expected_expression: String(diff),
+          flawed_explanation: `Multiply the pH difference by 10: ${diff} × 10 = ${diff * 10}.`,
+          is_flawed_step: true,
+          mistake_reason: "Each pH unit multiplies H⁺ concentration by 10 (so a change of n units is 10ⁿ, not 10 × n)!",
+        },
+        {
+          step_number: 2,
+          explanation: `Each unit is a factor of 10: 10^${diff} = ${expected} times greater.`,
+          expected_expression: String(expected),
+          flawed_explanation: `Factor = ${diff * 10}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(diff * 10),
+          misconception_tag: "linear-instead-of-logarithmic-ph",
+          feedback: "The pH scale is logarithmic! Each step of 1 multiplies by 10, so use 10^(difference).",
+        },
+        {
+          latex: String(diff),
+          misconception_tag: "forgot-factor-of-10-per-ph-unit",
+          feedback: `${diff} is the difference in pH units—each unit means 10× more H⁺ ions!`,
+        },
+        {
+          latex: String(10 ** (diff + 1)),
+          misconception_tag: "off-by-one-power-of-10",
+          feedback: `Difference is ${highPh} − ${lowPh} = ${diff}, so evaluate 10^${diff}.`,
+        },
+      ]),
+      hint_principle: "A decrease of 1 pH unit increases H⁺ ion concentration by a factor of 10 (so a change of n units = 10ⁿ).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 37. KS3 Biology (B3 Movement & Breathing): Breathing Rate & Experimental Mean
+   */
+  "science-breathing-rate": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty === 1) {
+      const breathsIn15s = randInt(rng, 3, 7);
+      const expected = breathsIn15s * 4;
+
+      return {
+        id: `tpl-bio-breath-${seed}`,
+        primary_skill_slug: "gas-exchange-breathing-rate-and-smoking",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Calculate",
+        mark_value: 2,
+        template_id: "science-breathing-rate",
+        template_params_json: { breathsIn15s, expected, seed },
+        prompt_markdown: `A student counts ${breathsIn15s} breaths in 15 seconds while resting. Calculate their breathing rate in breaths per minute.`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: "There are 60 seconds in 1 minute, and 60 ÷ 15 = 4 intervals.",
+            expected_expression: "4",
+            flawed_explanation: `Multiply ${breathsIn15s} by 15 seconds.`,
+            is_flawed_step: true,
+            mistake_reason: "To convert 15 seconds to 60 seconds (1 minute), multiply by 4 (since 60 ÷ 15 = 4)!",
+          },
+          {
+            step_number: 2,
+            explanation: `Breathing rate = ${breathsIn15s} × 4 = ${expected} breaths per minute.`,
+            expected_expression: String(expected),
+            flawed_explanation: `Rate = ${breathsIn15s * 15}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(expected), [
+          {
+            latex: String(breathsIn15s * 15),
+            misconception_tag: "multiplied-by-seconds-instead-of-scaling-to-60",
+            feedback: "There are four 15-second periods in 60 seconds—multiply by 4!",
+          },
+          {
+            latex: String(breathsIn15s * 2),
+            misconception_tag: "doubled-instead-of-quadrupled",
+            feedback: "Multiplying by 2 only gives breaths in 30 seconds—multiply by 4 for 1 minute!",
+          },
+          {
+            latex: String(breathsIn15s * 60),
+            misconception_tag: "treated-15s-count-as-per-second",
+            feedback: `${breathsIn15s} was counted over 15 seconds, not 1 second.`,
+          },
+        ]),
+        hint_principle: "Rate per minute = (count in t seconds) × (60 ÷ t).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 2–3: Experimental mean with an anomalous reading to exclude!
+    const trueMean = randInt(rng, 14, 22);
+    const t1 = trueMean - 1;
+    const t2 = trueMean;
+    const t3 = trueMean + 1;
+    const anomaly = trueMean + 18;
+
+    return {
+      id: `tpl-bio-anom-${seed}`,
+      primary_skill_slug: "gas-exchange-breathing-rate-and-smoking",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-breathing-rate",
+      template_params_json: { t1, t2, t3, anomaly, trueMean, seed },
+      prompt_markdown: `Four repeat measurements of resting breathing rate (breaths/min) are recorded: ${t1}, ${t2}, ${anomaly}, and ${t3}. Discard the anomalous result and calculate the mean of the valid readings.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(trueMean),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Identify and exclude the anomaly (${anomaly}), leaving 3 valid repeats: ${t1}, ${t2}, ${t3}.`,
+          expected_expression: String(t1 + t2 + t3),
+          flawed_explanation: `Include all 4 readings (${t1}, ${t2}, ${anomaly}, ${t3}) and divide by 4.`,
+          is_flawed_step: true,
+          mistake_reason: "An anomalous reading does not fit the pattern and MUST be excluded before calculating the mean (divide by 3, not 4)!",
+        },
+        {
+          step_number: 2,
+          explanation: `Mean of the 3 valid readings = (${t1} + ${t2} + ${t3}) ÷ 3 = ${trueMean}.`,
+          expected_expression: String(trueMean),
+          flawed_explanation: `Mean = ${Number(((t1 + t2 + t3 + anomaly) / 4).toFixed(1))}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(trueMean), [
+        {
+          latex: String(Number(((t1 + t2 + t3 + anomaly) / 4).toFixed(1))),
+          misconception_tag: "included-anomaly-in-mean",
+          feedback: `Exclude the outlier (${anomaly}) before finding the mean!`,
+        },
+        {
+          latex: String(Number(((t1 + t2 + t3) / 4).toFixed(1))),
+          misconception_tag: "divided-by-4-after-removing-anomaly",
+          feedback: "Once you discard the anomaly, only 3 valid readings remain—divide by 3!",
+        },
+        {
+          latex: String(t1 + t2 + t3),
+          misconception_tag: "forgot-to-divide-for-mean",
+          feedback: "Divide the sum of the 3 valid readings by 3!",
+        },
+      ]),
+      hint_principle: "Working Scientifically: discard any obvious anomalous repeat, then divide the sum of the remaining valid readings by how many remain.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
 };
 
 export function generateFromTemplate(

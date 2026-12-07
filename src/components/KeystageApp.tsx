@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  CalendarClock,
   CheckCircle2,
   ClipboardCheck,
   Cpu,
@@ -63,6 +64,7 @@ import { TestOutModal } from "./TestOutModal";
 import { MiniQuizView } from "./MiniQuizView";
 import { JeopardyBoardView } from "./JeopardyBoardView";
 import { FluencySprintView } from "./FluencySprintView";
+import { ExamCountdownView } from "./ExamCountdownView";
 import { StudentProfileView } from "./StudentProfileView";
 import { ParentHeatmap } from "./ParentHeatmap";
 import { ParentContentTools } from "./ParentContentTools";
@@ -76,7 +78,7 @@ import type { ConstellationThemeId } from "@/lib/curriculum/themes";
 import type { TopicVisualInfo } from "./ConstellationMap";
 
 type MainTab = "tree" | "practice" | "games" | "profile" | "parent";
-type GameSubTab = "mini_quiz" | "jeopardy" | "fluency_sprint";
+type GameSubTab = "mini_quiz" | "jeopardy" | "fluency_sprint" | "exam_countdown";
 
 interface Props {
   supabaseConfigured: boolean;
@@ -893,9 +895,10 @@ export function KeystageApp({
               <div className="flex flex-wrap gap-1.5">
                 {(
                   [
-                    { id: "mini_quiz", label: "Practice for a Test (Mini-Quiz)", Icon: ClipboardCheck },
-                    { id: "jeopardy", label: "Jeopardy Board (5×5)", Icon: Grid3X3 },
-                    { id: "fluency_sprint", label: "Fluency Sprint (60s)", Icon: Zap },
+                    { id: "mini_quiz", label: "Mini-Quiz", Icon: ClipboardCheck },
+                    { id: "jeopardy", label: "Jeopardy (5×5)", Icon: Grid3X3 },
+                    { id: "fluency_sprint", label: "Fluency Sprint", Icon: Zap },
+                    { id: "exam_countdown", label: "Exam Countdown", Icon: CalendarClock },
                   ] as const
                 ).map(({ id, label, Icon }) => (
                   <button
@@ -943,6 +946,18 @@ export function KeystageApp({
                 reviewStates={reviewStates}
                 onSkillAttempt={handleAttemptComplete}
                 onPrincipleAttempt={handleLogFlashcardAttempt}
+              />
+            )}
+
+            {gameTab === "exam_countdown" && (
+              <ExamCountdownView
+                topics={topics}
+                reviewStates={reviewStates}
+                onPracticeTopic={(topic) => {
+                  setSelectedTopicId(topic.id);
+                  setPracticeStartMode("free_response");
+                  setActiveTab("practice");
+                }}
               />
             )}
           </div>
