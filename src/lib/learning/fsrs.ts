@@ -406,10 +406,13 @@ export function buildSessionQueue(params: {
   dailyTimeBudgetMins?: number;
   rescueRecallThreshold?: number;
   rescueAlreadyCompletedInSession?: boolean;
+  holidayMode?: boolean;
   now?: Date;
 }): SessionQueueResult {
   const now = params.now ?? new Date();
-  const budget = params.dailyTimeBudgetMins ?? 15;
+  const baseBudget = params.dailyTimeBudgetMins ?? 15;
+  const holidayMode = Boolean(params.holidayMode);
+  const budget = holidayMode ? Math.max(5, Math.round(baseBudget * 0.5)) : baseBudget;
   const rescueThreshold = params.rescueRecallThreshold ?? 0.7;
   const confusableMap = params.confusableTopicMap ?? {};
 
@@ -447,7 +450,7 @@ export function buildSessionQueue(params: {
     .sort((a, b) => a.retrievability - b.retrievability);
 
   const forcedRescue =
-    !params.rescueAlreadyCompletedInSession && rescues.length > 0
+    !holidayMode && !params.rescueAlreadyCompletedInSession && rescues.length > 0
       ? rescues[0]
       : null;
   const optionalRescues = forcedRescue ? rescues.slice(1) : rescues;
@@ -503,11 +506,14 @@ export function buildSessionQueue(params: {
   }
 
   // 3. Fill remaining budget with blocked New/Learning items (never randomly interleaved mid-acquisition)
-  const learningItems = enriched.filter(
-    (i) =>
-      i.reviewState.fsrs_state === State.New ||
-      i.reviewState.fsrs_state === State.Learning ||
-      i.reviewState.fsrs_state === State.Relearning
+  // In Holiday Mode, pause introducing brand-new items so workload stays light.
+  const learningItems = enriched.filter((i) =>
+    holidayMode
+      ? i.reviewState.fsrs_state === State.Learning ||
+        i.reviewState.fsrs_state === State.Relearning
+      : i.reviewState.fsrs_state === State.New ||
+        i.reviewState.fsrs_state === State.Learning ||
+        i.reviewState.fsrs_state === State.Relearning
   );
 
   for (const item of learningItems) {

@@ -1,32 +1,52 @@
-# Keystage — KS3 Smart Revision App
+# Keystage — KS3 Smart Revision PWA
 
-Evidence-based KS3 revision PWA combining modality-weighted FSRS spaced repetition (`ts-fsrs`), a visual multi-year skill tree, deterministic KS3 Maths & Science verification (`@cortex-js/compute-engine`), safe version-controlled question templates, and respectful parent oversight.
+Evidence-based KS3 revision PWA (Years 7–9) combining **modality-weighted FSRS spaced repetition** (`ts-fsrs`), an interactive **Starlight Constellation multi-year skill tree**, deterministic **Maths & Science grading** (`@cortex-js/compute-engine` + SI unit normalisation), **30 auto-verified TypeScript question generators**, **Phase 2 multi-subject interactive labs**, and **respectful parent oversight**.
 
-See [Keystage PRD.md](./Keystage%20PRD.md) (Draft v0.3) for full product and technical specifications.
+See [Keystage PRD.md](./Keystage%20PRD.md) (Draft v0.3) for full product and learning-science specifications.
+
+## Key Features
+
+* **Interactive Multi-Subject Skill Tree (7 KS3 Subjects, 119 Topics):**
+  * Starlight Constellation SVG view (with 3 sky themes, responsive horizontal/vertical layout, strand filters, and prerequisite/dependent/confusable beam highlighting) plus a List/Audit view.
+  * Year 7 *Unverified* nodes (auto-verified via implicit prerequisite credit), Year 8 active nodes, Year 9 *Fog of War* with *"We did this in class"* unlock, **Guided Smart FSRS Daily Queue**, and **Holiday Mode**.
+* **40 Live Verified Topics (31/31 KS3 Maths + 9 KS3 Science):**
+  * 30 seeded, unit-tested TypeScript question generators across difficulty tiers 1–3, all verified via the Automated Verification Gate (Zod + Compute Engine self-check + non-equivalent misconception distractors).
+  * Practice Arena with **Free Response**, **Multiple Choice**, **Spot the Mistake**, **Faded Examples**, **Paper Mode Self-Check**, 2-step progressive hints, curated per-mode touch keypad, DEG-mode **Scientific Calculator**, and private local `<canvas>` scratchpad (with optional on-demand Vision working check & transcription confirmation).
+* **Games, Diagnostics & Multi-Subject Labs:**
+  * Unassisted **Test Out** diagnostic (3 medium-to-hard questions → 12-day FSRS verification window).
+  * **Mini-Quiz ("Practice for a Test")** and **5×5 Jeopardy Board** for both Maths and Science.
+  * **60-Second Fluency Sprint** restricted strictly to declarative Principles and already-Strong skills.
+  * **Interactive Lab** across all 7 subjects: Principle Flashcards, Cloze Deletion active recall, Science/Geography SVG Pin & Label, History Chronological Timeline Ordering, and UK Command-Word Rubric Marking (*State / Describe / Explain / Compare / Evaluate*).
+* **Respectful Parent Dashboard & AI Pipeline:**
+  * Term-plan mastery heatmap, recurring misconception patterns, Learning Flag Queue, separate Question Quality Queue, Diff-Safe Syllabus Importer, Auto-Verified Template Bank Inspector, JSON backup export, and scheduled Weekly Email Digest (`/api/cron/weekly-digest`).
+  * Server-side Claude wrapper (BYOK key, Haiku/Sonnet routing, prompt caching, GBP cost tracking, monthly spend cap, and graceful deterministic fallback).
+  * iOS Safari–safe offline sync queue flushing on foreground & online reconnect events.
 
 ## Quick Start (Local Demo Mode)
 
-No Supabase credentials are required to test the skill tree, template generators, Compute Engine grader, FSRS engine, and parent dashboard locally:
+No Supabase or Anthropic credentials are required to run the full app locally (progress persists in `localStorage`):
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3000` in your browser.
+Open `http://localhost:3000`.
 
-## Running Unit Tests
+## Running Tests & Typecheck
 
 ```bash
 pnpm test
+npx tsc --noEmit
+pnpm build
 ```
 
-## Connecting Supabase (UK/EU Region Recommended)
+## Connecting Supabase & Optional AI / Email
 
-1. Create a new Supabase project in a UK/EU region (`eu-west-2` London recommended).
-2. In the **Supabase SQL Editor**, run the migrations in order:
+1. Create a Supabase project in a UK/EU region (`eu-west-2` London recommended).
+2. In the **Supabase SQL Editor**, run in order:
    1. `supabase/migrations/0001_initial_schema.sql`
    2. `supabase/migrations/0002_rls_and_vault.sql`
-   3. *(Optional sample data)* `supabase/seed/ks3_maths_sample.sql`
-3. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-4. Restart `pnpm dev`.
+   3. `supabase/seed/tggs_ks3_syllabus.sql`
+3. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (plus optional `ANTHROPIC_API_KEY`, `RESEND_API_KEY`, `DIGEST_TO_EMAIL`, and `CRON_SECRET`).
+4. Restart `pnpm dev` and sign in at `/login` (Parent email/password or frictionless Student username + PIN).

@@ -24,6 +24,7 @@ export interface PersistedDemoState {
   onboardingCompleted: boolean;
   avatarId: AvatarId;
   themeId: ConstellationThemeId;
+  holidayMode: boolean;
 }
 
 export function loadDemoProgress(): PersistedDemoState | null {
@@ -64,6 +65,7 @@ export function loadDemoProgress(): PersistedDemoState | null {
         parsed.themeId === "dawn"
           ? parsed.themeId
           : "aurora",
+      holidayMode: Boolean(parsed.holidayMode),
     };
   } catch {
     return null;

@@ -51,8 +51,13 @@ import {
   loadDemoProgress,
   saveDemoProgress,
 } from "@/lib/storage/local-store";
+import {
+  enqueueOfflineMutation,
+  flushOfflineQueue,
+} from "@/lib/storage/offline-queue";
 import { PracticeArena } from "./PracticeArena";
 import { SkillTreeView } from "./SkillTreeView";
+import { DailyQueueCard } from "./DailyQueueCard";
 import { RecapFlashcardsModal } from "./RecapFlashcardsModal";
 import { TestOutModal } from "./TestOutModal";
 import { MiniQuizView } from "./MiniQuizView";
@@ -109,6 +114,7 @@ export function KeystageApp({
   const [dailyBudgetMins, setDailyBudgetMins] = useState<10 | 15 | 20>(15);
   const [avatarId, setAvatarId] = useState<AvatarId>("fox");
   const [themeId, setThemeId] = useState<ConstellationThemeId>("aurora");
+  const [holidayMode, setHolidayMode] = useState(false);
   const [onboardingCompleted, setOnboardingCompleted] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showDigestPreview, setShowDigestPreview] = useState(false);
@@ -135,6 +141,7 @@ export function KeystageApp({
       setMiniQuizzesCompleted(saved.miniQuizzesCompleted);
       setAvatarId(saved.avatarId);
       setThemeId(saved.themeId);
+      setHolidayMode(saved.holidayMode);
       setOnboardingCompleted(saved.onboardingCompleted);
       if (!saved.onboardingCompleted) {
         setShowOnboarding(true);
@@ -167,6 +174,7 @@ export function KeystageApp({
       onboardingCompleted,
       avatarId,
       themeId,
+      holidayMode,
     });
   }, [
     hydratedFromStorage,
@@ -182,7 +190,54 @@ export function KeystageApp({
     onboardingCompleted,
     avatarId,
     themeId,
+    holidayMode,
   ]);
+
+  // Register lightweight PWA service worker & iOS Safari–safe foreground/online sync flush
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    if (!supabaseConfigured) return;
+
+    const tryFlush = () => {
+      if (navigator.onLine) {
+        flushOfflineQueue().catch(() => {});
+      }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") tryFlush();
+    };
+    tryFlush();
+    window.addEventListener("online", tryFlush);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("online", tryFlush);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [supabaseConfigured]);
+
+  function persistStateMutation(payload: Record<string, unknown>) {
+    if (!supabaseConfigured) return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      enqueueOfflineMutation(payload);
+      return;
+    }
+    fetch("/api/state", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+      .then((r) => {
+        if (!r.ok && r.status >= 500) {
+          enqueueOfflineMutation(payload);
+        }
+      })
+      .catch(() => {
+        enqueueOfflineMutation(payload);
+      });
+  }
 
   const selectedTopic =
     topics.find((t) => t.id === selectedTopicId) ??
@@ -204,8 +259,9 @@ export function KeystageApp({
       confusableTopicMap: confusableMap,
       dailyTimeBudgetMins: dailyBudgetMins,
       rescueAlreadyCompletedInSession: rescueCompleted,
+      holidayMode,
     });
-  }, [topics, reviewStates, rescueCompleted, activeSubjectSlug, dailyBudgetMins]);
+  }, [topics, reviewStates, rescueCompleted, activeSubjectSlug, dailyBudgetMins, holidayMode]);
 
   function getTopicVisualState(topic: DemoTopic): TopicVisualInfo {
     const rs = reviewStates[topic.skill_id];
@@ -281,18 +337,12 @@ export function KeystageApp({
         status: "active",
       },
     }));
-    if (supabaseConfigured) {
-      fetch("/api/state", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "unlock_topic",
-          topic_slug: target.slug,
-          unlock_state: "unlocked",
-          unlocked_via: "in_class",
-        }),
-      }).catch(() => {});
-    }
+    persistStateMutation({
+      action: "unlock_topic",
+      topic_slug: target.slug,
+      unlock_state: "unlocked",
+      unlocked_via: "in_class",
+    });
   }
 
   function handleTestOutPass(topic: DemoTopic) {
@@ -353,6 +403,7 @@ export function KeystageApp({
     setDailyBudgetMins(15);
     setAvatarId("fox");
     setThemeId("aurora");
+    setHolidayMode(false);
     setOnboardingCompleted(false);
     setShowOnboarding(true);
   }
@@ -461,25 +512,19 @@ export function KeystageApp({
     setTopics(nextTopics);
     setReviewStates(nextReviewStates);
 
-    if (supabaseConfigured) {
-      fetch("/api/state", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "log_attempt",
-          skill_slug: currentTopic.skill_slug,
-          activity_type: payload.activityType,
-          answer_given: payload.answerGiven,
-          hints_used: payload.hintsUsed,
-          correct: payload.correct,
-          confidence: payload.confidence,
-          time_taken_ms: payload.timeTakenMs,
-          misconception_tag: payload.misconceptionTag,
-          rendered_instance: newAttempt.rendered_instance_json,
-          review_state: nextReviewStates[currentTopic.skill_id],
-        }),
-      }).catch(() => {});
-    }
+    persistStateMutation({
+      action: "log_attempt",
+      skill_slug: currentTopic.skill_slug,
+      activity_type: payload.activityType,
+      answer_given: payload.answerGiven,
+      hints_used: payload.hintsUsed,
+      correct: payload.correct,
+      confidence: payload.confidence,
+      time_taken_ms: payload.timeTakenMs,
+      misconception_tag: payload.misconceptionTag,
+      rendered_instance: newAttempt.rendered_instance_json,
+      review_state: nextReviewStates[currentTopic.skill_id],
+    });
 
     return {
       modalityNote: outcome.modalityNote,
@@ -702,6 +747,20 @@ export function KeystageApp({
                 </button>
               </div>
             )}
+
+            {/* Guided Smart FSRS Daily Queue + Holiday Mode */}
+            <DailyQueueCard
+              queueResult={queueResult}
+              topics={topics}
+              dailyBudgetMins={dailyBudgetMins}
+              holidayMode={holidayMode}
+              onToggleHolidayMode={() => setHolidayMode((h) => !h)}
+              onLaunchTopic={(topic) => {
+                setSelectedTopicId(topic.id);
+                setPracticeStartMode("free_response");
+                setActiveTab("practice");
+              }}
+            />
 
             {/* Interactive Multi-Subject Skill Tree */}
             <SkillTreeView

@@ -63,13 +63,17 @@ function shortColTitle(title: string): string {
 }
 
 export function JeopardyBoardView({ topics, onAttemptComplete }: Props) {
+  const [boardSubject, setBoardSubject] = useState<"ks3-maths" | "ks3-science">(
+    "ks3-maths"
+  );
+
   const playableTopics = useMemo(() => {
-    const maths = topics.filter(
-      (t) => t.subject_slug === "ks3-maths" && Boolean(t.template_id)
+    const subTopics = topics.filter(
+      (t) => t.subject_slug === boardSubject && Boolean(t.template_id)
     );
     // Prefer unlocked Year 8 + key Year 7 topics for a balanced 5-column board
-    const unlocked = maths.filter((t) => t.unlock_state === "unlocked");
-    const pool = unlocked.length >= 5 ? unlocked : maths;
+    const unlocked = subTopics.filter((t) => t.unlock_state === "unlocked");
+    const pool = unlocked.length >= 5 ? unlocked : subTopics;
     // Deduplicate by template_id so each column tests a distinct skill!
     const seenTemplates = new Set<string>();
     const chosen: DemoTopic[] = [];
@@ -81,7 +85,7 @@ export function JeopardyBoardView({ topics, onAttemptComplete }: Props) {
       if (chosen.length === 5) break;
     }
     return chosen;
-  }, [topics]);
+  }, [topics, boardSubject]);
 
   const [boardSeed, setBoardSeed] = useState(1);
   const [completed, setCompleted] = useState<Record<string, TileOutcome>>({});
@@ -190,14 +194,44 @@ export function JeopardyBoardView({ topics, onAttemptComplete }: Props) {
             <span>Mixed Review • 5 Topics × 5 Tiers</span>
           </div>
           <h2 className="mt-1 text-lg font-bold text-slate-900">
-            KS3 Maths Jeopardy Board
+            KS3 {boardSubject === "ks3-maths" ? "Maths" : "Science"} Jeopardy Board
           </h2>
           <p className="text-xs text-slate-500">
             Pick any topic and point tier. Every unassisted tile feeds straight into your FSRS memory schedule.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => {
+                setBoardSubject("ks3-maths");
+                resetBoard();
+              }}
+              className={`rounded-lg px-2.5 py-1 transition ${
+                boardSubject === "ks3-maths"
+                  ? "bg-white text-indigo-700 shadow-2xs"
+                  : "text-slate-600"
+              }`}
+            >
+              Maths
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setBoardSubject("ks3-science");
+                resetBoard();
+              }}
+              className={`rounded-lg px-2.5 py-1 transition ${
+                boardSubject === "ks3-science"
+                  ? "bg-white text-emerald-700 shadow-2xs"
+                  : "text-slate-600"
+              }`}
+            >
+              Science
+            </button>
+          </div>
           <div className="flex items-center gap-2 rounded-xl bg-amber-50 px-3.5 py-2 text-amber-900 ring-1 ring-amber-200">
             <Trophy className="h-4 w-4 text-amber-600" />
             <span className="font-mono text-base font-bold">{score} pts</span>

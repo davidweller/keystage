@@ -44,20 +44,33 @@ export function MiniQuizView({
   onPracticeTopic,
   onQuizComplete,
 }: Props) {
-  const playableMathsTopics = useMemo(
+  const [quizSubject, setQuizSubject] = useState<"ks3-maths" | "ks3-science">(
+    "ks3-maths"
+  );
+
+  const playableTopics = useMemo(
     () =>
       topics
-        .filter((t) => t.subject_slug === "ks3-maths" && Boolean(t.template_id))
+        .filter((t) => t.subject_slug === quizSubject && Boolean(t.template_id))
         .sort((a, b) => a.year_group - b.year_group || a.order_index - b.order_index),
-    [topics]
+    [topics, quizSubject]
   );
 
   const [selectedIds, setSelectedIds] = useState<string[]>(() =>
-    playableMathsTopics
-      .filter((t) => t.year_group === 8)
+    topics
+      .filter((t) => t.subject_slug === "ks3-maths" && Boolean(t.template_id) && t.year_group === 8)
       .slice(0, 3)
       .map((t) => t.id)
   );
+
+  function handleSubjectSwitch(nextSub: "ks3-maths" | "ks3-science") {
+    setQuizSubject(nextSub);
+    const defaults = topics
+      .filter((t) => t.subject_slug === nextSub && Boolean(t.template_id))
+      .slice(0, 3)
+      .map((t) => t.id);
+    setSelectedIds(defaults);
+  }
   const [questionCount, setQuestionCount] = useState<6 | 8 | 10>(8);
   const [difficultyChoice, setDifficultyChoice] = useState<"mixed" | DifficultyTier>(
     "mixed"
@@ -80,7 +93,7 @@ export function MiniQuizView({
   }
 
   async function startQuiz() {
-    const chosenTopics = playableMathsTopics.filter((t) =>
+    const chosenTopics = playableTopics.filter((t) =>
       selectedIds.includes(t.id)
     );
     if (chosenTopics.length < 2) return;
@@ -191,12 +204,38 @@ export function MiniQuizView({
                 Mixed Mini-Quiz Builder
               </h2>
               <p className="mt-0.5 text-xs text-slate-600">
-                Pick <strong>2 to 4 KS3 Maths topics</strong> for a mixed interleaved quiz. Great before a class test—never disrupts your daily FSRS review queue.
+                Pick <strong>2 to 4 KS3 {quizSubject === "ks3-maths" ? "Maths" : "Science"} topics</strong> for a mixed interleaved quiz. Great before a class test—never disrupts your daily FSRS review queue.
               </p>
             </div>
-            <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
-              {selectedIds.length} / 4 selected
-            </span>
+            <div className="flex items-center gap-2">
+              <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => handleSubjectSwitch("ks3-maths")}
+                  className={`rounded-lg px-2.5 py-1 transition ${
+                    quizSubject === "ks3-maths"
+                      ? "bg-white text-indigo-700 shadow-2xs"
+                      : "text-slate-600"
+                  }`}
+                >
+                  Maths
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSubjectSwitch("ks3-science")}
+                  className={`rounded-lg px-2.5 py-1 transition ${
+                    quizSubject === "ks3-science"
+                      ? "bg-white text-emerald-700 shadow-2xs"
+                      : "text-slate-600"
+                  }`}
+                >
+                  Science
+                </button>
+              </div>
+              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
+                {selectedIds.length} / 4 selected
+              </span>
+            </div>
           </div>
 
           {/* Quiz Length & Difficulty Controls */}
@@ -248,7 +287,7 @@ export function MiniQuizView({
           {/* Topic Selection Grid by Year */}
           <div className="mt-5 grid gap-4 md:grid-cols-3">
             {([7, 8, 9] as YearGroup[]).map((year) => {
-              const yearTopics = playableMathsTopics.filter(
+              const yearTopics = playableTopics.filter(
                 (t) => t.year_group === year
               );
               return (

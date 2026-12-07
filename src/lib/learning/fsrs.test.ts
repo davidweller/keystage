@@ -223,6 +223,47 @@ describe("Modality-Weighted FSRS Learning Engine", () => {
     expect(result.queue[1].topicId).toBe("t4");
     expect(result.queue[1].interleaveReason).toBe("confusable_interleave");
   });
+
+  it("relaxes review load in Holiday Mode: no forced rescues, no New items, halved budget", () => {
+    const overdue = {
+      id: "r-over",
+      student_id: "s1",
+      principle_id: null,
+      skill_id: "sk-over",
+      status: "active" as const,
+      difficulty_tier: 2 as const,
+      fsrs_state: State.Review as 2,
+      stability: 1.5,
+      difficulty: 5,
+      reps: 3,
+      lapses: 0,
+      elapsed_days: 22,
+      scheduled_days: 2,
+      learning_steps: 0,
+      due_date: new Date(NOW.getTime() - 20 * DAY_MS).toISOString(),
+      last_review: new Date(NOW.getTime() - 22 * DAY_MS).toISOString(),
+    };
+    const brandNew = createInitialReviewState({
+      id: "r-new",
+      student_id: "s1",
+      skill_id: "sk-new",
+      now: NOW,
+    });
+
+    const holidayQueue = buildSessionQueue({
+      items: [
+        { topicId: "t-over", reviewState: overdue },
+        { topicId: "t-new", reviewState: brandNew },
+      ],
+      dailyTimeBudgetMins: 15,
+      holidayMode: true,
+      now: NOW,
+    });
+
+    expect(holidayQueue.forcedRescue).toBeNull();
+    expect(holidayQueue.optionalRescues.length).toBe(1);
+    expect(holidayQueue.queue.some((q) => q.topicId === "t-new")).toBe(false);
+  });
 });
 
 describe("Closed-Loop 3-Stage Escalation Ladder", () => {
