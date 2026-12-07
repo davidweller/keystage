@@ -4,6 +4,7 @@ import { POST as postGrade } from "./grade/route";
 import { GET as getState } from "./state/route";
 import { GET as getDigest, POST as postDigest } from "./cron/weekly-digest/route";
 import { GET as getAiStatus } from "./ai/generate/route";
+import { GET as getHealth } from "./health/route";
 
 describe("Keystage API Route Handlers (end-to-end)", () => {
   it("lists all 23 templates, generates a verified question, and grades it accurately", async () => {
@@ -78,5 +79,17 @@ describe("Keystage API Route Handlers (end-to-end)", () => {
     const postData = await postRes.json();
     expect(postData.digest.subject).toContain("Alex");
     expect(postData.digest.metrics.rescuesCompleted).toBe(2);
+  });
+
+  it("reports deployment readiness safely on GET /api/health without leaking secrets", async () => {
+    const res = await getHealth();
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.ok).toBe(true);
+    expect(["demo", "supabase"]).toContain(data.mode);
+    expect(data.curriculum_bundle.subjects).toBe(7);
+    expect(data.curriculum_bundle.topics).toBe(119);
+    expect(data.curriculum_bundle.generators).toBeGreaterThanOrEqual(55);
+    expect(typeof data.checks.supabase_url).toBe("boolean");
   });
 });

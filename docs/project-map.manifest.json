@@ -435,17 +435,23 @@
       "track": "infra",
       "prdSection": "§10, §14.7, §15",
       "weight": 10,
-      "status": "planned",
+      "status": "in_progress",
       "dependsOn": ["parent-dashboard", "practice-games", "db-schema-rls"],
       "files": [
         ".env.example",
         "vercel.json",
-        "README.md",
+        "docs/DEPLOYMENT.md",
+        "src/app/api/health/route.ts",
+        "scripts/bootstrap-household.mjs",
+        "public/apple-touch-icon.png",
+        "public/sw.js",
         "supabase/migrations/0001_initial_schema.sql",
-        "supabase/migrations/0002_rls_and_vault.sql"
+        "supabase/migrations/0002_rls_and_vault.sql",
+        "supabase/migrations/0003_vault_key_rpc.sql"
       ],
-      "notes": "Ready for production provisioning: create UK/EU Supabase project (eu-west-2), run migrations + TGGS seed, deploy to Vercel with env vars & Resend digest, test on real iPad/iPhone Safari PWA, and tune FSRS from 2–3 weeks of real use.",
+      "notes": "Production Readiness Pack complete (/api/health DB & env readiness probe, pnpm bootstrap:household Parent/Student Auth creator, crisp iOS apple-touch-icon.png + offline MathLive font caching in sw.js, and step-by-step docs/DEPLOYMENT.md). Next: provision UK/EU Supabase (eu-west-2), deploy to Vercel, and run real iPad/iPhone Safari QA.",
       "subtasks": [
+        { "label": "Production readiness pack (/api/health, household bootstrap script, iOS PNG icons & deploy guide)", "done": true },
         { "label": "Provision UK/EU Supabase project (eu-west-2) & apply migrations + seed", "done": false },
         { "label": "Deploy to Vercel with Anthropic, Resend & CRON_SECRET env vars", "done": false },
         { "label": "Real iPad & iPhone Safari PWA Home Screen & keypad ergonomics QA", "done": false },

@@ -41,13 +41,17 @@ npx tsc --noEmit
 pnpm build
 ```
 
-## Connecting Supabase & Optional AI / Email
+## Connecting Supabase, Vercel & Optional AI / Email
 
+See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for the complete step-by-step production runbook (including Vercel CLI deployment, `/api/health` verification, and real iPad/iPhone Safari PWA QA).
+
+Quick summary:
 1. Create a Supabase project in a UK/EU region (`eu-west-2` London recommended).
 2. In the **Supabase SQL Editor**, run in order:
    1. `supabase/migrations/0001_initial_schema.sql`
    2. `supabase/migrations/0002_rls_and_vault.sql`
    3. `supabase/migrations/0003_vault_key_rpc.sql`
    4. `supabase/seed/tggs_ks3_syllabus.sql`
-3. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (plus optional `ANTHROPIC_API_KEY`, `RESEND_API_KEY`, `DIGEST_TO_EMAIL`, and `CRON_SECRET`).
-4. Restart `pnpm dev` and sign in at `/login` (Parent email/password or frictionless Student username + PIN).
+3. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
+4. Run `pnpm bootstrap:household` to create your Parent (email/password) and Student (username + PIN) accounts linked to the seeded household.
+5. Verify at `http://localhost:3000/api/health`, then deploy with `vercel --prod`.

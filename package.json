@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "seed:sql": "node scripts/generate-syllabus-seed.mjs",
+    "bootstrap:household": "node scripts/bootstrap-household.mjs",
     "map:update": "node scripts/update-project-map.mjs",
     "map:update:tests": "node scripts/update-project-map.mjs --run-tests"
   },

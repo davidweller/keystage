@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:16:41.815Z",
+  "generatedAt": "2026-12-07T15:33:27.031Z",
   "project": {
     "name": "Keystage",
     "subtitle": "KS3 Smart Revision PWA — Living Project Map & Completion Tracker",
@@ -7,7 +7,7 @@
     "prdVersion": "Draft v0.3",
     "repoRoot": "E:/code/keystage"
   },
-  "overallProgress": 89,
+  "overallProgress": 91,
   "phases": [
     {
       "id": "pilot-v1",
@@ -39,11 +39,11 @@
       "shortName": "Launch & Future",
       "tagline": "Live Supabase/Vercel deployment, iPad Safari pilot tuning, exam compression & future features",
       "color": "#a78bfa",
-      "progress": 30,
+      "progress": 39,
       "totalCount": 3,
       "doneCount": 1,
-      "inProgressCount": 0,
-      "plannedCount": 2
+      "inProgressCount": 1,
+      "plannedCount": 1
     }
   ],
   "milestones": [
@@ -1006,7 +1006,7 @@
       "track": "infra",
       "prdSection": "§10, §14.7, §15",
       "weight": 10,
-      "status": "planned",
+      "status": "in_progress",
       "dependsOn": [
         "parent-dashboard",
         "practice-games",
@@ -1022,7 +1022,23 @@
           "exists": true
         },
         {
-          "path": "README.md",
+          "path": "docs/DEPLOYMENT.md",
+          "exists": true
+        },
+        {
+          "path": "src/app/api/health/route.ts",
+          "exists": true
+        },
+        {
+          "path": "scripts/bootstrap-household.mjs",
+          "exists": true
+        },
+        {
+          "path": "public/apple-touch-icon.png",
+          "exists": true
+        },
+        {
+          "path": "public/sw.js",
           "exists": true
         },
         {
@@ -1032,10 +1048,18 @@
         {
           "path": "supabase/migrations/0002_rls_and_vault.sql",
           "exists": true
+        },
+        {
+          "path": "supabase/migrations/0003_vault_key_rpc.sql",
+          "exists": true
         }
       ],
-      "notes": "Ready for production provisioning: create UK/EU Supabase project (eu-west-2), run migrations + TGGS seed, deploy to Vercel with env vars & Resend digest, test on real iPad/iPhone Safari PWA, and tune FSRS from 2–3 weeks of real use.",
+      "notes": "Production Readiness Pack complete (/api/health DB & env readiness probe, pnpm bootstrap:household Parent/Student Auth creator, crisp iOS apple-touch-icon.png + offline MathLive font caching in sw.js, and step-by-step docs/DEPLOYMENT.md). Next: provision UK/EU Supabase (eu-west-2), deploy to Vercel, and run real iPad/iPhone Safari QA.",
       "subtasks": [
+        {
+          "label": "Production readiness pack (/api/health, household bootstrap script, iOS PNG icons & deploy guide)",
+          "done": true
+        },
         {
           "label": "Provision UK/EU Supabase project (eu-west-2) & apply migrations + seed",
           "done": false
@@ -1053,10 +1077,10 @@
           "done": false
         }
       ],
-      "progress": 0,
+      "progress": 20,
       "liveMetricLabel": null,
-      "doneSubtasks": 0,
-      "totalSubtasks": 4
+      "doneSubtasks": 1,
+      "totalSubtasks": 5
     },
     {
       "id": "future-homework-scale",
@@ -1109,7 +1133,7 @@
     "totalReferences": 28,
     "generatorCount": 55,
     "testSuites": 16,
-    "testCases": 130
+    "testCases": 131
   },
   "subjects": [
     {
@@ -3023,6 +3047,14 @@
         "lines": 36
       },
       {
+        "route": "/api/health",
+        "methods": [
+          "GET"
+        ],
+        "file": "src/app/api/health/route.ts",
+        "lines": 101
+      },
+      {
         "route": "/api/parent/config",
         "methods": [
           "POST"
@@ -3446,19 +3478,19 @@
   },
   "tests": {
     "suiteCount": 16,
-    "totalCases": 130,
+    "totalCases": 131,
     "liveTestRun": {
-      "ranAt": "2026-12-07T11:16:41.496Z",
-      "numTotalTests": 130,
-      "numPassedTests": 130,
+      "ranAt": "2026-12-07T15:33:26.729Z",
+      "numTotalTests": 131,
+      "numPassedTests": 131,
       "numFailedTests": 0,
       "numTotalTestSuites": 33,
       "success": true,
       "perFile": {
         "src/app/api/routes.test.ts": {
-          "passed": 3,
+          "passed": 4,
           "failed": 0,
-          "total": 3
+          "total": 4
         },
         "src/lib/ai/claude-client.test.ts": {
           "passed": 9,
@@ -3541,8 +3573,8 @@
       {
         "name": "routes.test.ts",
         "file": "src/app/api/routes.test.ts",
-        "cases": 3,
-        "passed": 3,
+        "cases": 4,
+        "passed": 4,
         "failed": 0
       },
       {
@@ -3654,8 +3686,13 @@
   },
   "git": {
     "branch": "main",
-    "headShort": "5592a7b",
+    "headShort": "aaf1e0c",
     "commits": [
+      {
+        "hash": "aaf1e0c",
+        "date": "2026-12-07",
+        "subject": "feat: MathLive math-field + mhchem upgrade, reaching 100% Phase 2"
+      },
       {
         "hash": "5592a7b",
         "date": "2026-12-07",
@@ -3717,35 +3754,39 @@
       },
       {
         "code": "M",
-        "file": "pnpm-lock.yaml"
+        "file": "public/manifest.json"
       },
       {
         "code": "M",
-        "file": "src/components/MathKeypad.tsx"
+        "file": "public/sw.js"
       },
       {
         "code": "M",
-        "file": "src/components/PracticeArena.tsx"
+        "file": "src/app/api/routes.test.ts"
       },
       {
         "code": "M",
-        "file": "src/lib/math/grader.test.ts"
-      },
-      {
-        "code": "M",
-        "file": "src/lib/math/grader.ts"
-      },
-      {
-        "code": "M",
-        "file": "src/lib/math/units.ts"
+        "file": "src/app/layout.tsx"
       },
       {
         "code": "??",
-        "file": "public/mathlive/"
+        "file": "docs/DEPLOYMENT.md"
       },
       {
         "code": "??",
-        "file": "src/components/MathLiveInput.tsx"
+        "file": "public/apple-touch-icon.png"
+      },
+      {
+        "code": "??",
+        "file": "public/icon-512.png"
+      },
+      {
+        "code": "??",
+        "file": "scripts/bootstrap-household.mjs"
+      },
+      {
+        "code": "??",
+        "file": "src/app/api/health/"
       }
     ]
   },
@@ -3879,6 +3920,18 @@
       "generators": 55,
       "liveTopics": 77,
       "tests": 130
+    },
+    {
+      "date": "2026-12-07",
+      "timestamp": "2026-12-07T15:33:27.030Z",
+      "commit": "aaf1e0c",
+      "overallProgress": 91,
+      "pilotV1": 100,
+      "phase2": 100,
+      "launchFuture": 39,
+      "generators": 55,
+      "liveTopics": 77,
+      "tests": 131
     }
   ]
 }
