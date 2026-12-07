@@ -5359,6 +5359,930 @@ export const TEMPLATE_REGISTRY: Record<string, TemplateGenerator> = {
       status: "verified_auto",
     };
   },
+
+  /**
+   * 48. KS3 Biology (B2/B4): Quadrat Population Estimation & 10% Trophic Energy Transfer
+   */
+  "science-quadrats-ecosystems": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty <= 2) {
+      const meanPerM2 = difficulty === 1 ? randInt(rng, 3, 9) : pick(rng, [2.5, 3.5, 4.5, 6.5]);
+      const width = randInt(rng, 4, 10) * 2;
+      const length = randInt(rng, 5, 12);
+      const area = width * length;
+      const expected = Math.round(meanPerM2 * area);
+
+      return {
+        id: `tpl-bio-quad-${seed}`,
+        primary_skill_slug: "ecosystems-quadrats-and-predator-prey",
+        secondary_skill_slugs: ["reproductive-systems-and-data-tables"],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: true,
+        command_word: "Estimate",
+        mark_value: 2,
+        template_id: "science-quadrats-ecosystems",
+        template_params_json: { meanPerM2, width, length, area, expected, seed },
+        prompt_markdown: `A school field measures ${width} m by ${length} m. Random 1 m² quadrat sampling finds a mean of ${meanPerM2} daisies per m². Estimate the total daisy population in the field.`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Calculate total field area = ${width} m × ${length} m = ${area} m².`,
+            expected_expression: String(area),
+            flawed_explanation: `Find the perimeter instead of area: 2 × (${width} + ${length}) = ${2 * (width + length)}.`,
+            is_flawed_step: true,
+            mistake_reason: "Quadrats measure area (m²), so multiply by the field's AREA (length × width), not perimeter!",
+          },
+          {
+            step_number: 2,
+            explanation: `Estimated population = mean per m² × total area = ${meanPerM2} × ${area} = ${expected} daisies.`,
+            expected_expression: String(expected),
+            flawed_explanation: `${Math.round(meanPerM2 * 2 * (width + length))} daisies.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(expected), [
+          {
+            latex: String(Math.round(meanPerM2 * 2 * (width + length))),
+            misconception_tag: "used-perimeter-instead-of-area-quadrat",
+            feedback: "Multiply the mean per m² by the AREA (length × width), not the perimeter!",
+          },
+          {
+            latex: String(area),
+            misconception_tag: "stopped-at-field-area",
+            feedback: `${area} m² is the area—now multiply by ${meanPerM2} daisies per m²!`,
+          },
+          {
+            latex: String(Math.round(area / meanPerM2)),
+            misconception_tag: "divided-area-by-mean",
+            feedback: "Multiply mean density per m² by total area to estimate total population.",
+          },
+        ]),
+        hint_principle: "Population estimate = (mean number per m²) × (total habitat area in m²).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3: Pyramid of Biomass / 10% energy transfer across trophic levels
+    const producerKj = pick(rng, [2000, 4000, 5000, 8000, 12000]);
+    const expected = producerKj * 0.01; // 2 steps: producer -> primary -> secondary (10% × 10% = 1%)
+
+    return {
+      id: `tpl-bio-troph-${seed}`,
+      primary_skill_slug: "ecosystems-quadrats-and-predator-prey",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-quadrats-ecosystems",
+      template_params_json: { producerKj, expected, seed },
+      prompt_markdown: `Grass (producers) stores ${producerKj} kJ of biomass energy. Only 10% of energy is transferred at each trophic level. How much energy (in kJ) reaches the secondary consumers (grass → rabbit → fox)?`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "kJ",
+        require_unit: false,
+        tolerance: 0.1,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Primary consumers (rabbits) receive 10% of ${producerKj} kJ = ${producerKj * 0.1} kJ.`,
+          expected_expression: String(producerKj * 0.1),
+          flawed_explanation: `Apply 10% only once to reach foxes: ${producerKj * 0.1} kJ.`,
+          is_flawed_step: true,
+          mistake_reason: "Grass → rabbit → fox has TWO transfers (10% of 10% = 1%)!",
+        },
+        {
+          step_number: 2,
+          explanation: `Secondary consumers (foxes) receive 10% of ${producerKj * 0.1} kJ = ${expected} kJ.`,
+          expected_expression: String(expected),
+          flawed_explanation: `${producerKj * 0.1} kJ.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(producerKj * 0.1),
+          misconception_tag: "only-applied-one-trophic-transfer",
+          feedback: `${producerKj * 0.1} kJ is for the primary consumer (rabbit)—take 10% again for the fox!`,
+        },
+        {
+          latex: String(producerKj * 0.2),
+          misconception_tag: "added-percentages-instead-of-compounding",
+          feedback: "Each trophic transfer multiplies by 0.1 (10%), so two steps is 0.1 × 0.1 = 0.01 (1%).",
+        },
+        {
+          latex: String(producerKj * 0.8),
+          misconception_tag: "subtracted-20-percent",
+          feedback: "Only 10% is KEPT at each step (90% is lost via respiration, heat, and waste).",
+        },
+      ]),
+      hint_principle: "Roughly 10% of biomass energy transfers to the next trophic level: multiply by 0.1 for each arrow in the food chain.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 49. KS3/GCSE Biology (B5 Digestion & Y9 Organisation): Food Energy & Enzyme Reaction Rate
+   */
+  "science-food-energy-enzymes": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty <= 2) {
+      const per100g = pick(rng, [800, 1200, 1500, 1600, 2000]);
+      const servingG = difficulty === 1 ? pick(rng, [25, 50, 200]) : pick(rng, [30, 40, 60, 75]);
+      const expected = Math.round((per100g * servingG) / 100);
+
+      return {
+        id: `tpl-bio-food-${seed}`,
+        primary_skill_slug: "nutrition-enzymes-and-food-labels",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: true,
+        command_word: "Calculate",
+        mark_value: 2,
+        template_id: "science-food-energy-enzymes",
+        template_params_json: { per100g, servingG, expected, seed },
+        prompt_markdown: `A cereal box states an energy content of ${per100g} kJ per 100 g. Calculate the energy (in kJ) in a ${servingG} g serving.`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(expected),
+          unit: "kJ",
+          require_unit: false,
+          tolerance: 0.1,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Find energy per 1 g: ${per100g} ÷ 100 = ${per100g / 100} kJ/g.`,
+            expected_expression: String(per100g / 100),
+            flawed_explanation: `Divide ${per100g} by ${servingG}.`,
+            is_flawed_step: true,
+            mistake_reason: "Divide by 100 first to find energy per gram, then multiply by the serving size!",
+          },
+          {
+            step_number: 2,
+            explanation: `Multiply by ${servingG} g: ${per100g / 100} × ${servingG} = ${expected} kJ.`,
+            expected_expression: String(expected),
+            flawed_explanation: `${Math.round(per100g / servingG)} kJ.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(expected), [
+          {
+            latex: String(Math.round(per100g / servingG)),
+            misconception_tag: "divided-by-serving-size",
+            feedback: "Find energy per 1 g (÷ 100) then multiply by the serving mass!",
+          },
+          {
+            latex: String(per100g / 100),
+            misconception_tag: "stopped-at-unit-gram",
+            feedback: `${per100g / 100} kJ is for 1 g—now multiply by ${servingG} g!`,
+          },
+          {
+            latex: String(per100g * servingG),
+            misconception_tag: "forgot-to-divide-by-100",
+            feedback: `${per100g} kJ is per 100 g, not per 1 g—divide by 100!`,
+          },
+        ]),
+        hint_principle: "Serving energy = (energy per 100 g ÷ 100) × serving mass in grams.",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3 (GCSE Organisation): Rate of enzyme reaction (1000 / time or product / time)
+    const vol = pick(rng, [18, 24, 30, 36, 48, 60]);
+    const secs = pick(rng, [12, 15, 20, 30]);
+    const expected = Number((vol / secs).toFixed(2));
+
+    return {
+      id: `tpl-bio-enz-${seed}`,
+      primary_skill_slug: "aqa-organisation-enzymes-circulation-plants",
+      secondary_skill_slugs: ["nutrition-enzymes-and-food-labels"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-food-energy-enzymes",
+      template_params_json: { vol, secs, expected, seed },
+      prompt_markdown: `Catalase enzyme breaks down hydrogen peroxide, producing ${vol} cm³ of oxygen gas in ${secs} seconds. Calculate the mean rate of reaction in cm³/s.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0.02,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Rate of reaction = volume of product formed ÷ time taken = ${vol} ÷ ${secs}.`,
+          expected_expression: null,
+          flawed_explanation: `Divide time by volume: ${secs} ÷ ${vol}.`,
+          is_flawed_step: true,
+          mistake_reason: "Look at the unit cm³/s — cm³ divided by seconds (volume ÷ time)!",
+        },
+        {
+          step_number: 2,
+          explanation: `${vol} ÷ ${secs} = ${expected} cm³/s.`,
+          expected_expression: String(expected),
+          flawed_explanation: `${Number((secs / vol).toFixed(2))} cm³/s.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(Number((secs / vol).toFixed(2))),
+          misconception_tag: "inverted-rate-formula",
+          feedback: "Rate in cm³/s is volume divided by time (not time ÷ volume)!",
+        },
+        {
+          latex: String(vol * secs),
+          misconception_tag: "multiplied-volume-by-time",
+          feedback: "Divide volume produced by time taken.",
+        },
+        {
+          latex: String(vol - secs),
+          misconception_tag: "subtracted-time-from-volume",
+          feedback: "Mean rate is a ratio: product formed ÷ time.",
+        },
+      ]),
+      hint_principle: "Rate of reaction = quantity of product formed ÷ time taken.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 50. KS3 Biology (B6/B7): Photosynthesis Bubble Rate & Potometer Transpiration Rate
+   */
+  "science-photosynthesis-transpiration": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const rate = randInt(rng, 4, 16);
+    const mins = difficulty === 1 ? pick(rng, [2, 3, 5]) : pick(rng, [4, 5, 6, 8]);
+    const total = rate * mins;
+
+    const isTranspiration = difficulty >= 2;
+    return {
+      id: `tpl-bio-photo-${seed}`,
+      primary_skill_slug: isTranspiration
+        ? "leaf-structure-pollination-and-means"
+        : "respiration-photosynthesis-graphs",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-photosynthesis-transpiration",
+      template_params_json: { total, mins, rate, isTranspiration, seed },
+      prompt_markdown: isTranspiration
+        ? `In a potometer experiment, an air bubble moves ${total} mm along the capillary tube in ${mins} minutes. Calculate the rate of transpiration in mm/min.`
+        : `Pondweed releases ${total} oxygen bubbles in ${mins} minutes under bright light. Calculate the rate of photosynthesis in bubbles per minute.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(rate),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Rate per minute = total measured ÷ time in minutes = ${total} ÷ ${mins}.`,
+          expected_expression: null,
+          flawed_explanation: `Multiply ${total} × ${mins}.`,
+          is_flawed_step: true,
+          mistake_reason: "To find the rate PER minute, divide the total by the number of minutes!",
+        },
+        {
+          step_number: 2,
+          explanation: `${total} ÷ ${mins} = ${rate} ${isTranspiration ? "mm/min" : "bubbles/min"}.`,
+          expected_expression: String(rate),
+          flawed_explanation: `${total * mins}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(rate), [
+        {
+          latex: String(total * mins),
+          misconception_tag: "multiplied-instead-of-divided-rate",
+          feedback: "Divide the total count/distance by the time in minutes!",
+        },
+        {
+          latex: String(total - mins),
+          misconception_tag: "subtracted-time-from-total",
+          feedback: "Rate is division (total ÷ time), not subtraction.",
+        },
+        {
+          latex: String(rate + 2),
+          misconception_tag: "arithmetic-slip",
+          feedback: `Check ${total} ÷ ${mins} carefully.`,
+        },
+      ]),
+      hint_principle: "Rate = quantity measured ÷ time taken (check the units required per minute).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 51. KS3 Chemistry (C1/C2): Chromatography Rf Value & Solubility
+   */
+  "science-solubility-rf": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty <= 2) {
+      const solvent = pick(rng, [5, 8, 10, 12]);
+      const rf = pick(rng, [0.25, 0.4, 0.5, 0.6, 0.75, 0.8]);
+      const spot = Number((solvent * rf).toFixed(2));
+
+      return {
+        id: `tpl-chem-rf-${seed}`,
+        primary_skill_slug: "choose-separation-techniques-and-solubility",
+        secondary_skill_slugs: ["particle-model-variables-and-graphs"],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: true,
+        command_word: "Calculate",
+        mark_value: 2,
+        template_id: "science-solubility-rf",
+        template_params_json: { spot, solvent, rf, seed },
+        prompt_markdown: `In paper chromatography, a dye spot travels ${spot} cm and the solvent front travels ${solvent} cm from the pencil baseline. Calculate the Rf value of the dye.`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(rf),
+          tolerance: 0.01,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Use Rf = distance moved by spot ÷ distance moved by solvent = ${spot} ÷ ${solvent}.`,
+            expected_expression: null,
+            flawed_explanation: `Divide solvent distance by spot distance: ${solvent} ÷ ${spot}.`,
+            is_flawed_step: true,
+            mistake_reason: "An Rf value is ALWAYS less than 1 because the spot can never overtake the solvent front!",
+          },
+          {
+            step_number: 2,
+            explanation: `Rf = ${spot} ÷ ${solvent} = ${rf} (no units).`,
+            expected_expression: String(rf),
+            flawed_explanation: `Rf = ${Number((solvent / spot).toFixed(2))}.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(rf), [
+          {
+            latex: String(Number((solvent / spot).toFixed(2))),
+            misconception_tag: "inverted-rf-value-greater-than-1",
+            feedback: "Rf is ALWAYS between 0 and 1! Divide spot distance by solvent distance.",
+          },
+          {
+            latex: String(Number((solvent - spot).toFixed(2))),
+            misconception_tag: "subtracted-distances-for-rf",
+            feedback: "Rf is a ratio (spot distance ÷ solvent distance), not a difference.",
+          },
+          {
+            latex: String(Math.round(rf * 100)),
+            misconception_tag: "gave-rf-as-percentage",
+            feedback: "Write Rf as a decimal between 0 and 1 (don't multiply by 100).",
+          },
+        ]),
+        hint_principle: "Rf = (distance moved by substance) ÷ (distance moved by solvent). Always ≤ 1 with no units!",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3: Solubility scaling (g per 100 g water)
+    const per100 = randInt(rng, 24, 68);
+    const waterMass = pick(rng, [25, 50, 200, 250]);
+    const expected = Number(((per100 * waterMass) / 100).toFixed(2));
+
+    return {
+      id: `tpl-chem-sol-${seed}`,
+      primary_skill_slug: "choose-separation-techniques-and-solubility",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-solubility-rf",
+      template_params_json: { per100, waterMass, expected, seed },
+      prompt_markdown: `The solubility of a salt at 20°C is ${per100} g per 100 g of water. What maximum mass of this salt (in g) can dissolve in ${waterMass} g of water at 20°C?`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "g",
+        require_unit: false,
+        tolerance: 0.05,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Scale from 100 g of water to ${waterMass} g: factor = ${waterMass} ÷ 100 = ${waterMass / 100}.`,
+          expected_expression: String(waterMass / 100),
+          flawed_explanation: `Keep ${per100} g unchanged regardless of water volume.`,
+          is_flawed_step: true,
+          mistake_reason: "More water dissolves proportionally more solute; less water dissolves less!",
+        },
+        {
+          step_number: 2,
+          explanation: `Maximum mass = ${per100} × ${waterMass / 100} = ${expected} g.`,
+          expected_expression: String(expected),
+          flawed_explanation: `${per100} g.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(per100),
+          misconception_tag: "ignored-water-mass-scaling",
+          feedback: `Solubility is given per 100 g of water—scale it for ${waterMass} g of water!`,
+        },
+        {
+          latex: String(Number(((per100 * 100) / waterMass).toFixed(1))),
+          misconception_tag: "inverted-solubility-scaling",
+          feedback: `Multiply ${per100} by (${waterMass} ÷ 100).`,
+        },
+        {
+          latex: String(per100 + waterMass),
+          misconception_tag: "added-solute-and-solvent",
+          feedback: "Scale proportionally rather than adding the masses.",
+        },
+      ]),
+      hint_principle: "Max solute mass = (solubility per 100 g water) × (mass of water ÷ 100).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 52. KS3/GCSE Chemistry (C6 & Y9 Periodic Table): Electron Shells -> Group & Period
+   */
+  "science-periodic-shells": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const atoms = [
+      { name: "Lithium", z: 3, config: "2,1", group: 1, period: 2 },
+      { name: "Carbon", z: 6, config: "2,4", group: 4, period: 2 },
+      { name: "Oxygen", z: 8, config: "2,6", group: 6, period: 2 },
+      { name: "Fluorine", z: 9, config: "2,7", group: 7, period: 2 },
+      { name: "Sodium", z: 11, config: "2,8,1", group: 1, period: 3 },
+      { name: "Magnesium", z: 12, config: "2,8,2", group: 2, period: 3 },
+      { name: "Aluminium", z: 13, config: "2,8,3", group: 3, period: 3 },
+      { name: "Sulfur", z: 16, config: "2,8,6", group: 6, period: 3 },
+      { name: "Chlorine", z: 17, config: "2,8,7", group: 7, period: 3 },
+      { name: "Potassium", z: 19, config: "2,8,8,1", group: 1, period: 4 },
+      { name: "Calcium", z: 20, config: "2,8,8,2", group: 2, period: 4 },
+    ];
+    const atom = pick(rng, atoms);
+    const askPeriod = difficulty === 3;
+    const expected = askPeriod ? atom.period : atom.group;
+
+    return {
+      id: `tpl-chem-pt-${seed}`,
+      primary_skill_slug: "predict-periodic-table-trends",
+      secondary_skill_slugs: ["aqa-periodic-trends-and-halogen-displacement"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Deduce",
+      mark_value: 2,
+      template_id: "science-periodic-shells",
+      template_params_json: { ...atom, askPeriod, seed },
+      prompt_markdown:
+        difficulty === 1
+          ? `An atom of ${atom.name} has the electronic structure ${atom.config}. Which GROUP of the Periodic Table is it in?`
+          : askPeriod
+            ? `${atom.name} has atomic number ${atom.z} (shells fill 2, 8, 8, 2). Which PERIOD (row) of the Periodic Table is it in?`
+            : `${atom.name} has atomic number ${atom.z} (shells fill 2, 8, 8, 2). Which GROUP of the Periodic Table is it in?`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Fill shells (2, 8, 8, 2) for ${atom.z} electrons: electronic structure is ${atom.config}.`,
+          expected_expression: null,
+          flawed_explanation: askPeriod
+            ? `Read the outer-shell electron count (${atom.group}) as the period.`
+            : `Count the number of shells (${atom.period}) as the group.`,
+          is_flawed_step: true,
+          mistake_reason: "GROUP = electrons in the outer shell; PERIOD = number of occupied electron shells!",
+        },
+        {
+          step_number: 2,
+          explanation: askPeriod
+            ? `There are ${atom.period} occupied shells, so ${atom.name} is in Period ${atom.period}.`
+            : `There ${atom.group === 1 ? "is 1 electron" : `are ${atom.group} electrons`} in the outer shell, so ${atom.name} is in Group ${atom.group}.`,
+          expected_expression: String(expected),
+          flawed_explanation: `${askPeriod ? atom.group : atom.period}.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(askPeriod ? atom.group : atom.period),
+          misconception_tag: "swapped-group-and-period",
+          feedback: "Group = outer shell electrons; Period = number of occupied shells!",
+        },
+        {
+          latex: String(atom.z),
+          misconception_tag: "used-atomic-number-as-group",
+          feedback: `${atom.z} is total electrons—work out the shell structure (${atom.config}) first.`,
+        },
+        {
+          latex: String(expected + 1),
+          misconception_tag: "miscounted-shells-or-outer-electrons",
+          feedback: `Double-check the shell structure ${atom.config}.`,
+        },
+      ]),
+      hint_principle: "Group number = number of electrons in the outer shell. Period number = number of occupied electron shells.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 53. KS3 Chemistry (C4/C8): Exothermic/Endothermic ΔT & Earth's Atmosphere Volume
+   */
+  "science-metal-reactivity-atmosphere": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    if (difficulty <= 2) {
+      const tStart = randInt(rng, 18, 23);
+      const delta = randInt(rng, 6, 19);
+      const isExo = rng() > 0.35;
+      const tEnd = isExo ? tStart + delta : tStart - delta;
+
+      return {
+        id: `tpl-chem-dt-${seed}`,
+        primary_skill_slug: "metal-reactions-displacement-and-catalysts",
+        secondary_skill_slugs: [],
+        question_type: "worked_problem",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "Calculate",
+        mark_value: 1,
+        template_id: "science-metal-reactivity-atmosphere",
+        template_params_json: { tStart, tEnd, delta, isExo, seed },
+        prompt_markdown: `In a metal-acid experiment, the solution starts at ${tStart}°C and reaches ${tEnd}°C (${
+          isExo ? "exothermic" : "endothermic"
+        }). Calculate the magnitude of the temperature change (in °C).`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(delta),
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: `Temperature change = |final temperature − starting temperature| = |${tEnd} − ${tStart}|.`,
+            expected_expression: null,
+            flawed_explanation: `Add the two thermometer readings: ${tStart} + ${tEnd}.`,
+            is_flawed_step: true,
+            mistake_reason: "Temperature change is the DIFFERENCE between final and initial temperatures, not their sum!",
+          },
+          {
+            step_number: 2,
+            explanation: `ΔT = ${delta}°C.`,
+            expected_expression: String(delta),
+            flawed_explanation: `${tStart + tEnd}°C.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(delta), [
+          {
+            latex: String(tStart + tEnd),
+            misconception_tag: "added-temperatures-for-change",
+            feedback: "Subtract initial from final temperature to find the temperature change!",
+          },
+          {
+            latex: String(tEnd),
+            misconception_tag: "reported-final-temperature-as-change",
+            feedback: `${tEnd}°C is the final temperature—subtract the starting temperature (${tStart}°C)!`,
+          },
+          {
+            latex: String(delta + 2),
+            misconception_tag: "arithmetic-slip",
+            feedback: `Check the difference between ${tStart} and ${tEnd}.`,
+          },
+        ]),
+        hint_principle: "Exothermic reactions transfer energy to the surroundings (temperature rises); endothermic reactions absorb energy (temperature drops).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 3 (C8 Earth's Atmosphere): Oxygen (~21%) / Nitrogen (~78%) volume in air
+    const airVol = pick(rng, [100, 200, 400, 500, 1000]);
+    const askOxygen = rng() > 0.4;
+    const pct = askOxygen ? 21 : 78;
+    const expected = (airVol * pct) / 100;
+
+    return {
+      id: `tpl-chem-air-${seed}`,
+      primary_skill_slug: "earth-rocks-extraction-and-climate",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-metal-reactivity-atmosphere",
+      template_params_json: { airVol, askOxygen, pct, expected, seed },
+      prompt_markdown: `Dry air in Earth's modern atmosphere is approximately 78% nitrogen and 21% oxygen. Calculate the volume (in cm³) of ${
+        askOxygen ? "oxygen" : "nitrogen"
+      } in a ${airVol} cm³ sample of dry air.`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "cm^3",
+        require_unit: false,
+        tolerance: 0.1,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `${askOxygen ? "Oxygen" : "Nitrogen"} makes up ${pct}% of dry air (${pct / 100} as a decimal).`,
+          expected_expression: String(pct / 100),
+          flawed_explanation: `Use ${askOxygen ? "78%" : "21%"} for ${askOxygen ? "oxygen" : "nitrogen"}.`,
+          is_flawed_step: true,
+          mistake_reason: "Earth's atmosphere is ~78% nitrogen and ~21% oxygen (don't swap them)!",
+        },
+        {
+          step_number: 2,
+          explanation: `${pct / 100} × ${airVol} = ${expected} cm³.`,
+          expected_expression: String(expected),
+          flawed_explanation: `${(airVol * (askOxygen ? 78 : 21)) / 100} cm³.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String((airVol * (askOxygen ? 78 : 21)) / 100),
+          misconception_tag: "swapped-nitrogen-and-oxygen-percentages",
+          feedback: "Remember: ~78% nitrogen and ~21% oxygen!",
+        },
+        {
+          latex: String(pct),
+          misconception_tag: "gave-percentage-instead-of-volume",
+          feedback: `${pct}% is the percentage—calculate ${pct}% of ${airVol} cm³!`,
+        },
+        {
+          latex: String(airVol - expected),
+          misconception_tag: "calculated-remaining-gases",
+          feedback: `Multiply ${airVol} by ${pct / 100}.`,
+        },
+      ]),
+      hint_principle: "Modern dry air: ~78% nitrogen, ~21% oxygen, ~0.9% argon, ~0.04% CO₂.",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 54. KS3/GCSE Physics (P2 Thermal): Specific Heat Capacity (ΔE = m × c × Δθ)
+   */
+  "science-thermal-shc": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const mass = difficulty === 1 ? pick(rng, [1, 2]) : pick(rng, [0.5, 2, 3, 4]);
+    const c = difficulty === 1 ? 4200 : pick(rng, [900, 380, 4200]);
+    const dT = randInt(rng, 5, 25);
+    const expected = Math.round(mass * c * dT);
+
+    return {
+      id: `tpl-phys-shc-${seed}`,
+      primary_skill_slug: "explain-thermal-transfer-and-cooling-graphs",
+      secondary_skill_slugs: ["aqa-density-shc-latent-heat-and-gas-pressure"],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: true,
+      command_word: "Calculate",
+      mark_value: 3,
+      template_id: "science-thermal-shc",
+      template_params_json: { mass, c, dT, expected, seed },
+      prompt_markdown: `A ${mass} kg block (specific heat capacity c = ${c} J/kg°C) is heated so its temperature rises by ${dT}°C. Calculate the thermal energy transferred using ΔE = m × c × Δθ (include unit J).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "J",
+        require_unit: true,
+        tolerance: 1,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `Substitute m = ${mass} kg, c = ${c} J/kg°C, and Δθ = ${dT}°C into ΔE = m × c × Δθ.`,
+          expected_expression: null,
+          flawed_explanation: `Multiply only c × Δθ (${c * dT}) and forget the mass ${mass} kg.`,
+          is_flawed_step: true,
+          mistake_reason: "Include all three factors: mass (kg) × specific heat capacity × temperature change!",
+        },
+        {
+          step_number: 2,
+          explanation: `ΔE = ${mass} × ${c} × ${dT} = ${expected} J.`,
+          expected_expression: String(expected),
+          flawed_explanation: `ΔE = ${c * dT} J.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(Math.round(c * dT === expected ? c * (dT + 1) : c * dT)),
+          misconception_tag: "omitted-mass-in-shc",
+          feedback: "Remember to multiply by mass (m), specific heat capacity (c), AND temperature rise (Δθ)!",
+        },
+        {
+          latex: String(Math.round(mass * c)),
+          misconception_tag: "omitted-temperature-change-in-shc",
+          feedback: `Don't forget to multiply by the temperature rise (${dT}°C)!`,
+        },
+        {
+          latex: String(Math.round((mass * c) / dT)),
+          misconception_tag: "divided-by-temperature-change",
+          feedback: "Energy transferred is ΔE = m × c × Δθ (multiply all three).",
+        },
+      ]),
+      hint_principle: "Thermal energy change ΔE (J) = mass (kg) × specific heat capacity c (J/kg°C) × temperature change Δθ (°C).",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
+
+  /**
+   * 55. KS3 Physics (P8 Light): Law of Reflection & Normal Line Angle Trap
+   */
+  "science-light-reflection": (difficulty, seed = Date.now()) => {
+    const rng = mulberry32(seed);
+    const angleFromMirror = randInt(rng, 18, 72);
+    const safeMirrorAngle = angleFromMirror === 45 ? 32 : angleFromMirror;
+    const angleOfIncidence = 90 - safeMirrorAngle;
+
+    if (difficulty === 1) {
+      return {
+        id: `tpl-phys-ref1-${seed}`,
+        primary_skill_slug: "ray-diagrams-colour-and-em-spectrum",
+        secondary_skill_slugs: [],
+        question_type: "free_response",
+        difficulty,
+        calculator_allowed: false,
+        command_word: "State",
+        mark_value: 1,
+        template_id: "science-light-reflection",
+        template_params_json: { angleOfIncidence, seed },
+        prompt_markdown: `A ray of light hits a plane mirror at an angle of incidence of ${angleOfIncidence}° to the normal. What is the angle of reflection (in °)?`,
+        diagram_spec: null,
+        answer_spec: {
+          check_mode: "numeric",
+          expected_latex: String(angleOfIncidence),
+          unit: "°",
+          require_unit: false,
+          tolerance: 0,
+        },
+        worked_solution_steps: [
+          {
+            step_number: 1,
+            explanation: "By the Law of Reflection, the angle of reflection ALWAYS equals the angle of incidence.",
+            expected_expression: null,
+            flawed_explanation: `Subtract from 90°: 90° − ${angleOfIncidence}° = ${safeMirrorAngle}°.`,
+            is_flawed_step: true,
+            mistake_reason: "When the angle to the NORMAL is already given, angle of reflection = angle of incidence directly!",
+          },
+          {
+            step_number: 2,
+            explanation: `Angle of reflection = ${angleOfIncidence}°.`,
+            expected_expression: String(angleOfIncidence),
+            flawed_explanation: `${safeMirrorAngle}°.`,
+            is_flawed_step: false,
+          },
+        ],
+        faded_step_indices: [2],
+        distractors_json: dedupeDistractors(String(angleOfIncidence), [
+          {
+            latex: String(safeMirrorAngle),
+            misconception_tag: "subtracted-from-90-unnecessarily",
+            feedback: "The angle was already measured from the normal—angle of reflection equals angle of incidence!",
+          },
+          {
+            latex: String(2 * angleOfIncidence),
+            misconception_tag: "doubled-angle-of-incidence",
+            feedback: `${2 * angleOfIncidence}° is the total angle between incident and reflected rays, not the angle of reflection.`,
+          },
+          {
+            latex: String(180 - angleOfIncidence),
+            misconception_tag: "subtracted-from-180",
+            feedback: "Law of reflection: angle of incidence = angle of reflection.",
+          },
+        ]),
+        hint_principle: "Law of reflection: angle of incidence (i) = angle of reflection (r), both measured from the normal line (90° to mirror).",
+        source: "template",
+        status: "verified_auto",
+      };
+    }
+
+    // Tier 2–3: Classic KS3 exam trap — angle given from MIRROR SURFACE instead of NORMAL!
+    const expected = difficulty === 3 ? 2 * angleOfIncidence : angleOfIncidence;
+    return {
+      id: `tpl-phys-ref2-${seed}`,
+      primary_skill_slug: "ray-diagrams-colour-and-em-spectrum",
+      secondary_skill_slugs: [],
+      question_type: "worked_problem",
+      difficulty,
+      calculator_allowed: false,
+      command_word: "Calculate",
+      mark_value: 2,
+      template_id: "science-light-reflection",
+      template_params_json: { safeMirrorAngle, angleOfIncidence, expected, seed },
+      prompt_markdown:
+        difficulty === 3
+          ? `A ray of light strikes a plane mirror at an angle of ${safeMirrorAngle}° to the MIRROR SURFACE. Calculate the total angle between the incident ray and the reflected ray (in °).`
+          : `A ray of light strikes a plane mirror at an angle of ${safeMirrorAngle}° to the MIRROR SURFACE. Calculate the angle of reflection (in °).`,
+      diagram_spec: null,
+      answer_spec: {
+        check_mode: "numeric",
+        expected_latex: String(expected),
+        unit: "°",
+        require_unit: false,
+        tolerance: 0,
+      },
+      worked_solution_steps: [
+        {
+          step_number: 1,
+          explanation: `The normal is at 90° to the mirror surface, so angle of incidence i = 90° − ${safeMirrorAngle}° = ${angleOfIncidence}°.`,
+          expected_expression: String(angleOfIncidence),
+          flawed_explanation: `Use ${safeMirrorAngle}° directly as the angle of incidence.`,
+          is_flawed_step: true,
+          mistake_reason: "Angles of incidence and reflection are ALWAYS measured from the NORMAL (90° to the mirror), never from the mirror surface!",
+        },
+        {
+          step_number: 2,
+          explanation:
+            difficulty === 3
+              ? `Since r = i = ${angleOfIncidence}°, total angle between rays = i + r = ${angleOfIncidence}° + ${angleOfIncidence}° = ${expected}°.`
+              : `By the Law of Reflection, angle of reflection r = i = ${angleOfIncidence}°.`,
+          expected_expression: String(expected),
+          flawed_explanation: `${difficulty === 3 ? 2 * safeMirrorAngle : safeMirrorAngle}°.`,
+          is_flawed_step: false,
+        },
+      ],
+      faded_step_indices: [2],
+      distractors_json: dedupeDistractors(String(expected), [
+        {
+          latex: String(difficulty === 3 ? 2 * safeMirrorAngle : safeMirrorAngle),
+          misconception_tag: "measured-angle-from-mirror-instead-of-normal",
+          feedback: "Always measure angles of incidence and reflection from the NORMAL (subtract from 90° first)!",
+        },
+        {
+          latex: String(difficulty === 3 ? angleOfIncidence : 2 * angleOfIncidence),
+          misconception_tag: "confused-single-and-total-ray-angle",
+          feedback:
+            difficulty === 3
+              ? "Add BOTH the angle of incidence and angle of reflection (i + r)!"
+              : "Angle of reflection is measured from the normal to the reflected ray only.",
+        },
+        {
+          latex: String(180 - safeMirrorAngle),
+          misconception_tag: "subtracted-from-180-instead-of-90",
+          feedback: "The normal meets the mirror at 90°, not 180°.",
+        },
+      ]),
+      hint_principle: "Always subtract the mirror-surface angle from 90° first to get the angle to the normal!",
+      source: "template",
+      status: "verified_auto",
+    };
+  },
 };
 
 export function generateFromTemplate(

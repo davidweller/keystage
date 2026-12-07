@@ -105,7 +105,8 @@
           ],
           "misconception_tags": [
             "assumed-mother-and-foetus-blood-mix"
-          ]
+          ],
+          "template_id": "science-quadrats-ecosystems"
         }
       ]
     },
@@ -196,7 +197,8 @@
           "misconception_tags": [
             "reversed-food-chain-arrows",
             "lamarckian-evolution-explanation"
-          ]
+          ],
+          "template_id": "science-quadrats-ecosystems"
         }
       ]
     },
@@ -234,7 +236,8 @@
           "misconception_tags": [
             "thought-stomach-absorbs-most-nutrients",
             "thought-enzymes-are-living-cells"
-          ]
+          ],
+          "template_id": "science-food-energy-enzymes"
         }
       ]
     },
@@ -280,7 +283,8 @@
           "misconception_tags": [
             "thought-plants-only-photosynthesise-not-respire",
             "said-respiration-produces-energy-instead-of-releases"
-          ]
+          ],
+          "template_id": "science-photosynthesis-transpiration"
         }
       ]
     },
@@ -318,7 +322,8 @@
           "misconception_tags": [
             "confused-pollination-with-fertilisation",
             "thought-plants-eat-soil"
-          ]
+          ],
+          "template_id": "science-photosynthesis-transpiration"
         }
       ]
     },
@@ -455,7 +460,8 @@
             "said-enzymes-are-killed-by-heat",
             "confused-arteries-and-veins",
             "equated-correlation-with-causation"
-          ]
+          ],
+          "template_id": "science-food-energy-enzymes"
         }
       ]
     },
@@ -498,7 +504,8 @@
           "misconception_tags": [
             "thought-particles-expand-when-heated",
             "confused-compounds-and-mixtures"
-          ]
+          ],
+          "template_id": "science-solubility-rf"
         }
       ]
     },
@@ -536,7 +543,8 @@
           "misconception_tags": [
             "thought-filtration-separates-dissolved-salt",
             "used-ink-for-chromatography-baseline"
-          ]
+          ],
+          "template_id": "science-solubility-rf"
         }
       ]
     },
@@ -613,7 +621,8 @@
           "misconception_tags": [
             "wrote-water-instead-of-hydrogen-for-metal-plus-acid",
             "predicted-less-reactive-metal-displaces"
-          ]
+          ],
+          "template_id": "science-metal-reactivity-atmosphere"
         }
       ]
     },
@@ -690,7 +699,8 @@
           "misconception_tags": [
             "confused-groups-and-periods",
             "assumed-group-7-reactivity-increases-down"
-          ]
+          ],
+          "template_id": "science-periodic-shells"
         }
       ]
     },
@@ -782,7 +792,8 @@
           ],
           "misconception_tags": [
             "confused-ozone-depletion-with-global-warming"
-          ]
+          ],
+          "template_id": "science-metal-reactivity-atmosphere"
         }
       ]
     },
@@ -862,7 +873,8 @@
           ],
           "misconception_tags": [
             "confused-electron-loss-and-gain-in-groups-1-and-7"
-          ]
+          ],
+          "template_id": "science-periodic-shells"
         }
       ]
     },
@@ -980,7 +992,8 @@
           "misconception_tags": [
             "thought-cold-flows-into-warm-objects",
             "thought-convection-happens-in-solids"
-          ]
+          ],
+          "template_id": "science-thermal-shc"
         }
       ]
     },
@@ -1213,7 +1226,8 @@
           "misconception_tags": [
             "measured-angle-from-mirror-surface-not-normal",
             "thought-filters-add-colour-to-light"
-          ]
+          ],
+          "template_id": "science-light-reflection"
         }
       ]
     },

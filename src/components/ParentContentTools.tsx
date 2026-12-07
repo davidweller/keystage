@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from "react";
 import {
+  BookOpen,
   CheckCircle2,
   Database,
   FileDiff,
   FlaskConical,
   GitBranch,
+  MapPin,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -20,6 +22,8 @@ import {
 } from "@/lib/curriculum/diff-merge";
 import type { ProposedTopicLink } from "@/lib/ai/claude-client";
 import { GeometryDiagram } from "./GeometryDiagram";
+import { PinLabelEditor } from "./PinLabelEditor";
+import { ReferenceMaterialsManager } from "./ReferenceMaterialsManager";
 import { formatMathDisplay } from "@/lib/math/display";
 
 interface Props {
@@ -27,7 +31,9 @@ interface Props {
 }
 
 export function ParentContentTools({ topics }: Props) {
-  const [subTab, setSubTab] = useState<"bank" | "importer" | "linker">("bank");
+  const [subTab, setSubTab] = useState<
+    "bank" | "importer" | "linker" | "pins" | "refs"
+  >("bank");
   const [bankSubject, setBankSubject] = useState<
     "ks3-maths" | "ks3-science" | "ks3-computing"
   >("ks3-maths");
@@ -236,7 +242,7 @@ export function ParentContentTools({ topics }: Props) {
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+        <div className="flex flex-wrap rounded-xl bg-slate-100 p-1 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setSubTab("bank")}
@@ -273,10 +279,38 @@ export function ParentContentTools({ topics }: Props) {
             <GitBranch className="h-3.5 w-3.5" />
             Pass-2 Linker
           </button>
+          <button
+            type="button"
+            onClick={() => setSubTab("pins")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+              subTab === "pins"
+                ? "bg-white text-indigo-700 shadow-2xs"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <MapPin className="h-3.5 w-3.5" />
+            Pin Studio
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab("refs")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+              subTab === "refs"
+                ? "bg-white text-indigo-700 shadow-2xs"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            References
+          </button>
         </div>
       </div>
 
-      {subTab === "linker" ? (
+      {subTab === "pins" ? (
+        <PinLabelEditor topics={topics} />
+      ) : subTab === "refs" ? (
+        <ReferenceMaterialsManager topics={topics} />
+      ) : subTab === "linker" ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-1.5">
