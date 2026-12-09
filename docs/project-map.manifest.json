@@ -447,13 +447,14 @@
         "public/sw.js",
         "supabase/migrations/0001_initial_schema.sql",
         "supabase/migrations/0002_rls_and_vault.sql",
-        "supabase/migrations/0003_vault_key_rpc.sql"
+        "supabase/migrations/0003_vault_key_rpc.sql",
+        "supabase/migrations/0004_data_api_grants.sql"
       ],
-      "notes": "Production Readiness Pack complete (/api/health DB & env readiness probe, pnpm bootstrap:household Parent/Student Auth creator, crisp iOS apple-touch-icon.png + offline MathLive font caching in sw.js, and step-by-step docs/DEPLOYMENT.md). Next: provision UK/EU Supabase (eu-west-2), deploy to Vercel, and run real iPad/iPhone Safari QA.",
+      "notes": "Live in production at https://keystage-alpha.vercel.app (Next.js in London lhr1, GitHub auto-deploy connected) backed by UK/EU Supabase (eu-west-2) with all 4 migrations, 7 subjects / 119 topics seeded, and Parent + Student household accounts bootstrapped & verified via /api/health. Remaining: real iPad/iPhone Safari PWA QA and 2–3 week Pilot v1 tuning.",
       "subtasks": [
         { "label": "Production readiness pack (/api/health, household bootstrap script, iOS PNG icons & deploy guide)", "done": true },
-        { "label": "Provision UK/EU Supabase project (eu-west-2) & apply migrations + seed", "done": false },
-        { "label": "Deploy to Vercel with Anthropic, Resend & CRON_SECRET env vars", "done": false },
+        { "label": "Provision UK/EU Supabase project (eu-west-2) & apply migrations + seed", "done": true },
+        { "label": "Deploy to Vercel (lhr1) with Supabase & CRON_SECRET env vars + GitHub auto-deploy", "done": true },
         { "label": "Real iPad & iPhone Safari PWA Home Screen & keypad ergonomics QA", "done": false },
         { "label": "Student preference check-in & 2–3 week Pilot v1 tuning from logs", "done": false }
       ]

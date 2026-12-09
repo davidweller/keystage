@@ -51,7 +51,8 @@ Quick summary:
    1. `supabase/migrations/0001_initial_schema.sql`
    2. `supabase/migrations/0002_rls_and_vault.sql`
    3. `supabase/migrations/0003_vault_key_rpc.sql`
-   4. `supabase/seed/tggs_ks3_syllabus.sql`
+   4. `supabase/migrations/0004_data_api_grants.sql`
+   5. `supabase/seed/tggs_ks3_syllabus.sql`
 3. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
 4. Run `pnpm bootstrap:household` to create your Parent (email/password) and Student (username + PIN) accounts linked to the seeded household.
 5. Verify at `http://localhost:3000/api/health`, then deploy with `vercel --prod`.

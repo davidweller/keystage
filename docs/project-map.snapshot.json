@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T15:33:27.031Z",
+  "generatedAt": "2026-12-09T07:34:07.621Z",
   "project": {
     "name": "Keystage",
     "subtitle": "KS3 Smart Revision PWA — Living Project Map & Completion Tracker",
@@ -7,7 +7,7 @@
     "prdVersion": "Draft v0.3",
     "repoRoot": "E:/code/keystage"
   },
-  "overallProgress": 91,
+  "overallProgress": 93,
   "phases": [
     {
       "id": "pilot-v1",
@@ -39,7 +39,7 @@
       "shortName": "Launch & Future",
       "tagline": "Live Supabase/Vercel deployment, iPad Safari pilot tuning, exam compression & future features",
       "color": "#a78bfa",
-      "progress": 39,
+      "progress": 57,
       "totalCount": 3,
       "doneCount": 1,
       "inProgressCount": 1,
@@ -1052,9 +1052,13 @@
         {
           "path": "supabase/migrations/0003_vault_key_rpc.sql",
           "exists": true
+        },
+        {
+          "path": "supabase/migrations/0004_data_api_grants.sql",
+          "exists": true
         }
       ],
-      "notes": "Production Readiness Pack complete (/api/health DB & env readiness probe, pnpm bootstrap:household Parent/Student Auth creator, crisp iOS apple-touch-icon.png + offline MathLive font caching in sw.js, and step-by-step docs/DEPLOYMENT.md). Next: provision UK/EU Supabase (eu-west-2), deploy to Vercel, and run real iPad/iPhone Safari QA.",
+      "notes": "Live in production at https://keystage-alpha.vercel.app (Next.js in London lhr1, GitHub auto-deploy connected) backed by UK/EU Supabase (eu-west-2) with all 4 migrations, 7 subjects / 119 topics seeded, and Parent + Student household accounts bootstrapped & verified via /api/health. Remaining: real iPad/iPhone Safari PWA QA and 2–3 week Pilot v1 tuning.",
       "subtasks": [
         {
           "label": "Production readiness pack (/api/health, household bootstrap script, iOS PNG icons & deploy guide)",
@@ -1062,11 +1066,11 @@
         },
         {
           "label": "Provision UK/EU Supabase project (eu-west-2) & apply migrations + seed",
-          "done": false
+          "done": true
         },
         {
-          "label": "Deploy to Vercel with Anthropic, Resend & CRON_SECRET env vars",
-          "done": false
+          "label": "Deploy to Vercel (lhr1) with Supabase & CRON_SECRET env vars + GitHub auto-deploy",
+          "done": true
         },
         {
           "label": "Real iPad & iPhone Safari PWA Home Screen & keypad ergonomics QA",
@@ -1077,9 +1081,9 @@
           "done": false
         }
       ],
-      "progress": 20,
+      "progress": 60,
       "liveMetricLabel": null,
-      "doneSubtasks": 1,
+      "doneSubtasks": 3,
       "totalSubtasks": 5
     },
     {
@@ -3686,8 +3690,13 @@
   },
   "git": {
     "branch": "main",
-    "headShort": "aaf1e0c",
+    "headShort": "13c3b36",
     "commits": [
+      {
+        "hash": "13c3b36",
+        "date": "2026-12-07",
+        "subject": "feat: production readiness pack (/api/health, household bootstrap, iOS PWA icons & deploy guide)"
+      },
       {
         "hash": "aaf1e0c",
         "date": "2026-12-07",
@@ -3742,7 +3751,23 @@
     "dirtyFiles": [
       {
         "code": "M",
-        "file": "EADME.md"
+        "file": "gitignore"
+      },
+      {
+        "code": "M",
+        "file": "README.md"
+      },
+      {
+        "code": "M",
+        "file": "docs/DEPLOYMENT.md"
+      },
+      {
+        "code": "M",
+        "file": "docs/project-map.history.json"
+      },
+      {
+        "code": "M",
+        "file": "docs/project-map.html"
       },
       {
         "code": "M",
@@ -3750,43 +3775,11 @@
       },
       {
         "code": "M",
-        "file": "package.json"
-      },
-      {
-        "code": "M",
-        "file": "public/manifest.json"
-      },
-      {
-        "code": "M",
-        "file": "public/sw.js"
-      },
-      {
-        "code": "M",
-        "file": "src/app/api/routes.test.ts"
-      },
-      {
-        "code": "M",
-        "file": "src/app/layout.tsx"
+        "file": "docs/project-map.snapshot.json"
       },
       {
         "code": "??",
-        "file": "docs/DEPLOYMENT.md"
-      },
-      {
-        "code": "??",
-        "file": "public/apple-touch-icon.png"
-      },
-      {
-        "code": "??",
-        "file": "public/icon-512.png"
-      },
-      {
-        "code": "??",
-        "file": "scripts/bootstrap-household.mjs"
-      },
-      {
-        "code": "??",
-        "file": "src/app/api/health/"
+        "file": "supabase/migrations/0004_data_api_grants.sql"
       }
     ]
   },
@@ -3929,6 +3922,30 @@
       "pilotV1": 100,
       "phase2": 100,
       "launchFuture": 39,
+      "generators": 55,
+      "liveTopics": 77,
+      "tests": 131
+    },
+    {
+      "date": "2026-12-08",
+      "timestamp": "2026-12-08T20:47:10.094Z",
+      "commit": "13c3b36",
+      "overallProgress": 91,
+      "pilotV1": 100,
+      "phase2": 100,
+      "launchFuture": 39,
+      "generators": 55,
+      "liveTopics": 77,
+      "tests": 131
+    },
+    {
+      "date": "2026-12-09",
+      "timestamp": "2026-12-09T07:34:07.621Z",
+      "commit": "13c3b36",
+      "overallProgress": 93,
+      "pilotV1": 100,
+      "phase2": 100,
+      "launchFuture": 57,
       "generators": 55,
       "liveTopics": 77,
       "tests": 131

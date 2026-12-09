@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.vercel/
 out/
 .env
 .env.local
@@ -12,3 +13,6 @@ next-env.d.ts
 # Third-party reference curriculum PDFs & scraped HTML (see docs/curriculum/README.md)
 docs/curriculum/dfe/
 docs/curriculum/tggs/
+
+.vercel
+.env*

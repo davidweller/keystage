@@ -8,11 +8,12 @@ This guide walks through provisioning Keystage on **Supabase (UK/EU `eu-west-2`)
 
 1. Go to [supabase.com/dashboard](https://supabase.com/dashboard) and click **New project**.
 2. Choose **Region: Europe (London — `eu-west-2`)** (keeps family/student learning data in the UK/EU).
-3. Wait ~2 minutes for Postgres to provision, then open **SQL Editor** and run these 4 files **in exact order**:
+3. Wait ~2 minutes for Postgres to provision, then open **SQL Editor** and run these 5 files **in exact order**:
    1. `supabase/migrations/0001_initial_schema.sql` — 21 tables (full FSRS `review_state`, multi-year topics, flags, AI usage logs)
    2. `supabase/migrations/0002_rls_and_vault.sql` — 37 household-scoped Row-Level Security policies
    3. `supabase/migrations/0003_vault_key_rpc.sql` — `upsert_household_anthropic_key` Vault RPC
-   4. `supabase/seed/tggs_ks3_syllabus.sql` — idempotent TGGS KS3 syllabus seed (7 subjects, 119 topics, 148 principles, 127 skills, 269 links)
+   4. `supabase/migrations/0004_data_api_grants.sql` — explicit `authenticated` + `service_role` Data API grants & RPC hardening
+   5. `supabase/seed/tggs_ks3_syllabus.sql` — idempotent TGGS KS3 syllabus seed (7 subjects, 119 topics, 148 principles, 127 skills, 269 links)
 4. Open **Project Settings → API** and note:
    - **Project URL** (`NEXT_PUBLIC_SUPABASE_URL`)
    - **anon / public key** (`NEXT_PUBLIC_SUPABASE_ANON_KEY`)
