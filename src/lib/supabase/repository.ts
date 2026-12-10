@@ -94,7 +94,7 @@ export async function syncAttemptToDb(params: {
     dbSkillId = skillRow?.id ?? null;
   }
 
-  await supabase.from("attempts").insert({
+  const { error: insertErr } = await supabase.from("attempts").insert({
     student_id: params.studentId,
     skill_id: dbSkillId,
     rendered_instance_json: params.renderedInstance,
@@ -106,6 +106,32 @@ export async function syncAttemptToDb(params: {
     time_taken_ms: Math.round(params.timeTakenMs),
     misconception_tag: params.misconceptionTag ?? null,
   });
+
+  // Backwards-compatibility fallback if live DB hasn't yet applied migrations 0005/0006
+  const FALLBACK_ACTIVITY_MAP: Partial<Record<ActivityType, ActivityType>> = {
+    connections_wall: "mcq",
+    be_the_examiner: "spot_the_mistake",
+    method_triage: "mcq",
+    step_scramble: "worked_example",
+  };
+  const fallbackActivity = FALLBACK_ACTIVITY_MAP[params.activityType];
+  if (insertErr && fallbackActivity && insertErr.code === "23514") {
+    await supabase.from("attempts").insert({
+      student_id: params.studentId,
+      skill_id: dbSkillId,
+      rendered_instance_json: {
+        ...params.renderedInstance,
+        original_activity_type: params.activityType,
+      },
+      activity_type: fallbackActivity,
+      answer_given: params.answerGiven,
+      hints_used: params.hintsUsed,
+      correct: params.correct,
+      confidence: params.confidence ?? null,
+      time_taken_ms: Math.round(params.timeTakenMs),
+      misconception_tag: params.misconceptionTag ?? null,
+    });
+  }
 
   if (dbSkillId && params.reviewState) {
     const rs = params.reviewState;

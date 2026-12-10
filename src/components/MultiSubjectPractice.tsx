@@ -2,8 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowDown,
-  ArrowUp,
   BookOpen,
   CheckCircle2,
   FileText,
@@ -14,6 +12,8 @@ import {
 } from "lucide-react";
 import type { DemoTopic } from "@/lib/demo-data";
 import { buildClozeFromRule, checkClozeAnswer } from "@/lib/learning/cloze";
+import { getTopicScramblePuzzle } from "@/lib/learning/step-scramble";
+import { StepScrambleWidget } from "./StepScrambleWidget";
 import type { RubricMarkOutcome, UkCommandWord } from "@/lib/ai/claude-client";
 import {
   loadCustomPinDiagrams,
@@ -69,72 +69,6 @@ const GEOGRAPHY_VOLCANO_PINS: PinTarget[] = [
   { id: 3, x: 160, y: 48, label: "Crater", role: "Bowl-shaped opening at the summit" },
   { id: 4, x: 224, y: 112, label: "Lava & Ash Layers", role: "Alternating layers forming a composite cone" },
 ];
-
-interface TimelineEvent {
-  id: string;
-  year: number;
-  title: string;
-}
-
-const HISTORY_TIMELINES_BY_TOPIC: Record<string, TimelineEvent[]> = {
-  "y7-hist-skills-medieval-england": [
-    { id: "hastings", year: 1066, title: "Battle of Hastings & Norman Conquest" },
-    { id: "becket", year: 1170, title: "Murder of Archbishop Thomas Becket" },
-    { id: "magna", year: 1215, title: "King John seals Magna Carta at Runnymede" },
-    { id: "black-death", year: 1348, title: "The Black Death arrives in England" },
-    { id: "peasants", year: 1381, title: "The Peasants' Revolt marches on London" },
-  ],
-  "y7-hist-tudors": [
-    { id: "bosworth", year: 1485, title: "Battle of Bosworth — Henry VII becomes King" },
-    { id: "supremacy", year: 1534, title: "Act of Supremacy (Henry VIII breaks with Rome)" },
-    { id: "torre", year: 1539, title: "Dissolution of Torre Abbey & monasteries" },
-    { id: "settlement", year: 1559, title: "Elizabeth I's Religious Settlement (Middle Way)" },
-    { id: "armada", year: 1588, title: "Defeat of the Spanish Armada" },
-  ],
-  "y8-hist-stuarts-hanoverians": [
-    { id: "gunpowder", year: 1605, title: "The Gunpowder Plot uncovered" },
-    { id: "civil-war", year: 1642, title: "Outbreak of the English Civil War" },
-    { id: "regicide", year: 1649, title: "Trial and execution of King Charles I" },
-    { id: "brixham", year: 1688, title: "Glorious Revolution — William of Orange lands at Brixham" },
-    { id: "union", year: 1707, title: "Act of Union joins England and Scotland" },
-  ],
-  "y8-hist-victorian-empire-slavery": [
-    { id: "slave-trade-act", year: 1807, title: "Abolition of the British Slave Trade Act" },
-    { id: "slavery-abolition", year: 1833, title: "Slavery Abolition Act & Factory Act" },
-    { id: "victoria", year: 1837, title: "Queen Victoria ascends the throne" },
-    { id: "chartists", year: 1848, title: "Peak of the Chartist mass petition for democracy" },
-    { id: "morwellham", year: 1858, title: "Copper & industrial boom at Morwellham Quay" },
-  ],
-  "y8-hist-ww1": [
-    { id: "outbreak", year: 1914, title: "Assassination of Franz Ferdinand & outbreak of WWI" },
-    { id: "conscription", year: 1916, title: "Military Service Act & Battle of the Somme" },
-    { id: "passchendaele", year: 1917, title: "US enters WWI & Battle of Passchendaele" },
-    { id: "rationing", year: 1918, title: "UK food rationing & Representation of the People Act" },
-    { id: "versailles", year: 1919, title: "Treaty of Versailles signed after Armistice" },
-  ],
-  "y9-hist-ww2-20th-century": [
-    { id: "suffrage", year: 1918, title: "Women over 30 win the vote in Britain" },
-    { id: "ww2-start", year: 1939, title: "Invasion of Poland — Second World War begins" },
-    { id: "slapton-dday", year: 1944, title: "Slapton Sands rehearsals & D-Day Normandy Landings" },
-    { id: "rosa-parks", year: 1955, title: "Montgomery Bus Boycott (Rosa Parks & Jo Ann Robinson)" },
-    { id: "civil-rights-act", year: 1964, title: "US Civil Rights Act outlaws segregation" },
-  ],
-  "y9-hist-gcse-richard-and-john": [
-    { id: "richard-crown", year: 1189, title: "Coronation of King Richard I" },
-    { id: "acre", year: 1191, title: "Siege of Acre during the Third Crusade" },
-    { id: "normandy-lost", year: 1204, title: "King John loses Normandy to Philip II of France" },
-    { id: "interdict", year: 1208, title: "Pope Innocent III places England under Interdict" },
-    { id: "magna-carta", year: 1215, title: "Baronial rebellion forces King John to seal Magna Carta" },
-  ],
-};
-
-const DEFAULT_HISTORY_TIMELINE: TimelineEvent[] =
-  HISTORY_TIMELINES_BY_TOPIC["y7-hist-skills-medieval-england"];
-
-function buildShuffledTimeline(events: TimelineEvent[]): TimelineEvent[] {
-  if (events.length < 5) return [...events].reverse();
-  return [events[2], events[0], events[4], events[1], events[3]];
-}
 
 export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
   // Cloze deletion cards generated from topic principles
@@ -242,23 +176,11 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
       }))
     : pins;
 
-  // History Chronological Timeline state (topic-specific across all 7 TGGS topics!)
-  const isHistory = topic.subject_slug === "ks3-history";
-  const topicTimeline =
-    HISTORY_TIMELINES_BY_TOPIC[topic.slug] ?? DEFAULT_HISTORY_TIMELINE;
-  const [timelineOrder, setTimelineOrder] = useState<TimelineEvent[]>(() =>
-    buildShuffledTimeline(topicTimeline)
+  // Universal Cross-Subject Step Scramble (History timelines, Science processes, Computing algorithms, Geography)
+  const topicScramble = useMemo(
+    () => getTopicScramblePuzzle(topic, 1),
+    [topic]
   );
-  const [timelineChecked, setTimelineChecked] = useState(false);
-
-  useEffect(() => {
-    setTimelineOrder(
-      buildShuffledTimeline(
-        HISTORY_TIMELINES_BY_TOPIC[topic.slug] ?? DEFAULT_HISTORY_TIMELINE
-      )
-    );
-    setTimelineChecked(false);
-  }, [topic.slug]);
 
   // Command-Word Short Written Answer (UK KS3/GCSE Rubric Practice)
   const writtenPrinciple = topic.key_principles[0] ?? null;
@@ -304,26 +226,12 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
     }
   }
 
-  function moveTimeline(idx: number, dir: -1 | 1) {
-    const nextIdx = idx + dir;
-    if (nextIdx < 0 || nextIdx >= timelineOrder.length) return;
-    const copy = [...timelineOrder];
-    const [item] = copy.splice(idx, 1);
-    copy.splice(nextIdx, 0, item);
-    setTimelineOrder(copy);
-    setTimelineChecked(false);
-  }
-
-  const timelineCorrect = timelineOrder.every(
-    (ev, idx) => idx === 0 || timelineOrder[idx - 1].year <= ev.year
-  );
-
   return (
     <div className="space-y-5">
       {/* 1. Cloze Deletion (Works across ALL subjects!) */}
       {clozeCards.length > 0 && (
         <div className="space-y-3">
-          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600">
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Cloze Active Recall (Fill the Key Term)</span>
           </div>
@@ -335,12 +243,12 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
             return (
               <div
                 key={principle.slug}
-                className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs"
+                className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs dark:border-slate-700 dark:bg-slate-800/70"
               >
-                <p className="font-bold text-slate-900">{principle.title}</p>
-                <p className="leading-relaxed text-slate-700">
+                <p className="font-bold text-slate-900 dark:text-slate-100">{principle.title}</p>
+                <p className="leading-relaxed text-slate-700 dark:text-slate-300">
                   {cloze.before}
-                  <span className="mx-1 inline-block rounded bg-indigo-100 px-2 py-0.5 font-mono font-bold text-indigo-800">
+                  <span className="mx-1 inline-block rounded bg-indigo-100 px-2 py-0.5 font-mono font-bold text-indigo-800 dark:bg-indigo-500/25 dark:text-indigo-200">
                     {isChecked ? cloze.answer : "________"}
                   </span>
                   {cloze.after}
@@ -357,7 +265,7 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
                       }))
                     }
                     placeholder="Type missing keyword..."
-                    className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs outline-none focus:border-indigo-500"
+                    className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-500 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
                   />
                   <button
                     type="button"
@@ -375,14 +283,14 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
                     onClick={() =>
                       setClozeHints((prev) => ({ ...prev, [principle.slug]: true }))
                     }
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-600 hover:bg-slate-50"
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                   >
                     Hint
                   </button>
                 </div>
 
                 {clozeHints[principle.slug] && !isChecked && (
-                  <p className="font-mono text-[11px] text-amber-800">
+                  <p className="font-mono text-[11px] text-amber-800 dark:text-amber-300">
                     Pattern: {cloze.hint}
                   </p>
                 )}
@@ -390,7 +298,9 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
                 {isChecked && (
                   <p
                     className={`inline-flex items-center gap-1 font-semibold ${
-                      isCorrect ? "text-emerald-700" : "text-rose-700"
+                      isCorrect
+                        ? "text-emerald-700 dark:text-emerald-400"
+                        : "text-rose-700 dark:text-rose-400"
                     }`}
                   >
                     {isCorrect ? (
@@ -413,9 +323,9 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
 
       {/* 2. Interactive SVG Pin & Label (Science & Geography — Built-in + Parent Custom Uploads) */}
       {isPinSubject && (
-        <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
+        <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 dark:border-emerald-500/30 dark:bg-emerald-950/30">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
               <MapPin className="h-3.5 w-3.5" />
               <span>
                 Interactive Pin &amp; Label (
@@ -432,7 +342,7 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
                     setPinsChecked(false);
                     setSelectedPinId(1);
                   }}
-                  className="rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[11px] font-semibold text-emerald-900 outline-none"
+                  className="rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[11px] font-semibold text-emerald-900 outline-none dark:border-emerald-500/40 dark:bg-slate-900 dark:text-emerald-200"
                 >
                   <option value="builtin">Built-in: {pinDiagramTitle}</option>
                   {customDiagrams.map((d) => (
@@ -448,7 +358,7 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
                   setPinAssignments({});
                   setPinsChecked(false);
                 }}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
               >
                 <RotateCcw className="h-3 w-3" />
                 Reset
@@ -456,7 +366,7 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
             {activeCustomDiagram ? (
               <div className="relative mx-auto max-w-md overflow-hidden rounded-lg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -615,9 +525,9 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
           </div>
 
           <div className="space-y-2 text-xs">
-            <p className="font-semibold text-slate-700">
+            <p className="font-semibold text-slate-700 dark:text-slate-200">
               Tap a numbered pin above, then choose its label for{" "}
-              <span className="font-bold text-indigo-700">Pin #{selectedPinId}</span>:
+              <span className="font-bold text-indigo-700 dark:text-indigo-300">Pin #{selectedPinId}</span>:
             </p>
             <div className="grid grid-cols-2 gap-1.5">
               {activePins.map((p) => {
@@ -636,7 +546,7 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
                     className={`rounded-lg border px-2.5 py-1.5 text-left font-semibold transition ${
                       chosen
                         ? "border-indigo-600 bg-indigo-600 text-white"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-400"
                     }`}
                   >
                     {p.label}
@@ -659,7 +569,7 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
                 Check Pins
               </button>
               {pinsChecked && (
-                <span className="font-semibold text-slate-700">
+                <span className="font-semibold text-slate-700 dark:text-slate-200">
                   {activePins.filter((p) => pinAssignments[p.id] === p.label).length} /{" "}
                   {activePins.length} correct
                 </span>
@@ -669,99 +579,42 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
         </div>
       )}
 
-      {/* 3. Chronological Timeline Ordering (History) */}
-      {isHistory && (
-        <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-4 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="font-bold uppercase tracking-wider text-amber-900">
-              Chronological Timeline Ordering (Earliest → Latest)
-            </span>
-          </div>
-          <div className="space-y-1.5">
-            {timelineOrder.map((ev, idx) => (
-              <div
-                key={ev.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2"
-              >
-                <div>
-                  <span className="font-bold text-slate-900">{ev.title}</span>
-                  {timelineChecked && (
-                    <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-900">
-                      {ev.year}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    onClick={() => moveTimeline(idx, -1)}
-                    className="rounded border border-slate-200 p-1 text-slate-600 hover:bg-slate-50 disabled:opacity-30"
-                    aria-label="Move up"
-                  >
-                    <ArrowUp className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === timelineOrder.length - 1}
-                    onClick={() => moveTimeline(idx, 1)}
-                    className="rounded border border-slate-200 p-1 text-slate-600 hover:bg-slate-50 disabled:opacity-30"
-                    aria-label="Move down"
-                  >
-                    <ArrowDown className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => {
-                setTimelineChecked(true);
-                onLogPractice?.(timelineCorrect, "History Timeline");
-              }}
-              className="rounded-lg bg-amber-600 px-3.5 py-1.5 font-semibold text-white hover:bg-amber-700"
-            >
-              Check Chronology
-            </button>
-            {timelineChecked && (
-              <span
-                className={`font-bold ${
-                  timelineCorrect ? "text-emerald-700" : "text-rose-700"
-                }`}
-              >
-                {timelineCorrect
-                  ? "Exact chronological order!"
-                  : "Check the revealed years and reorder."}
-              </span>
-            )}
-          </div>
-        </div>
+      {/* 3. Universal Step Scramble (History Timelines, Science Processes, Computing Algorithms, Geography) */}
+      {topicScramble && (
+        <StepScrambleWidget
+          puzzle={topicScramble}
+          compact
+          onLocked={(outcome) =>
+            onLogPractice?.(
+              outcome.correct,
+              `Step Scramble (${topicScramble.kindLabel}): ${topic.slug}`
+            )
+          }
+        />
       )}
       {/* 3.5 Parent-Added Reference Materials & Extracts */}
       {customRefs.length > 0 && (
-        <div className="space-y-2 rounded-xl border border-sky-200 bg-sky-50/50 p-4 text-xs">
-          <div className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-sky-900">
+        <div className="space-y-2 rounded-xl border border-sky-200 bg-sky-50/50 p-4 text-xs dark:border-sky-500/30 dark:bg-sky-950/30">
+          <div className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-sky-900 dark:text-sky-300">
             <BookOpen className="h-3.5 w-3.5" />
             <span>Study Reference Extracts ({customRefs.length})</span>
           </div>
           {customRefs.map((ref) => (
             <div
               key={ref.id}
-              className="space-y-1 rounded-lg border border-sky-100 bg-white p-3"
+              className="space-y-1 rounded-lg border border-sky-100 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-slate-900">{ref.title}</span>
-                <span className="rounded bg-sky-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-sky-800">
+                <span className="font-bold text-slate-900 dark:text-slate-100">{ref.title}</span>
+                <span className="rounded bg-sky-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-sky-800 dark:bg-sky-500/20 dark:text-sky-300">
                   {ref.material_type.replace("_", " ")}
                 </span>
               </div>
               {ref.author_or_source && (
-                <p className="text-[11px] text-slate-500">{ref.author_or_source}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{ref.author_or_source}</p>
               )}
               {ref.pasted_extracts && (
-                <p className="whitespace-pre-wrap rounded bg-slate-50 p-2 text-slate-700">
+                <p className="whitespace-pre-wrap rounded bg-slate-50 p-2 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                   {ref.pasted_extracts}
                 </p>
               )}
@@ -774,19 +627,19 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
       {writtenPrinciple && (
         <form
           onSubmit={handleMarkWritten}
-          className="space-y-3 rounded-xl border border-violet-200 bg-violet-50/40 p-4 text-xs"
+          className="space-y-3 rounded-xl border border-violet-200 bg-violet-50/40 p-4 text-xs dark:border-violet-500/30 dark:bg-violet-950/30"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-violet-800">
+            <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-violet-800 dark:text-violet-300">
               <FileText className="h-3.5 w-3.5" />
               <span>Command-Word Short Answer</span>
             </span>
-            <span className="rounded-full bg-violet-100 px-2.5 py-0.5 font-bold text-violet-900">
+            <span className="rounded-full bg-violet-100 px-2.5 py-0.5 font-bold text-violet-900 dark:bg-violet-500/20 dark:text-violet-200">
               {defaultCommandWord} • 3 marks
             </span>
           </div>
 
-          <p className="text-sm font-semibold text-slate-900">
+          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             {writtenPrinciple.title}
           </p>
 
@@ -795,7 +648,7 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
             value={writtenAnswer}
             onChange={(e) => setWrittenAnswer(e.target.value)}
             placeholder={`Write a concise ${defaultCommandWord.toLowerCase()} response (2–3 clear points)...`}
-            className="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs text-slate-800 outline-none focus:border-violet-500"
+            className="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs text-slate-800 outline-none placeholder:text-slate-400 focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-violet-400"
           />
 
           <div className="flex items-center justify-between gap-2">
@@ -806,28 +659,28 @@ export function MultiSubjectPractice({ topic, onLogPractice }: Props) {
             >
               {markingWritten ? "Marking..." : "Mark Against Rubric"}
             </button>
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
               Partial marks map honestly to FSRS (Good / Hard / Again)
             </span>
           </div>
 
           {rubricResult && (
-            <div className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-3">
+            <div className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-900">
+                <span className="font-bold text-slate-900 dark:text-slate-100">
                   Awarded: {rubricResult.marks_awarded} / {rubricResult.max_marks} marks
                 </span>
-                <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700">
+                <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                   FSRS: {rubricResult.fsrs_outcome} ({rubricResult.mode === "ai_sonnet" ? "Claude Sonnet" : "Rubric Keywords"})
                 </span>
               </div>
-              <p className="text-emerald-800">
+              <p className="text-emerald-800 dark:text-emerald-300">
                 <strong>Strengths:</strong> {rubricResult.strengths}
               </p>
-              <p className="text-amber-900">
+              <p className="text-amber-900 dark:text-amber-300">
                 <strong>To boost your mark:</strong> {rubricResult.missing_points}
               </p>
-              <p className="border-t border-slate-100 pt-1.5 text-slate-600">
+              <p className="border-t border-slate-100 pt-1.5 text-slate-600 dark:border-slate-800 dark:text-slate-300">
                 <strong>Model mark scheme:</strong> {writtenPrinciple.rule}
               </p>
             </div>

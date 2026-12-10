@@ -231,21 +231,21 @@ export function FluencySprintView({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-600">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">
               <Zap className="h-4 w-4" />
               <span>60-Second Automaticity Builder</span>
             </div>
-            <h2 className="mt-1 text-lg font-bold text-slate-900">
+            <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">
               Fluency Sprint
             </h2>
-            <p className="mt-0.5 text-xs text-slate-600">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               Timed sprints are strictly limited to <strong>declarative Principles</strong> and already-<strong>Strong skills</strong> so learning new methods stays completely stress-free.
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
             <ShieldCheck className="h-4 w-4" />
             <span>
               {eligibleStrongTopics.length} Strong skill
@@ -255,7 +255,7 @@ export function FluencySprintView({
         </div>
 
         {stage === "ready" && (
-          <div className="mt-5 space-y-4 border-t border-slate-100 pt-4">
+          <div className="mt-5 space-y-4 border-t border-slate-100 pt-4 dark:border-slate-800">
             <div className="grid gap-3 sm:grid-cols-2">
               <button
                 type="button"
@@ -263,14 +263,14 @@ export function FluencySprintView({
                 onClick={() => setSprintMode("strong_skills")}
                 className={`rounded-xl border p-4 text-left transition ${
                   sprintMode === "strong_skills"
-                    ? "border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500"
-                    : "border-slate-200 bg-white hover:border-indigo-300"
+                    ? "border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500 dark:border-indigo-400 dark:bg-indigo-500/15"
+                    : "border-slate-200 bg-white hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/80 dark:hover:border-indigo-400"
                 } disabled:opacity-50`}
               >
-                <p className="text-sm font-bold text-slate-900">
+                <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   Strong Skills Sprint ({eligibleStrongTopics.length} unlocked)
                 </p>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   Rapid-fire Tier 1 fluency questions exclusively from topics where your stability is ≥ 10 days and recall ≥ 85%.
                 </p>
               </button>
@@ -280,14 +280,14 @@ export function FluencySprintView({
                 onClick={() => setSprintMode("principles")}
                 className={`rounded-xl border p-4 text-left transition ${
                   sprintMode === "principles"
-                    ? "border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500"
-                    : "border-slate-200 bg-white hover:border-indigo-300"
+                    ? "border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500 dark:border-indigo-400 dark:bg-indigo-500/15"
+                    : "border-slate-200 bg-white hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/80 dark:hover:border-indigo-400"
                 }`}
               >
-                <p className="text-sm font-bold text-slate-900">
+                <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   Formula &amp; Principle Blitz ({principlePool.length} cards)
                 </p>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   Quick-fire recall of key KS3 Maths rules, definitions, and angle/formula facts.
                 </p>
               </button>
@@ -305,15 +305,15 @@ export function FluencySprintView({
         )}
 
         {stage === "running" && (
-          <div className="mt-5 space-y-4 border-t border-slate-100 pt-4">
+          <div className="mt-5 space-y-4 border-t border-slate-100 pt-4 dark:border-slate-800">
             <div className="flex items-center justify-between">
-              <div className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 font-mono text-sm font-bold text-amber-300">
+              <div className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 font-mono text-sm font-bold text-amber-300 dark:bg-slate-800">
                 <Clock className="h-4 w-4" />
                 <span>{secondsLeft}s</span>
               </div>
-              <div className="text-xs font-semibold text-slate-600">
+              <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 Score:{" "}
-                <span className="font-mono text-sm font-bold text-emerald-700">
+                <span className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400">
                   {correctCount}
                 </span>{" "}
                 / {totalCount}
@@ -321,11 +321,11 @@ export function FluencySprintView({
             </div>
 
             {sprintMode === "strong_skills" && activeQuestion && activeTopic ? (
-              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/70">
+                <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                   {activeTopic.title}
                 </p>
-                <p className="text-base font-bold text-slate-900">
+                <p className="text-base font-bold text-slate-900 dark:text-slate-100">
                   {activeQuestion.prompt_markdown}
                 </p>
                 <form onSubmit={handleSkillSubmit} className="flex gap-2">
@@ -335,7 +335,7 @@ export function FluencySprintView({
                     value={answer}
                     onChange={(e) => setAnswer(e.target.value)}
                     placeholder="Quick answer..."
-                    className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2 font-mono text-base outline-none focus:border-amber-500"
+                    className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2 font-mono text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-amber-500 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
                   />
                   <button
                     type="submit"
@@ -347,7 +347,9 @@ export function FluencySprintView({
                 {flashMessage && (
                   <p
                     className={`text-xs font-semibold ${
-                      flashMessage.ok ? "text-emerald-700" : "text-rose-700"
+                      flashMessage.ok
+                        ? "text-emerald-700 dark:text-emerald-400"
+                        : "text-rose-700 dark:text-rose-400"
                     }`}
                   >
                     {flashMessage.text}
@@ -355,11 +357,11 @@ export function FluencySprintView({
                 )}
               </div>
             ) : currentPrinciple ? (
-              <div className="space-y-3 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+              <div className="space-y-3 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4 dark:border-indigo-500/30 dark:bg-indigo-950/30">
+                <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                   {currentPrinciple.topic.title}
                 </p>
-                <p className="text-base font-bold text-slate-900">
+                <p className="text-base font-bold text-slate-900 dark:text-slate-100">
                   {currentPrinciple.prompt}
                 </p>
                 {!principleRevealed ? (
@@ -372,7 +374,7 @@ export function FluencySprintView({
                   </button>
                 ) : (
                   <div className="space-y-3">
-                    <p className="rounded-lg bg-white p-3 text-sm font-semibold text-emerald-800">
+                    <p className="rounded-lg bg-white p-3 text-sm font-semibold text-emerald-800 dark:bg-slate-900 dark:text-emerald-300">
                       {currentPrinciple.answer}
                     </p>
                     <div className="flex gap-2">
@@ -401,11 +403,11 @@ export function FluencySprintView({
         )}
 
         {stage === "done" && (
-          <div className="mt-5 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-center">
-            <h3 className="text-lg font-bold text-slate-900">
+          <div className="mt-5 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-center dark:border-emerald-500/30 dark:bg-emerald-950/40">
+            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
               Time&apos;s Up! {correctCount} / {totalCount} fluent recalls
             </h3>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
               {totalCount > 0
                 ? `${Math.round((correctCount / totalCount) * 100)}% accuracy in 60 seconds — awesome automaticity practice!`
                 : "Ready for another 60-second sprint whenever you are."}
@@ -413,7 +415,7 @@ export function FluencySprintView({
             <button
               type="button"
               onClick={() => setStage("ready")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Sprint Again

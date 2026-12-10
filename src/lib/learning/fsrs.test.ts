@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { State } from "ts-fsrs";
+import { Rating, State } from "ts-fsrs";
 import {
   applyImplicitPrerequisiteCredit,
   applyReviewOutcome,
@@ -72,6 +72,122 @@ describe("Modality-Weighted FSRS Learning Engine", () => {
 
     expect(freeResp.nextState.stability).toBeGreaterThan(mcq.nextState.stability);
     expect(freeResp.nextState.stability).toBeGreaterThan(hinted.nextState.stability);
+  });
+
+  it("caps connections_wall at Rating.Hard with lighter stability boost and no procedural tier inflation", () => {
+    const baseSkill = applyTestOutPass(
+      createInitialReviewState({
+        id: "rs-wall-sk",
+        student_id: "s1",
+        skill_id: "sk-1",
+        now: new Date(NOW.getTime() - 12 * DAY_MS),
+      }),
+      new Date(NOW.getTime() - 12 * DAY_MS),
+      12
+    );
+
+    const freeResp = applyReviewOutcome(baseSkill, {
+      correct: true,
+      activityType: "free_response",
+      hintsUsed: 0,
+      timeTakenMs: 5_000,
+      now: NOW,
+    });
+
+    const wallSkill = applyReviewOutcome(baseSkill, {
+      correct: true,
+      activityType: "connections_wall",
+      hintsUsed: 0,
+      timeTakenMs: 5_000,
+      now: NOW,
+    });
+
+    expect(wallSkill.appliedGrade).toBe(Rating.Hard);
+    expect(wallSkill.nextState.stability).toBeGreaterThan(baseSkill.stability);
+    expect(wallSkill.nextState.stability).toBeLessThan(freeResp.nextState.stability);
+    expect(wallSkill.nextState.difficulty_tier).toBe(baseSkill.difficulty_tier);
+    expect(wallSkill.modalityNote.toLowerCase()).toContain("hard");
+
+    // Principle item receives a light principle boost, still capped at Hard
+    const basePrinciple = createInitialReviewState({
+      id: "rs-wall-pr",
+      student_id: "s1",
+      principle_id: "pr-1",
+      now: NOW,
+    });
+    const wallPrinciple = applyReviewOutcome(basePrinciple, {
+      correct: true,
+      activityType: "connections_wall",
+      hintsUsed: 0,
+      timeTakenMs: 4_000,
+      now: NOW,
+    });
+    expect(wallPrinciple.appliedGrade).toBe(Rating.Hard);
+    expect(wallPrinciple.nextState.stability).toBeGreaterThan(0);
+    expect(wallPrinciple.modalityNote.toLowerCase()).toContain("principle boost");
+  });
+
+  it("awards full Good/Easy FSRS credit for be_the_examiner when both spotting and explaining, and dampens method_triage & step_scramble honestly", () => {
+    const baseSkill = {
+      ...applyTestOutPass(
+        createInitialReviewState({
+          id: "rs-games-sk",
+          student_id: "s1",
+          skill_id: "sk-1",
+          now: new Date(NOW.getTime() - 12 * DAY_MS),
+        }),
+        new Date(NOW.getTime() - 12 * DAY_MS),
+        12
+      ),
+      reps: 3,
+    };
+
+    // Be the Examiner: spotted & explained fluently (hintsUsed: 0) -> full Easy credit!
+    const examinerFull = applyReviewOutcome(baseSkill, {
+      correct: true,
+      activityType: "be_the_examiner",
+      hintsUsed: 0,
+      timeTakenMs: 12_000,
+      now: NOW,
+    });
+    expect(examinerFull.appliedGrade).toBe(Rating.Easy);
+
+    // Be the Examiner: spotted error but missed explanation (hintsUsed: 1) -> capped at Hard
+    const examinerPartial = applyReviewOutcome(baseSkill, {
+      correct: true,
+      activityType: "be_the_examiner",
+      hintsUsed: 1,
+      timeTakenMs: 12_000,
+      now: NOW,
+    });
+    expect(examinerPartial.appliedGrade).toBe(Rating.Hard);
+    expect(examinerFull.nextState.stability).toBeGreaterThan(
+      examinerPartial.nextState.stability
+    );
+
+    // Method Triage: dampened vs full unassisted retrieval, no difficulty_tier jump
+    const triage = applyReviewOutcome(baseSkill, {
+      correct: true,
+      activityType: "method_triage",
+      hintsUsed: 0,
+      timeTakenMs: 5_000,
+      now: NOW,
+    });
+    expect(triage.nextState.stability).toBeLessThan(
+      examinerFull.nextState.stability
+    );
+    expect(triage.nextState.difficulty_tier).toBe(baseSkill.difficulty_tier);
+
+    // Step Scramble: clean unassisted sequence -> Rating.Good
+    const scramble = applyReviewOutcome(baseSkill, {
+      correct: true,
+      activityType: "step_scramble",
+      hintsUsed: 0,
+      timeTakenMs: 14_000,
+      now: NOW,
+    });
+    expect(scramble.appliedGrade).toBe(Rating.Good);
+    expect(scramble.nextState.stability).toBeGreaterThan(baseSkill.stability);
   });
 
   it("decouples self-rated confidence from FSRS penalties and triggers hypercorrection on high-confidence errors", () => {
@@ -357,5 +473,41 @@ describe("Closed-Loop 3-Stage Escalation Ladder", () => {
     expect(resolved.updatedFlag.resolution_type).toBe("student_self_retry");
     expect(resolved.updatedReviewState.status).toBe("active");
     expect(resolved.reentryActivity).toBe("worked_example");
+  });
+
+  it("caps match_up wind-down mode at Hard without tier inflation, while expression_forge/grid_hunt/balance_scale award full Good credit", () => {
+    const base = applyTestOutPass(
+      createInitialReviewState({
+        id: "rs-tactile",
+        student_id: "s1",
+        skill_id: "sk-1",
+        now: new Date(NOW.getTime() - 12 * DAY_MS),
+      }),
+      new Date(NOW.getTime() - 12 * DAY_MS),
+      12
+    );
+
+    const matchUp = applyReviewOutcome(base, {
+      correct: true,
+      activityType: "match_up",
+      hintsUsed: 0,
+      timeTakenMs: 8_000,
+      now: NOW,
+    });
+    expect(matchUp.appliedGrade).toBe(Rating.Hard);
+    expect(matchUp.nextState.difficulty_tier).toBe(base.difficulty_tier);
+    expect(matchUp.modalityNote).toContain("Wind-Down Match-Up");
+
+    for (const act of ["expression_forge", "grid_hunt", "balance_scale"] as const) {
+      const res = applyReviewOutcome(base, {
+        correct: true,
+        activityType: act,
+        hintsUsed: 0,
+        timeTakenMs: 14_000,
+        now: NOW,
+      });
+      expect(res.appliedGrade).toBe(Rating.Good);
+      expect(res.nextState.stability).toBeGreaterThan(matchUp.nextState.stability);
+    }
   });
 });

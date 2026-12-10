@@ -50,7 +50,7 @@ export function ScientificCalculator({ onInsertResult }: Props) {
   }
 
   return (
-    <div className="rounded-xl border border-indigo-200 bg-slate-900 p-3.5 text-white shadow-sm">
+    <div className="rounded-xl border border-indigo-200 bg-slate-900 p-3.5 text-white shadow-sm dark:border-slate-700">
       <div className="mb-2 flex items-center justify-between text-[11px] text-slate-300">
         <span className="inline-flex items-center gap-1 font-semibold">
           <Calculator className="h-3.5 w-3.5 text-sky-400" />

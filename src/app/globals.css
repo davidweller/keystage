@@ -1,7 +1,12 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
 }
 
 html,
@@ -10,6 +15,38 @@ body {
   background: #f8fafc;
   color: #0f172a;
   -webkit-tap-highlight-color: transparent;
+}
+
+html.dark,
+html.dark body {
+  background: #090d16;
+  color: #f1f5f9;
+}
+
+math-field.keystage-math-field {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 1.125rem;
+  border-radius: 0.75rem;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #0f172a;
+  display: block;
+  outline: none;
+  --caret-color: #4f46e5;
+  --selection-background-color: #e0e7ff;
+  --selection-color: #1e1b4b;
+}
+
+html.dark math-field.keystage-math-field {
+  border-color: #334155;
+  background-color: #0f172a;
+  color: #f1f5f9;
+  --caret-color: #818cf8;
+  --selection-background-color: rgba(99, 102, 241, 0.35);
+  --selection-color: #f8fafc;
+  --contains-highlight-background-color: rgba(99, 102, 241, 0.16);
 }
 
 @keyframes constellationDashFlow {
@@ -53,4 +90,27 @@ body {
 
 .constellation-twinkle {
   animation: constellationStarTwinkle 3.4s ease-in-out infinite;
+}
+
+@keyframes wallTileShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.wall-tile-shake {
+  animation: wallTileShake 0.36s ease-in-out;
 }

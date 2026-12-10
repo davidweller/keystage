@@ -189,13 +189,13 @@ export function ConstellationMap({
   return (
     <div className="space-y-4">
       {/* Compact Constellation Controls: Unlockable Themes + Orientation + State Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 font-bold text-slate-500">
-            <Palette className="h-3.5 w-3.5 text-indigo-600" />
+          <span className="inline-flex items-center gap-1 font-bold text-slate-500 dark:text-slate-400">
+            <Palette className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
             Theme:
           </span>
-          <div className="inline-flex rounded-xl bg-slate-100 p-0.5">
+          <div className="inline-flex rounded-xl bg-slate-100 p-0.5 dark:bg-slate-800">
             {CONSTELLATION_THEME_LIST.map((t) => (
               <button
                 key={t.id}
@@ -203,8 +203,8 @@ export function ConstellationMap({
                 onClick={() => onChangeTheme(t.id)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   themeId === t.id
-                    ? "bg-white text-indigo-700 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white text-indigo-700 shadow-2xs dark:bg-slate-700 dark:text-indigo-300"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
                 }`}
               >
                 {t.name}
@@ -215,14 +215,14 @@ export function ConstellationMap({
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Orientation flip (auto-responsive, overridable) */}
-          <div className="inline-flex rounded-xl bg-slate-100 p-0.5">
+          <div className="inline-flex rounded-xl bg-slate-100 p-0.5 dark:bg-slate-800">
             <button
               type="button"
               onClick={() => setOrientationOverride("horizontal")}
               className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
                 orientation === "horizontal"
-                  ? "bg-white text-indigo-700 shadow-2xs"
-                  : "text-slate-600"
+                  ? "bg-white text-indigo-700 shadow-2xs dark:bg-slate-700 dark:text-indigo-300"
+                  : "text-slate-600 dark:text-slate-400"
               }`}
             >
               <ArrowRight className="h-3 w-3" />
@@ -233,8 +233,8 @@ export function ConstellationMap({
               onClick={() => setOrientationOverride("vertical")}
               className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
                 orientation === "vertical"
-                  ? "bg-white text-indigo-700 shadow-2xs"
-                  : "text-slate-600"
+                  ? "bg-white text-indigo-700 shadow-2xs dark:bg-slate-700 dark:text-indigo-300"
+                  : "text-slate-600 dark:text-slate-400"
               }`}
             >
               <ArrowDown className="h-3 w-3" />
@@ -246,7 +246,7 @@ export function ConstellationMap({
             <button
               type="button"
               onClick={() => setSelectedTopicId(null)}
-              className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+              className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               Clear focus
             </button>
@@ -819,26 +819,26 @@ export function ConstellationMap({
 
         {/* Sticky Floating Bottom Star Inspector (only shown when a star is tapped) */}
         {selectedTopic && selectedVisual && selectedRs && (
-          <aside className="sticky bottom-3 z-20 mx-auto max-w-6xl rounded-2xl border border-indigo-200 bg-white/95 p-4 shadow-xl backdrop-blur">
+          <aside className="sticky bottom-3 z-20 mx-auto max-w-6xl rounded-2xl border border-indigo-200 bg-white/95 p-4 shadow-xl backdrop-blur dark:border-indigo-500/30 dark:bg-slate-900/95">
             <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
               {/* Left: Title, Badges, Recap & Actions */}
               <div className="space-y-3 lg:col-span-7">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                      <span className="font-semibold text-slate-500">
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">
                         {selectedTopic.school_term}
                       </span>
-                      <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-semibold text-indigo-700">
+                      <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
                         {selectedTopic.strand}
                       </span>
                       {selectedTopic.gcse_bridge && (
-                        <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[10px] font-bold text-violet-800">
+                        <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[10px] font-bold text-violet-800 dark:bg-violet-500/20 dark:text-violet-300">
                           GCSE Start
                         </span>
                       )}
                       {selectedTopic.template_id && (
-                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                           Live Generator
                         </span>
                       )}
@@ -848,7 +848,7 @@ export function ConstellationMap({
                         {selectedVisual.label}
                       </span>
                     </div>
-                    <h3 className="mt-1 text-base font-bold leading-snug text-slate-900">
+                    <h3 className="mt-1 text-base font-bold leading-snug text-slate-900 dark:text-slate-100">
                       {selectedTopic.title}
                     </h3>
                   </div>
@@ -857,13 +857,13 @@ export function ConstellationMap({
                     type="button"
                     onClick={() => setSelectedTopicId(null)}
                     aria-label="Close star inspector"
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:hidden"
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:hidden dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
 
-                <p className="rounded-xl border border-slate-100 bg-slate-50/90 p-3 text-xs leading-relaxed text-slate-700">
+                <p className="rounded-xl border border-slate-100 bg-slate-50/90 p-3 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300">
                   <RichMathText text={selectedTopic.recap_markdown} />
                 </p>
 
@@ -872,7 +872,7 @@ export function ConstellationMap({
                     {selectedTopic.reference_materials.map((ref) => (
                       <span
                         key={ref.title}
-                        className="rounded-lg bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-900 ring-1 ring-amber-200/80"
+                        className="rounded-lg bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-900 ring-1 ring-amber-200/80 dark:bg-amber-500/15 dark:text-amber-200 dark:ring-amber-500/30"
                       >
                         {ref.material_type === "set_text"
                           ? "Text: "
@@ -900,7 +900,7 @@ export function ConstellationMap({
                       <button
                         type="button"
                         onClick={() => onOpenRecap(selectedTopic)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                       >
                         <Lock className="h-3.5 w-3.5" />
                         Preview Recap
@@ -932,8 +932,8 @@ export function ConstellationMap({
                         onClick={() => onOpenRecap(selectedTopic)}
                         className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ${
                           selectedTopic.template_id
-                            ? "border border-slate-200 text-slate-700 hover:bg-slate-50"
-                            : "bg-slate-900 text-white hover:bg-slate-800"
+                            ? "border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                            : "bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600"
                         }`}
                       >
                         <BookOpen className="h-3.5 w-3.5" />
@@ -943,7 +943,7 @@ export function ConstellationMap({
                         <button
                           type="button"
                           onClick={() => onTestOutPass(selectedTopic)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
                         >
                           Test Out (12d)
                         </button>
@@ -954,30 +954,30 @@ export function ConstellationMap({
               </div>
 
               {/* Right: FSRS Readout + Constellation Jump Links + Close */}
-              <div className="space-y-3 border-t border-slate-100 pt-3 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+              <div className="space-y-3 border-t border-slate-100 pt-3 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0 dark:border-slate-800">
                 <div className="flex items-center justify-between gap-2">
                   <div className="grid flex-1 grid-cols-3 gap-2 text-center text-xs">
-                    <div className="rounded-xl bg-slate-50 px-2 py-1.5">
-                      <div className="text-[10px] font-medium text-slate-500">
+                    <div className="rounded-xl bg-slate-50 px-2 py-1.5 dark:bg-slate-800/80">
+                      <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                         Recall R(t)
                       </div>
-                      <div className="font-mono font-bold text-slate-900">
+                      <div className="font-mono font-bold text-slate-900 dark:text-slate-100">
                         {Math.round(selectedVisual.retrievability * 100)}%
                       </div>
                     </div>
-                    <div className="rounded-xl bg-slate-50 px-2 py-1.5">
-                      <div className="text-[10px] font-medium text-slate-500">
+                    <div className="rounded-xl bg-slate-50 px-2 py-1.5 dark:bg-slate-800/80">
+                      <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                         Stability
                       </div>
-                      <div className="font-mono font-bold text-slate-900">
+                      <div className="font-mono font-bold text-slate-900 dark:text-slate-100">
                         {selectedRs.stability.toFixed(1)}d
                       </div>
                     </div>
-                    <div className="rounded-xl bg-slate-50 px-2 py-1.5">
-                      <div className="text-[10px] font-medium text-slate-500">
+                    <div className="rounded-xl bg-slate-50 px-2 py-1.5 dark:bg-slate-800/80">
+                      <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                         Cards / Skills
                       </div>
-                      <div className="font-mono font-bold text-slate-900">
+                      <div className="font-mono font-bold text-slate-900 dark:text-slate-100">
                         {selectedTopic.principles.length} / {selectedTopic.skills.length}
                       </div>
                     </div>
@@ -986,7 +986,7 @@ export function ConstellationMap({
                     type="button"
                     onClick={() => setSelectedTopicId(null)}
                     aria-label="Close star inspector"
-                    className="hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:inline-flex"
+                    className="hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:inline-flex dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -995,12 +995,12 @@ export function ConstellationMap({
                 {/* Constellation Connections (Jump Pills) */}
                 <div className="space-y-2 text-xs">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                       Prerequisites (Amber)
                     </span>
                     <div className="mt-1 flex flex-wrap gap-1.5">
                       {selectedTopic.prerequisite_topic_ids.length === 0 ? (
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-slate-400 dark:text-slate-500">
                           Foundation star (no prerequisites)
                         </span>
                       ) : (
@@ -1012,7 +1012,7 @@ export function ConstellationMap({
                               key={pid}
                               type="button"
                               onClick={() => setSelectedTopicId(pid)}
-                              className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                              className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25"
                             >
                               ← {pre.shortLabel} (Y{pre.topic.year_group})
                             </button>
@@ -1023,12 +1023,12 @@ export function ConstellationMap({
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                       Unlocks Next (Emerald)
                     </span>
                     <div className="mt-1 flex flex-wrap gap-1.5">
                       {(dependentsMap.get(selectedTopic.id) ?? []).length === 0 ? (
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-slate-400 dark:text-slate-500">
                           KS3 Capstone / GCSE Horizon
                         </span>
                       ) : (
@@ -1040,7 +1040,7 @@ export function ConstellationMap({
                               key={nid}
                               type="button"
                               onClick={() => setSelectedTopicId(nid)}
-                              className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100"
+                              className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200 dark:hover:bg-emerald-500/25"
                             >
                               {next.shortLabel} (Y{next.topic.year_group}) →
                             </button>
@@ -1052,7 +1052,7 @@ export function ConstellationMap({
 
                   {selectedTopic.confusable_topic_ids.length > 0 && (
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-fuchsia-700">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-fuchsia-700 dark:text-fuchsia-400">
                         Confusable Contrast (Magenta)
                       </span>
                       <div className="mt-1 flex flex-wrap gap-1.5">
@@ -1064,7 +1064,7 @@ export function ConstellationMap({
                               key={cid}
                               type="button"
                               onClick={() => setSelectedTopicId(cid)}
-                              className="rounded-lg border border-fuchsia-200 bg-fuchsia-50 px-2 py-0.5 text-[11px] font-semibold text-fuchsia-900 hover:bg-fuchsia-100"
+                              className="rounded-lg border border-fuchsia-200 bg-fuchsia-50 px-2 py-0.5 text-[11px] font-semibold text-fuchsia-900 hover:bg-fuchsia-100 dark:border-fuchsia-500/30 dark:bg-fuchsia-500/15 dark:text-fuchsia-200 dark:hover:bg-fuchsia-500/25"
                             >
                               ⇄ {conf.shortLabel}
                             </button>

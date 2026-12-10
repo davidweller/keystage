@@ -392,14 +392,14 @@ export function PracticeArena({
   return (
     <div className="space-y-4">
       {/* Header & Mode Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
             <span>Year {topic.year_group} {topic.subject_name}</span>
             <span>•</span>
             <span>Tier {reviewState.difficulty_tier}/3</span>
           </div>
-          <h2 className="text-lg font-bold text-slate-900">{topic.title}</h2>
+          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{topic.title}</h2>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -428,7 +428,7 @@ export function PracticeArena({
               className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 mode === tab.id
                   ? "bg-indigo-600 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               }`}
             >
               {tab.label}
@@ -438,9 +438,9 @@ export function PracticeArena({
       </div>
 
       {/* Main Question Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         {loading || !question ? (
-          <div className="py-12 text-center text-sm text-slate-500">
+          <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
             Generating verified question...
           </div>
         ) : (
@@ -448,15 +448,15 @@ export function PracticeArena({
             {/* Badges Row */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                   <Calculator className="h-3.5 w-3.5" />
                   {question.calculator_allowed ? "Calculator Allowed" : "Non-Calculator"}
                 </span>
-                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
                   {question.command_word} • {question.mark_value}{" "}
                   {question.mark_value === 1 ? "mark" : "marks"}
                 </span>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
                   Auto-verified ({question.status})
                 </span>
               </div>
@@ -468,8 +468,8 @@ export function PracticeArena({
                     onClick={() => setShowCalculator((c) => !c)}
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                       showCalculator
-                        ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                        ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-300"
+                        : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                     }`}
                   >
                     <Calculator className="h-3.5 w-3.5" />
@@ -481,8 +481,8 @@ export function PracticeArena({
                   onClick={() => setShowScratchpad((s) => !s)}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                     showScratchpad
-                      ? "border-indigo-300 bg-indigo-50 text-indigo-700"
-                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                      ? "border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-500/40 dark:bg-indigo-500/20 dark:text-indigo-300"
+                      : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                   }`}
                 >
                   <PenTool className="h-3.5 w-3.5" />
@@ -492,7 +492,7 @@ export function PracticeArena({
             </div>
 
             {/* Prompt */}
-            <p className="text-base font-semibold text-slate-900 sm:text-lg">
+            <p className="text-base font-semibold text-slate-900 sm:text-lg dark:text-slate-100">
               {question.prompt_markdown}
             </p>
 
@@ -522,12 +522,12 @@ export function PracticeArena({
 
             {/* MODE: MULTIPLE CHOICE (MODALITY-WEIGHTED) */}
             {mode === "mcq" && mcqOptions.length > 0 && (
-              <div className="space-y-3 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
+              <div className="space-y-3 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4 dark:border-indigo-500/30 dark:bg-indigo-950/30">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-indigo-800">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-indigo-800 dark:text-indigo-300">
                     Choose the correct answer (recognition mode caps FSRS stability)
                   </p>
-                  <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                     <span className="font-medium">Confidence:</span>
                     {(["low", "medium", "high"] as ConfidenceLevel[]).map((lvl) => (
                       <button
@@ -537,8 +537,8 @@ export function PracticeArena({
                         onClick={() => setConfidence(lvl)}
                         className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold capitalize transition ${
                           confidence === lvl
-                            ? "bg-slate-900 text-white"
-                            : "bg-white text-slate-600 hover:bg-slate-100"
+                            ? "bg-slate-900 text-white dark:bg-indigo-500 dark:text-white"
+                            : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                         }`}
                       >
                         {lvl}
@@ -559,13 +559,13 @@ export function PracticeArena({
                         onClick={() => handleMcqPick(opt)}
                         className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm font-semibold transition ${
                           showTruth && opt.isCorrect
-                            ? "border-emerald-400 bg-emerald-50 text-emerald-950"
+                            ? "border-emerald-400 bg-emerald-50 text-emerald-950 dark:border-emerald-500/50 dark:bg-emerald-950/50 dark:text-emerald-200"
                             : isPicked && !opt.isCorrect
-                              ? "border-rose-300 bg-rose-50 text-rose-900"
-                              : "border-slate-200 bg-white text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/30"
+                              ? "border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-500/50 dark:bg-rose-950/50 dark:text-rose-200"
+                              : "border-slate-200 bg-white text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-indigo-400 dark:hover:bg-indigo-950/40"
                         }`}
                       >
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                           {letter}
                         </span>
                         <span className="font-mono text-base">
@@ -580,8 +580,8 @@ export function PracticeArena({
 
             {/* MODE: SPOT THE MISTAKE */}
             {mode === "spot_the_mistake" && (
-              <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
+              <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-4 dark:border-amber-500/30 dark:bg-amber-950/30">
+                <p className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">
                   A student tried this problem and made a mistake. Tap the step where it went wrong:
                 </p>
                 <div className="space-y-2">
@@ -596,13 +596,13 @@ export function PracticeArena({
                         disabled={selectedMistakeStep !== null}
                         className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left text-sm transition ${
                           showTruth && step.is_flawed_step
-                            ? "border-emerald-400 bg-emerald-50 text-emerald-950"
+                            ? "border-emerald-400 bg-emerald-50 text-emerald-950 dark:border-emerald-500/50 dark:bg-emerald-950/50 dark:text-emerald-200"
                             : isPicked
-                              ? "border-rose-300 bg-rose-50 text-rose-900"
-                              : "border-slate-200 bg-white hover:border-indigo-400"
+                              ? "border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-500/50 dark:bg-rose-950/50 dark:text-rose-200"
+                              : "border-slate-200 bg-white text-slate-800 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-400"
                         }`}
                       >
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-700">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                           {step.step_number}
                         </span>
                         <span>{step.flawed_explanation ?? step.explanation}</span>
@@ -615,8 +615,8 @@ export function PracticeArena({
 
             {/* MODE: FADED / WORKED EXAMPLE */}
             {mode === "worked_example" && (
-              <div className="space-y-2 rounded-xl border border-sky-200 bg-sky-50/60 p-4">
-                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-sky-800">
+              <div className="space-y-2 rounded-xl border border-sky-200 bg-sky-50/60 p-4 dark:border-sky-500/30 dark:bg-sky-950/30">
+                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-sky-800 dark:text-sky-300">
                   <BookOpen className="h-3.5 w-3.5" />
                   <span>Worked → Faded Example (scaffolding won&apos;t inflate FSRS)</span>
                 </div>
@@ -627,13 +627,13 @@ export function PracticeArena({
                   return (
                     <div
                       key={step.step_number}
-                      className="rounded-lg bg-white p-3 text-sm text-slate-700 shadow-2xs"
+                      className="rounded-lg bg-white p-3 text-sm text-slate-700 shadow-2xs dark:bg-slate-900 dark:text-slate-200"
                     >
-                      <span className="font-semibold text-sky-700">
+                      <span className="font-semibold text-sky-700 dark:text-sky-400">
                         Step {step.step_number}:{" "}
                       </span>
                       {isFaded ? (
-                        <span className="italic text-slate-500">
+                        <span className="italic text-slate-500 dark:text-slate-400">
                           Your turn — complete this final step below!
                         </span>
                       ) : (
@@ -647,8 +647,8 @@ export function PracticeArena({
 
             {/* MODE: PAPER-WORKING SELF-CHECK */}
             {mode === "paper_self_check" && (
-              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <p className="text-sm text-slate-700">
+              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
+                <p className="text-sm text-slate-700 dark:text-slate-300">
                   Work this out in your real notebook, then reveal the step-by-step mark scheme—or snap a photo of your paper working for an optional Vision step check.
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
@@ -661,7 +661,7 @@ export function PracticeArena({
                       Reveal Worked Mark Scheme
                     </button>
                   )}
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-500/30 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-indigo-950/50">
                     <Camera className="h-4 w-4" />
                     <span>
                       {paperPhotoChecking ? "Reading photo..." : "Snap / Upload Paper Working"}
@@ -678,17 +678,17 @@ export function PracticeArena({
                 </div>
 
                 {paperVisionNotice && (
-                  <p className="rounded-lg bg-white p-2.5 text-xs text-slate-600 ring-1 ring-slate-200">
+                  <p className="rounded-lg bg-white p-2.5 text-xs text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700">
                     {paperVisionNotice}
                   </p>
                 )}
 
                 {paperVisionDraft && (
-                  <div className="space-y-2 rounded-xl border border-indigo-200 bg-white p-3 text-xs">
-                    <p className="font-bold text-indigo-900">
+                  <div className="space-y-2 rounded-xl border border-indigo-200 bg-white p-3 text-xs dark:border-indigo-500/30 dark:bg-slate-900">
+                    <p className="font-bold text-indigo-900 dark:text-indigo-200">
                       Confirm transcription of your notebook photo:
                     </p>
-                    <p className="rounded-lg bg-slate-50 p-2 font-mono text-slate-800">
+                    <p className="rounded-lg bg-slate-50 p-2 font-mono text-slate-800 dark:bg-slate-950 dark:text-slate-200">
                       {paperVisionDraft.transcription}
                     </p>
                     {!paperVisionDraft.confirmed ? (
@@ -707,13 +707,13 @@ export function PracticeArena({
                         <button
                           type="button"
                           onClick={() => setPaperVisionDraft(null)}
-                          className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-50"
+                          className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                         >
                           Misread — dismiss
                         </button>
                       </div>
                     ) : (
-                      <p className="font-medium text-emerald-800">
+                      <p className="font-medium text-emerald-800 dark:text-emerald-300">
                         {paperVisionDraft.feedback}
                       </p>
                     )}
@@ -722,10 +722,10 @@ export function PracticeArena({
 
                 {paperRevealed && (
                   <div className="space-y-3">
-                    <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
+                    <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
                       {question.worked_solution_steps.map((s) => (
-                        <p key={s.step_number} className="text-sm text-slate-700">
-                          <span className="font-semibold text-indigo-700">
+                        <p key={s.step_number} className="text-sm text-slate-700 dark:text-slate-300">
+                          <span className="font-semibold text-indigo-700 dark:text-indigo-400">
                             Step {s.step_number}:{" "}
                           </span>
                           {s.explanation}
@@ -809,7 +809,7 @@ export function PracticeArena({
 
                 {/* Confidence Selector (Decoupled from FSRS penalties) */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <div className="flex items-center gap-2 text-xs text-slate-600">
+                  <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                     <span className="font-medium">Confidence:</span>
                     {(["low", "medium", "high"] as ConfidenceLevel[]).map((lvl) => (
                       <button
@@ -818,14 +818,14 @@ export function PracticeArena({
                         onClick={() => setConfidence(lvl)}
                         className={`rounded-lg px-2.5 py-1 font-semibold capitalize transition ${
                           confidence === lvl
-                            ? "bg-slate-900 text-white"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                            ? "bg-slate-900 text-white dark:bg-indigo-500 dark:text-white"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                         }`}
                       >
                         {lvl}
                       </button>
                     ))}
-                    <span className="hidden text-[11px] text-slate-400 sm:inline">
+                    <span className="hidden text-[11px] text-slate-400 sm:inline dark:text-slate-500">
                       (Never penalises FSRS)
                     </span>
                   </div>
@@ -835,7 +835,7 @@ export function PracticeArena({
                     <button
                       type="button"
                       onClick={() => setHintsUsed((h) => Math.min(2, h + 1))}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-800"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300"
                     >
                       <Lightbulb className="h-3.5 w-3.5" />
                       {hintsUsed === 0 ? "Hint 1: Rule nudge" : "Hint 2: Show Step 1"}
@@ -845,7 +845,7 @@ export function PracticeArena({
 
                 {/* Displayed Hints */}
                 {hintsUsed >= 1 && (
-                  <div className="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  <div className="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200">
                     <p>
                       <strong>Hint 1 (Linked Principle):</strong>{" "}
                       {question.hint_principle ?? topic.recap_markdown}
@@ -866,27 +866,27 @@ export function PracticeArena({
               <div
                 className={`space-y-2 rounded-xl border p-4 ${
                   gradeResult.correct
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-950"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-200"
                     : gradeResult.status === "missing_unit" ||
                         gradeResult.status === "unsimplified" ||
                         gradeResult.status === "wrong_form"
-                      ? "border-amber-200 bg-amber-50 text-amber-950"
-                      : "border-rose-200 bg-rose-50 text-rose-950"
+                      ? "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200"
+                      : "border-rose-200 bg-rose-50 text-rose-950 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 font-semibold">
                     {gradeResult.correct ? (
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                      <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                     ) : (
-                      <XCircle className="h-5 w-5 text-rose-600" />
+                      <XCircle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                     )}
                     <span>{gradeResult.feedback}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => loadQuestion()}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs hover:bg-slate-50"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     Next Variant
@@ -895,15 +895,15 @@ export function PracticeArena({
 
                 {/* Hypercorrection callout */}
                 {engineFeedback?.hypercorrectionTriggered && (
-                  <div className="rounded-lg border border-amber-300 bg-white/90 p-2.5 text-xs text-amber-950">
+                  <div className="rounded-lg border border-amber-300 bg-white/90 p-2.5 text-xs text-amber-950 dark:border-amber-500/40 dark:bg-slate-900/90 dark:text-amber-200">
                     <strong>High-confidence catch!</strong> Surprises like this are actually the stickiest way to learn—check the worked steps below while it&apos;s fresh.
                   </div>
                 )}
 
                 {/* Optional Haiku novel error insight */}
                 {aiErrorInsight && !gradeResult.correct && (
-                  <div className="rounded-lg border border-indigo-200 bg-white/90 p-2.5 text-xs text-slate-700">
-                    <strong className="text-indigo-700">
+                  <div className="rounded-lg border border-indigo-200 bg-white/90 p-2.5 text-xs text-slate-700 dark:border-indigo-500/30 dark:bg-slate-900/90 dark:text-slate-200">
+                    <strong className="text-indigo-700 dark:text-indigo-400">
                       {aiErrorInsight.error_label === "likely_slip"
                         ? "Quick slip:"
                         : "Concept tip:"}
@@ -916,8 +916,8 @@ export function PracticeArena({
                 {!gradeResult.correct &&
                   gradeResult.status !== "missing_unit" &&
                   question.worked_solution_steps.length > 0 && (
-                    <div className="rounded-lg bg-white/80 p-3 text-xs text-slate-700 space-y-1">
-                      <p className="font-semibold text-slate-900">Worked solution:</p>
+                    <div className="space-y-1 rounded-lg bg-white/80 p-3 text-xs text-slate-700 dark:bg-slate-900/80 dark:text-slate-200">
+                      <p className="font-semibold text-slate-900 dark:text-slate-100">Worked solution:</p>
                       {question.worked_solution_steps.map((s) => (
                         <p key={s.step_number}>
                           {s.step_number}. {s.explanation}
@@ -928,7 +928,7 @@ export function PracticeArena({
 
                 {/* Implicit prerequisite credit celebration */}
                 {engineFeedback && engineFeedback.prereqCredited.length > 0 && (
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-800">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
                     <Sparkles className="h-3.5 w-3.5" />
                     <span>
                       Prerequisite credit automatically applied to:{" "}
@@ -939,12 +939,12 @@ export function PracticeArena({
 
                 {/* Engine telemetry line */}
                 {engineFeedback && (
-                  <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-slate-600">
-                    <span className="rounded bg-white/80 px-2 py-0.5">
+                  <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-slate-600 dark:text-slate-300">
+                    <span className="rounded bg-white/80 px-2 py-0.5 dark:bg-slate-900/80">
                       {engineFeedback.modalityNote}
                     </span>
                     {gradeResult.misconception_tag && (
-                      <span className="rounded bg-white/80 px-2 py-0.5 font-mono text-rose-700">
+                      <span className="rounded bg-white/80 px-2 py-0.5 font-mono text-rose-700 dark:bg-slate-900/80 dark:text-rose-300">
                         tag: {gradeResult.misconception_tag}
                       </span>
                     )}
@@ -954,7 +954,7 @@ export function PracticeArena({
             )}
 
             {/* Footer Controls: Flag for Parent vs. Report Question Issue (strictly separated) */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -965,9 +965,9 @@ export function PracticeArena({
                     );
                     setFlaggedBanner(true);
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 font-medium text-slate-600 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
-                  <Flag className="h-3.5 w-3.5 text-indigo-600" />
+                  <Flag className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                   Flag for Parent
                 </button>
                 <button
@@ -976,9 +976,9 @@ export function PracticeArena({
                     onReportQuestionIssue(question, "wrong_answer");
                     setReportedBanner(true);
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 font-medium text-slate-600 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
-                  <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                  <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                   Report Question Issue
                 </button>
               </div>
@@ -986,7 +986,7 @@ export function PracticeArena({
               <button
                 type="button"
                 onClick={() => loadQuestion()}
-                className="inline-flex items-center gap-1 font-medium text-slate-500 hover:text-indigo-600"
+                className="inline-flex items-center gap-1 font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
               >
                 <HelpCircle className="h-3.5 w-3.5" />
                 Fresh numbers
@@ -994,12 +994,12 @@ export function PracticeArena({
             </div>
 
             {flaggedBanner && (
-              <p className="text-xs font-medium text-indigo-700">
+              <p className="text-xs font-medium text-indigo-700 dark:text-indigo-300">
                 Flagged for a quick 5-minute chat—this skill is paused in your queue until resolved (or whenever you tap &ldquo;I think I get it now&rdquo;).
               </p>
             )}
             {reportedBanner && (
-              <p className="text-xs font-medium text-amber-700">
+              <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
                 Question quarantined for parent review and excluded from escalation counts.
               </p>
             )}

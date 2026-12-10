@@ -198,29 +198,140 @@ export function applyReviewOutcome(
   let grade: Grade;
   let modalityNote = "Unassisted retrieval applied full FSRS update.";
   let dampenStability = false;
+  let stabilityGainMultiplier = 0.55;
+  let intervalMultiplier = 0.65;
 
   if (!input.correct) {
     grade = Rating.Again;
-    modalityNote = hypercorrectionTriggered
-      ? "High-confidence miss: reset to Again and triggered hypercorrection feedback."
-      : "Incorrect response scheduled for relearning.";
+    modalityNote =
+      input.activityType === "connections_wall"
+        ? "Connections Wall group missed — logged for targeted contrast practice."
+        : input.activityType === "match_up"
+          ? "Match-Up pair missed — gentle wind-down reminder logged."
+          : input.activityType === "method_triage"
+            ? "Method Triage miss — logged to sharpen confusable-topic contrast."
+            : input.activityType === "be_the_examiner"
+              ? "Glitch's trap slipped past — scheduled for relearning."
+              : input.activityType === "step_scramble"
+                ? "Sequence out of order — scheduled to lock in step order."
+                : input.activityType === "expression_forge"
+                  ? "Expression Forge target missed — logged for fluency practice."
+                  : input.activityType === "grid_hunt"
+                    ? "Grid Hunt probe missed — logged for coordinate & map precision."
+                    : input.activityType === "balance_scale"
+                      ? "Balance Scale equation unresolved — scheduled for inverse-operation review."
+                      : input.activityType === "five_clue_ladder"
+                        ? "5-Clue Ladder target revealed — logged for active recall refresh."
+                        : input.activityType === "starlight_wager"
+                          ? hypercorrectionTriggered
+                            ? "Plot Twist! 3-token high-confidence miss triggered hypercorrection review (FSRS reset to Again)."
+                            : "Starlight Wager miss logged honestly — FSRS never penalises smart low-token bets."
+                          : input.activityType === "rescue_trail"
+                            ? "Constellation Rescue Trail target missed — keep the beam warm and try again."
+                            : input.activityType === "true_or_trap"
+                              ? "Caught by a True or Trap myth — mythbuster feedback logged for contrast review."
+                              : hypercorrectionTriggered
+                                ? "High-confidence miss: reset to Again and triggered hypercorrection feedback."
+                                : "Incorrect response scheduled for relearning.";
+  } else if (
+    input.activityType === "connections_wall" ||
+    input.activityType === "match_up" ||
+    input.activityType === "true_or_trap"
+  ) {
+    // Recognition / wind-down matching / binary mythbuster: strictly capped at Hard with a light boost
+    grade = Rating.Hard;
+    dampenStability = true;
+    stabilityGainMultiplier = isPrinciple ? 0.5 : 0.4;
+    intervalMultiplier = isPrinciple ? 0.65 : 0.55;
+    modalityNote =
+      input.activityType === "match_up"
+        ? isPrinciple
+          ? "Wind-Down Match-Up: calm recognition boost (capped at Hard)."
+          : "Wind-Down Match-Up: gentle recognition boost capped at Hard (free recall builds full mastery)."
+        : input.activityType === "true_or_trap"
+          ? isPrinciple
+            ? "True or Trap mythbuster: crisp principle recognition boost (capped at Hard)."
+            : "True or Trap binary check: light recognition boost capped at Hard (free recall builds full mastery)."
+          : isPrinciple
+            ? "Connections Wall recognition: capped at Hard with a light principle boost."
+            : "Connections Wall categorisation: capped at Hard (light boost; unassisted recall needed for full mastery).";
+  } else if (input.activityType === "method_triage") {
+    // Rapid method/formula selection without calculation: light recognition boost (solve 1 for full credit)
+    grade = current.reps === 0 || hintsUsed > 0 ? Rating.Hard : Rating.Good;
+    dampenStability = true;
+    stabilityGainMultiplier = isPrinciple ? 0.55 : 0.45;
+    intervalMultiplier = isPrinciple ? 0.7 : 0.6;
+    modalityNote =
+      "Method Triage selection: dampened recognition boost (solve 1 full problem at the end for full mastery credit).";
   } else if (hintsUsed > 0) {
     grade = Rating.Hard;
     dampenStability = true;
-    modalityNote = `Hint-assisted (${hintsUsed} hint${hintsUsed > 1 ? "s" : ""}): capped at Hard so hints help without inflating mastery.`;
+    modalityNote =
+      input.activityType === "be_the_examiner"
+        ? "Spotted Glitch's error but missed the flaw reason: capped at Hard (spot + explain for full Good/Easy credit)."
+        : input.activityType === "five_clue_ladder"
+          ? `5-Clue Ladder solved after ${hintsUsed + 1} clue${hintsUsed > 0 ? "s" : ""} / helper: capped at Hard (early-clue recall earns full credit).`
+          : `Hint-assisted (${hintsUsed} hint${hintsUsed > 1 ? "s" : ""}): capped at Hard so hints help without inflating mastery.`;
   } else if (input.activityType === "mcq") {
     grade = current.reps === 0 ? Rating.Hard : Rating.Good;
     dampenStability = true;
     modalityNote =
       "Recognition (MCQ) dampened stability growth compared to unassisted free response.";
+  } else if (input.activityType === "step_scramble") {
+    // Cross-subject sequencing: solid procedural structure credit, slightly dampened vs raw calculation
+    grade = timeTakenMs > slowMs ? Rating.Hard : Rating.Good;
+    dampenStability = !isPrinciple;
+    stabilityGainMultiplier = 0.75;
+    intervalMultiplier = 0.8;
+    modalityNote =
+      timeTakenMs > slowMs
+        ? "Step Scramble solved with effortful latency: graded Hard."
+        : "Step Scramble locked in order on first try: graded Good for procedural sequencing.";
   } else if (timeTakenMs > slowMs) {
     grade = Rating.Hard;
     modalityNote = "Correct but effortful latency: graded Hard.";
   } else if (timeTakenMs <= fluentMs && current.reps >= 2) {
     grade = Rating.Easy;
-    modalityNote = "Fluent unassisted retrieval: graded Easy.";
+    modalityNote =
+      input.activityType === "be_the_examiner"
+        ? "Be the Examiner (high cognitive load — spotted & explained cleanly): graded Easy."
+        : input.activityType === "expression_forge"
+          ? "Expression Forge constructed fluently with Compute Engine verification: graded Easy."
+          : input.activityType === "grid_hunt"
+            ? "Grid Hunt probes locked cleanly: graded Easy."
+            : input.activityType === "balance_scale"
+              ? "Balance Scale solved cleanly in equilibrium: graded Easy."
+              : input.activityType === "five_clue_ladder"
+                ? "5-Clue Ladder nailed on early subtle clues: graded Easy."
+                : input.activityType === "starlight_wager"
+                  ? "Starlight Wager solved fluently with decoupled confidence tracking: graded Easy."
+                  : input.activityType === "rescue_trail"
+                    ? "Constellation Rescue Trail restored the fading star cleanly: graded Easy."
+                    : "Fluent unassisted retrieval: graded Easy.";
   } else {
     grade = Rating.Good;
+    if (input.activityType === "be_the_examiner") {
+      modalityNote =
+        "Be the Examiner (high cognitive load — spotted & explained): awarded full Good credit.";
+    } else if (input.activityType === "expression_forge") {
+      modalityNote =
+        "Expression Forge forged target expression unassisted: awarded full Good credit.";
+    } else if (input.activityType === "grid_hunt") {
+      modalityNote =
+        "Grid Hunt coordinate & map lock achieved unassisted: awarded full Good credit.";
+    } else if (input.activityType === "balance_scale") {
+      modalityNote =
+        "Balance Scale balanced step-by-step unassisted: awarded full Good credit.";
+    } else if (input.activityType === "five_clue_ladder") {
+      modalityNote =
+        "5-Clue Ladder recalled from early clues unassisted: awarded full Good credit.";
+    } else if (input.activityType === "starlight_wager") {
+      modalityNote =
+        "Starlight Wager solved unassisted (confidence bet logged without FSRS penalty): awarded full Good credit.";
+    } else if (input.activityType === "rescue_trail") {
+      modalityNote =
+        "Constellation Rescue Trail ignited target star unassisted: awarded full Good credit.";
+    }
   }
 
   const scheduler = createFsrsScheduler(input.targetRetention ?? 0.88);
@@ -228,13 +339,16 @@ export function applyReviewOutcome(
   const outcome = scheduler.next(card, now, grade);
   const nextCard = { ...outcome.card };
 
-  // Dampen stability gain for recognition/hinted answers
+  // Dampen stability gain for recognition/categorisation/hinted answers
   if (dampenStability && input.correct && nextCard.stability > current.stability) {
     const gain = nextCard.stability - current.stability;
-    const dampenedStability = current.stability + gain * 0.55;
+    const dampenedStability = current.stability + gain * stabilityGainMultiplier;
     nextCard.stability = Math.max(0.5, dampenedStability);
     if (nextCard.scheduled_days > 2) {
-      const reducedDays = Math.max(1, Math.round(nextCard.scheduled_days * 0.65));
+      const reducedDays = Math.max(
+        1,
+        Math.round(nextCard.scheduled_days * intervalMultiplier)
+      );
       nextCard.scheduled_days = reducedDays;
       nextCard.due = new Date(now.getTime() + reducedDays * DAY_MS);
     }
@@ -249,6 +363,10 @@ export function applyReviewOutcome(
       input.correct &&
       hintsUsed === 0 &&
       input.activityType !== "mcq" &&
+      input.activityType !== "connections_wall" &&
+      input.activityType !== "match_up" &&
+      input.activityType !== "true_or_trap" &&
+      input.activityType !== "method_triage" &&
       timeTakenMs <= slowMs &&
       current.reps >= 1
     ) {

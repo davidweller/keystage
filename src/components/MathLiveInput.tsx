@@ -83,16 +83,7 @@ export const MathLiveInput = forwardRef<MathLiveInputHandle, Props>(
         mf.smartFence = true;
         mf.smartSuperscript = true;
         mf.setAttribute("aria-label", ariaLabel);
-        mf.style.width = "100%";
-        mf.style.minHeight = "44px";
-        mf.style.padding = "8px 14px";
-        mf.style.fontSize = "1.125rem";
-        mf.style.borderRadius = "0.75rem";
-        mf.style.border = "1px solid #cbd5e1";
-        mf.style.backgroundColor = "#ffffff";
-        mf.style.color = "#0f172a";
-        mf.style.display = "block";
-        mf.style.outline = "none";
+        mf.className = "keystage-math-field";
 
         // Configure mhchem + KS3 friendly macros
         mf.macros = {
@@ -231,7 +222,7 @@ export const MathLiveInput = forwardRef<MathLiveInputHandle, Props>(
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           aria-label={ariaLabel}
-          className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 font-mono text-base text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+          className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 font-mono text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/20"
         />
       );
     }
@@ -240,7 +231,7 @@ export const MathLiveInput = forwardRef<MathLiveInputHandle, Props>(
       <div className="relative flex-1">
         <div
           ref={hostRef}
-          className="min-h-[44px] w-full rounded-xl focus-within:ring-2 focus-within:ring-indigo-200"
+          className="min-h-[44px] w-full rounded-xl focus-within:ring-2 focus-within:ring-indigo-200 dark:focus-within:ring-indigo-500/30"
         />
         {!ready && (
           <input
@@ -250,11 +241,11 @@ export const MathLiveInput = forwardRef<MathLiveInputHandle, Props>(
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
             aria-label={ariaLabel}
-            className="absolute inset-0 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 font-mono text-base text-slate-900 outline-none focus:border-indigo-500"
+            className="absolute inset-0 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 font-mono text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
           />
         )}
         {ready && !value && (
-          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400 dark:text-slate-500">
             {placeholder}
           </span>
         )}

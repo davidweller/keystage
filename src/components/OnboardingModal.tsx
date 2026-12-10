@@ -7,6 +7,7 @@ import {
   type ConstellationThemeId,
 } from "@/lib/curriculum/themes";
 import type { DemoTopic } from "@/lib/demo-data";
+import { ThemeToggle } from "./ThemeToggle";
 
 export const AVATAR_OPTIONS = [
   { id: "fox", emoji: "🦊", label: "Arctic Fox" },
@@ -46,24 +47,27 @@ export function OnboardingModal({
   );
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
-      <div className="max-h-[92vh] w-full max-w-xl space-y-5 overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-        <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Welcome to Keystage</span>
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs dark:bg-black/70">
+      <div className="max-h-[92vh] w-full max-w-xl space-y-5 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Welcome to Keystage</span>
+            </div>
+            <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-slate-100">
+              Make your revision space yours
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+              You choose what and how to revise. Your rough scratchpad and slips stay private—only unresolved flags and big-picture progress appear on the Parent Dashboard.
+            </p>
           </div>
-          <h2 className="mt-2 text-xl font-bold text-slate-900">
-            Make your revision space yours
-          </h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            You choose what and how to revise. Your rough scratchpad and slips stay private—only unresolved flags and big-picture progress appear on the Parent Dashboard.
-          </p>
+          <ThemeToggle />
         </div>
 
         {/* Step 1: Pick Avatar */}
         <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             1. Pick your avatar
           </p>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -74,8 +78,8 @@ export function OnboardingModal({
                 onClick={() => setAvatarId(av.id)}
                 className={`flex flex-col items-center gap-1 rounded-xl border p-2.5 text-xs font-semibold transition ${
                   avatarId === av.id
-                    ? "border-indigo-600 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-500/30"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300"
+                    ? "border-indigo-600 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-500/30 dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-200"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:border-indigo-400"
                 }`}
               >
                 <span className="text-2xl">{av.emoji}</span>
@@ -87,8 +91,8 @@ export function OnboardingModal({
 
         {/* Step 2: Pick Constellation Theme */}
         <div className="space-y-2">
-          <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-            <Palette className="h-3.5 w-3.5 text-indigo-600" />
+          <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <Palette className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
             2. Pick your skill-tree sky
           </p>
           <div className="grid gap-2 sm:grid-cols-3">
@@ -99,18 +103,18 @@ export function OnboardingModal({
                 onClick={() => setThemeId(t.id)}
                 className={`rounded-xl border p-3 text-left transition ${
                   themeId === t.id
-                    ? "border-indigo-600 ring-2 ring-indigo-500/30"
-                    : "border-slate-200 hover:border-indigo-300"
+                    ? "border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-500/30 dark:border-indigo-400 dark:bg-indigo-500/15"
+                    : "border-slate-200 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/70 dark:hover:border-indigo-400"
                 }`}
               >
                 <div
-                  className="mb-2 h-8 w-full rounded-lg border border-black/10"
+                  className="mb-2 h-8 w-full rounded-lg border border-black/10 dark:border-white/10"
                   style={{
                     background: `linear-gradient(120deg, ${t.bgGradientFrom}, ${t.bgGradientVia}, ${t.bgGradientTo})`,
                   }}
                 />
-                <p className="text-xs font-bold text-slate-900">{t.name}</p>
-                <p className="text-[11px] text-slate-500">{t.tagline}</p>
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-100">{t.name}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{t.tagline}</p>
               </button>
             ))}
           </div>
@@ -118,8 +122,8 @@ export function OnboardingModal({
 
         {/* Step 3: Daily Time Goal */}
         <div className="space-y-2">
-          <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-            <Clock className="h-3.5 w-3.5 text-indigo-600" />
+          <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <Clock className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
             3. Choose your daily time budget
           </p>
           <div className="grid grid-cols-3 gap-2">
@@ -136,19 +140,19 @@ export function OnboardingModal({
                 onClick={() => setDailyBudgetMins(opt.mins)}
                 className={`rounded-xl border p-3 text-center transition ${
                   dailyBudgetMins === opt.mins
-                    ? "border-indigo-600 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-500/30"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300"
+                    ? "border-indigo-600 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-500/30 dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-200"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-indigo-400"
                 }`}
               >
                 <p className="text-sm font-bold">{opt.label}</p>
-                <p className="text-[11px] text-slate-500">{opt.note}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{opt.note}</p>
               </button>
             ))}
           </div>
         </div>
 
         {/* Actions: Quick Test Out Win or Explore Constellation */}
-        <div className="flex flex-col gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-between dark:border-slate-800">
           {starterTestOutTopic ? (
             <button
               type="button"

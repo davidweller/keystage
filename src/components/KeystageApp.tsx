@@ -12,11 +12,18 @@ import {
   Flame,
   GraduationCap,
   Grid3X3,
+  LayoutGrid,
+  ListOrdered,
   Mail,
+  MoonStar,
+  PenLine,
   Play,
+  Radar,
   RotateCcw,
+  Scale,
   ShieldCheck,
   Sparkles,
+  Wrench,
   Zap,
 } from "lucide-react";
 import type {
@@ -63,6 +70,14 @@ import { RecapFlashcardsModal } from "./RecapFlashcardsModal";
 import { TestOutModal } from "./TestOutModal";
 import { MiniQuizView } from "./MiniQuizView";
 import { JeopardyBoardView } from "./JeopardyBoardView";
+import { ConnectionsWallView } from "./ConnectionsWallView";
+import { BeTheExaminerView } from "./BeTheExaminerView";
+import { WhichToolView } from "./WhichToolView";
+import { StepScrambleView } from "./StepScrambleView";
+import { ExpressionForgeView } from "./ExpressionForgeView";
+import { MatchUpView } from "./MatchUpView";
+import { GridHuntView } from "./GridHuntView";
+import { BalanceScaleView } from "./BalanceScaleView";
 import { FluencySprintView } from "./FluencySprintView";
 import { ExamCountdownView } from "./ExamCountdownView";
 import { StudentProfileView } from "./StudentProfileView";
@@ -76,9 +91,22 @@ import {
 } from "./OnboardingModal";
 import type { ConstellationThemeId } from "@/lib/curriculum/themes";
 import type { TopicVisualInfo } from "./ConstellationMap";
+import { ThemeToggle } from "./ThemeToggle";
 
 type MainTab = "tree" | "practice" | "games" | "profile" | "parent";
-type GameSubTab = "mini_quiz" | "jeopardy" | "fluency_sprint" | "exam_countdown";
+type GameSubTab =
+  | "mini_quiz"
+  | "be_the_examiner"
+  | "method_triage"
+  | "step_scramble"
+  | "expression_forge"
+  | "match_up"
+  | "grid_hunt"
+  | "balance_scale"
+  | "connections_wall"
+  | "jeopardy"
+  | "fluency_sprint"
+  | "exam_countdown";
 
 interface Props {
   supabaseConfigured: boolean;
@@ -385,7 +413,8 @@ export function KeystageApp({
     if (topic.unlock_state === "locked") {
       return {
         label: "Fog of War (Locked)",
-        badgeClass: "bg-slate-200 text-slate-600",
+        badgeClass:
+          "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
         retrievability: 1,
         kind: "locked",
       };
@@ -393,7 +422,8 @@ export function KeystageApp({
     if (rs.status === "paused_flagged") {
       return {
         label: "Paused (Flagged)",
-        badgeClass: "bg-purple-100 text-purple-800",
+        badgeClass:
+          "bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300",
         retrievability: computeRetrievability(rs),
         kind: "flagged",
       };
@@ -401,7 +431,8 @@ export function KeystageApp({
     if (topic.unlock_state === "unverified" || rs.status === "unverified") {
       return {
         label: "Unverified (Year 7)",
-        badgeClass: "bg-slate-100 text-slate-600 border border-slate-300",
+        badgeClass:
+          "bg-slate-100 text-slate-600 border border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
         retrievability: 1,
         kind: "unverified",
       };
@@ -410,7 +441,8 @@ export function KeystageApp({
     if (rs.fsrs_state === 2 && r < 0.7) {
       return {
         label: `Rescue (${Math.round(r * 100)}%)`,
-        badgeClass: "bg-rose-100 text-rose-800",
+        badgeClass:
+          "bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300",
         retrievability: r,
         kind: "rescue",
       };
@@ -418,7 +450,8 @@ export function KeystageApp({
     if (rs.fsrs_state === 2 && rs.stability >= 10) {
       return {
         label: `Strong (${Math.round(rs.stability)}d)`,
-        badgeClass: "bg-emerald-100 text-emerald-800",
+        badgeClass:
+          "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300",
         retrievability: r,
         kind: "strong",
       };
@@ -426,14 +459,15 @@ export function KeystageApp({
     if (rs.fsrs_state === 2 && r < 0.85) {
       return {
         label: `Fading (${Math.round(r * 100)}%)`,
-        badgeClass: "bg-amber-100 text-amber-800",
+        badgeClass:
+          "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300",
         retrievability: r,
         kind: "fading",
       };
     }
     return {
       label: rs.reps === 0 ? "New" : "Learning",
-      badgeClass: "bg-sky-100 text-sky-800",
+      badgeClass: "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300",
       retrievability: r,
       kind: "learning",
     };
@@ -570,13 +604,17 @@ export function KeystageApp({
       confidence: payload.confidence,
       time_taken_ms: payload.timeTakenMs,
       misconception_tag: payload.misconceptionTag,
+      excluded_from_escalation:
+        payload.activityType === "connections_wall" ||
+        payload.activityType === "match_up" ||
+        payload.activityType === "method_triage",
       created_at: new Date().toISOString(),
     };
 
     const nextAttempts = [newAttempt, ...attempts];
     setAttempts(nextAttempts);
 
-    // Check implicit prerequisite credit on unassisted pass
+    // Check implicit prerequisite credit on unassisted pass (not recognition/scaffolding)
     const prereqCredited: string[] = [];
     const nextReviewStates = {
       ...reviewStates,
@@ -588,7 +626,10 @@ export function KeystageApp({
       payload.correct &&
       payload.hintsUsed === 0 &&
       payload.activityType !== "worked_example" &&
-      payload.activityType !== "faded_example"
+      payload.activityType !== "faded_example" &&
+      payload.activityType !== "connections_wall" &&
+      payload.activityType !== "match_up" &&
+      payload.activityType !== "method_triage"
     ) {
       if (queueResult.forcedRescue?.topicId === currentTopic.id) {
         setRescueCompleted(true);
@@ -761,9 +802,9 @@ export function KeystageApp({
     null;
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-16">
+    <div className="min-h-screen bg-slate-50 pb-16 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2.5">
             <button
@@ -778,46 +819,49 @@ export function KeystageApp({
               </span>
             </button>
             <div>
-              <h1 className="text-base font-bold leading-tight text-slate-900">
+              <h1 className="text-base font-bold leading-tight text-slate-900 dark:text-slate-100">
                 Keystage
               </h1>
-              <p className="text-[11px] font-medium text-slate-500">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 TGGS KS3 Curriculum ({ALL_SUBJECT_SYLLABI.length} Subjects) •{" "}
                 {supabaseConfigured ? "Supabase Live" : "Local Demo Mode"}
               </p>
             </div>
           </div>
 
-          <nav className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1">
-            {(
-              [
-                { id: "tree", label: "Skill Tree" },
-                { id: "practice", label: "Practice" },
-                { id: "games", label: "Games & Quiz" },
-                { id: "profile", label: "Progress" },
-                {
-                  id: "parent",
-                  label:
-                    openFlags.length > 0
-                      ? `Parent (${openFlags.length})`
-                      : "Parent",
-                },
-              ] as Array<{ id: MainTab; label: string }>
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  activeTab === tab.id
-                    ? "bg-white text-indigo-700 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </nav>
+          <div className="flex flex-wrap items-center gap-2">
+            <nav className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800/90">
+              {(
+                [
+                  { id: "tree", label: "Skill Tree" },
+                  { id: "practice", label: "Practice" },
+                  { id: "games", label: "Games & Quiz" },
+                  { id: "profile", label: "Progress" },
+                  {
+                    id: "parent",
+                    label:
+                      openFlags.length > 0
+                        ? `Parent (${openFlags.length})`
+                        : "Parent",
+                  },
+                ] as Array<{ id: MainTab; label: string }>
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    activeTab === tab.id
+                      ? "bg-white text-indigo-700 shadow-2xs dark:bg-slate-700 dark:text-indigo-300"
+                      : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -827,23 +871,23 @@ export function KeystageApp({
           <div className="space-y-6">
             {/* Rescue Mission Banner (Capped at 1 forced per session) */}
             {queueResult.forcedRescue && (
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50 to-amber-50 p-4 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50 to-amber-50 p-4 shadow-xs dark:border-rose-500/30 dark:from-rose-950/50 dark:to-amber-950/40">
                 <div className="flex items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white">
                     <Flame className="h-5 w-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wide text-rose-700">
+                    <span className="text-xs font-bold uppercase tracking-wide text-rose-700 dark:text-rose-300">
                       Rescue Mission (Capped at 1 per session)
                     </span>
-                    <h2 className="text-base font-bold text-slate-900">
+                    <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                       {
                         topics.find(
                           (t) => t.id === queueResult.forcedRescue?.topicId
                         )?.title
                       }
                     </h2>
-                    <p className="text-xs text-slate-600">
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
                       Predicted recall dipped to{" "}
                       {Math.round(queueResult.forcedRescue.retrievability * 100)}
                       %. One quick rescue brings it back to Strong!
@@ -920,8 +964,8 @@ export function KeystageApp({
 
             {/* Live FSRS Engine Inspector Sidebar */}
             <aside className="space-y-4">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Live Practice Topics ({topics.filter((t) => Boolean(t.template_id)).length})
                 </h3>
                 <div className="mt-2 flex flex-wrap gap-1">
@@ -940,13 +984,13 @@ export function KeystageApp({
                       className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold transition ${
                         practiceSubjectFilter === sub.id
                           ? "bg-indigo-600 text-white"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                       }`}
                     >
                       {sub.label}
                     </button>
                   ))}
-                  <span className="mx-0.5 text-slate-300">|</span>
+                  <span className="mx-0.5 text-slate-300 dark:text-slate-700">|</span>
                   {(["all", 7, 8, 9] as const).map((yr) => (
                     <button
                       key={String(yr)}
@@ -954,8 +998,8 @@ export function KeystageApp({
                       onClick={() => setPracticeYearFilter(yr)}
                       className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold transition ${
                         practiceYearFilter === yr
-                          ? "bg-slate-900 text-white"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                          ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                       }`}
                     >
                       {yr === "all" ? "Y7–9" : `Y${yr}`}
@@ -985,12 +1029,12 @@ export function KeystageApp({
                         }}
                         className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
                           t.id === selectedTopic.id
-                            ? "bg-indigo-50 text-indigo-700"
-                            : "text-slate-700 hover:bg-slate-50"
+                            ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200"
+                            : "text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
                         }`}
                       >
                         <span className="pr-2">{t.title}</span>
-                        <span className="shrink-0 text-[11px] text-slate-400">
+                        <span className="shrink-0 text-[11px] text-slate-400 dark:text-slate-500">
                           Y{t.year_group}
                         </span>
                       </button>
@@ -998,8 +1042,8 @@ export function KeystageApp({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Live FSRS State Inspector
                 </h3>
                 {(() => {
@@ -1007,39 +1051,39 @@ export function KeystageApp({
                   const r = computeRetrievability(rs);
                   return (
                     <dl className="mt-2 grid grid-cols-2 gap-2 text-xs">
-                      <div className="rounded-lg bg-slate-50 p-2">
-                        <dt className="text-slate-500">Status</dt>
-                        <dd className="font-mono font-bold text-slate-900">
+                      <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/80">
+                        <dt className="text-slate-500 dark:text-slate-400">Status</dt>
+                        <dd className="font-mono font-bold text-slate-900 dark:text-slate-100">
                           {rs.status}
                         </dd>
                       </div>
-                      <div className="rounded-lg bg-slate-50 p-2">
-                        <dt className="text-slate-500">Difficulty Tier</dt>
-                        <dd className="font-mono font-bold text-slate-900">
+                      <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/80">
+                        <dt className="text-slate-500 dark:text-slate-400">Difficulty Tier</dt>
+                        <dd className="font-mono font-bold text-slate-900 dark:text-slate-100">
                           {rs.difficulty_tier} / 3
                         </dd>
                       </div>
-                      <div className="rounded-lg bg-slate-50 p-2">
-                        <dt className="text-slate-500">Stability</dt>
-                        <dd className="font-mono font-bold text-slate-900">
+                      <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/80">
+                        <dt className="text-slate-500 dark:text-slate-400">Stability</dt>
+                        <dd className="font-mono font-bold text-slate-900 dark:text-slate-100">
                           {rs.stability.toFixed(1)} days
                         </dd>
                       </div>
-                      <div className="rounded-lg bg-slate-50 p-2">
-                        <dt className="text-slate-500">Recall R(t)</dt>
-                        <dd className="font-mono font-bold text-slate-900">
+                      <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/80">
+                        <dt className="text-slate-500 dark:text-slate-400">Recall R(t)</dt>
+                        <dd className="font-mono font-bold text-slate-900 dark:text-slate-100">
                           {Math.round(r * 100)}%
                         </dd>
                       </div>
-                      <div className="rounded-lg bg-slate-50 p-2">
-                        <dt className="text-slate-500">Reps / Lapses</dt>
-                        <dd className="font-mono font-bold text-slate-900">
+                      <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/80">
+                        <dt className="text-slate-500 dark:text-slate-400">Reps / Lapses</dt>
+                        <dd className="font-mono font-bold text-slate-900 dark:text-slate-100">
                           {rs.reps} / {rs.lapses}
                         </dd>
                       </div>
-                      <div className="rounded-lg bg-slate-50 p-2">
-                        <dt className="text-slate-500">Next Interval</dt>
-                        <dd className="font-mono font-bold text-slate-900">
+                      <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/80">
+                        <dt className="text-slate-500 dark:text-slate-400">Next Interval</dt>
+                        <dd className="font-mono font-bold text-slate-900 dark:text-slate-100">
                           {rs.scheduled_days}d
                         </dd>
                       </div>
@@ -1054,11 +1098,51 @@ export function KeystageApp({
         {/* TAB 3: GAMES & MINI-QUIZ HUB */}
         {activeTab === "games" && (
           <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
               <div className="flex flex-wrap gap-1.5">
                 {(
                   [
                     { id: "mini_quiz", label: "Mini-Quiz", Icon: ClipboardCheck },
+                    {
+                      id: "be_the_examiner",
+                      label: "Be the Examiner",
+                      Icon: PenLine,
+                    },
+                    {
+                      id: "method_triage",
+                      label: "Which Tool?",
+                      Icon: Wrench,
+                    },
+                    {
+                      id: "step_scramble",
+                      label: "Step Scramble",
+                      Icon: ListOrdered,
+                    },
+                    {
+                      id: "expression_forge",
+                      label: "Expression Forge",
+                      Icon: Flame,
+                    },
+                    {
+                      id: "match_up",
+                      label: "Match-Up (Wind-Down)",
+                      Icon: MoonStar,
+                    },
+                    {
+                      id: "grid_hunt",
+                      label: "Grid Hunt",
+                      Icon: Radar,
+                    },
+                    {
+                      id: "balance_scale",
+                      label: "Balance the Scale",
+                      Icon: Scale,
+                    },
+                    {
+                      id: "connections_wall",
+                      label: "Connections Wall (4×4)",
+                      Icon: LayoutGrid,
+                    },
                     { id: "jeopardy", label: "Jeopardy (5×5)", Icon: Grid3X3 },
                     { id: "fluency_sprint", label: "Fluency Sprint", Icon: Zap },
                     { id: "exam_countdown", label: "Exam Countdown", Icon: CalendarClock },
@@ -1071,7 +1155,7 @@ export function KeystageApp({
                     className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                       gameTab === id
                         ? "bg-indigo-600 text-white shadow-xs"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -1079,7 +1163,7 @@ export function KeystageApp({
                   </button>
                 ))}
               </div>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-400 dark:text-slate-500">
                 Switch modes freely—every attempt counts honestly.
               </span>
             </div>
@@ -1093,6 +1177,101 @@ export function KeystageApp({
                   setActiveTab("practice");
                 }}
                 onQuizComplete={() => setMiniQuizzesCompleted((c) => c + 1)}
+              />
+            )}
+
+            {gameTab === "be_the_examiner" && (
+              <BeTheExaminerView
+                topics={topics}
+                reviewStates={reviewStates}
+                onAttemptComplete={handleAttemptComplete}
+                onPracticeTopic={(topic) => {
+                  setSelectedTopicId(topic.id);
+                  setPracticeStartMode("free_response");
+                  setActiveTab("practice");
+                }}
+              />
+            )}
+
+            {gameTab === "method_triage" && (
+              <WhichToolView
+                topics={topics}
+                reviewStates={reviewStates}
+                onAttemptComplete={handleAttemptComplete}
+                onPracticeTopic={(topic) => {
+                  setSelectedTopicId(topic.id);
+                  setPracticeStartMode("free_response");
+                  setActiveTab("practice");
+                }}
+              />
+            )}
+
+            {gameTab === "step_scramble" && (
+              <StepScrambleView
+                topics={topics}
+                reviewStates={reviewStates}
+                onAttemptComplete={handleAttemptComplete}
+                onPracticeTopic={(topic) => {
+                  setSelectedTopicId(topic.id);
+                  setPracticeStartMode("free_response");
+                  setActiveTab("practice");
+                }}
+              />
+            )}
+
+            {gameTab === "expression_forge" && (
+              <ExpressionForgeView
+                topics={topics}
+                onAttemptComplete={handleAttemptComplete}
+                onPracticeTopic={(topic) => {
+                  setSelectedTopicId(topic.id);
+                  setPracticeStartMode("free_response");
+                  setActiveTab("practice");
+                }}
+              />
+            )}
+
+            {gameTab === "match_up" && (
+              <MatchUpView
+                topics={topics}
+                onAttemptComplete={handleAttemptComplete}
+              />
+            )}
+
+            {gameTab === "grid_hunt" && (
+              <GridHuntView
+                topics={topics}
+                onAttemptComplete={handleAttemptComplete}
+                onPracticeTopic={(topic) => {
+                  setSelectedTopicId(topic.id);
+                  setPracticeStartMode("free_response");
+                  setActiveTab("practice");
+                }}
+              />
+            )}
+
+            {gameTab === "balance_scale" && (
+              <BalanceScaleView
+                topics={topics}
+                onAttemptComplete={handleAttemptComplete}
+                onPracticeTopic={(topic) => {
+                  setSelectedTopicId(topic.id);
+                  setPracticeStartMode("free_response");
+                  setActiveTab("practice");
+                }}
+              />
+            )}
+
+            {gameTab === "connections_wall" && (
+              <ConnectionsWallView
+                topics={topics}
+                onAttemptComplete={handleAttemptComplete}
+                onPrincipleAttempt={handleLogFlashcardAttempt}
+                onPracticeTopic={(topic) => {
+                  setSelectedTopicId(topic.id);
+                  setPracticeStartMode("free_response");
+                  setActiveTab("practice");
+                }}
               />
             )}
 
@@ -1143,16 +1322,16 @@ export function KeystageApp({
         {/* TAB 5: PARENT DASHBOARD (RESPECTFUL OVERSIGHT) */}
         {activeTab === "parent" && (
           <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                   <ShieldCheck className="h-4 w-4" />
                   <span>Trust-Boundary Oversight (Aggregates & Flags Only)</span>
                 </div>
-                <h2 className="mt-1 text-lg font-bold text-slate-900">
+                <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">
                   Parent Dashboard
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Day-to-day scratchpads and unflagged practice slips stay private to keep revision low-pressure.
                 </p>
               </div>
@@ -1160,7 +1339,7 @@ export function KeystageApp({
                 <button
                   type="button"
                   onClick={() => setShowDigestPreview((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25"
                 >
                   <Mail className="h-4 w-4" />
                   {showDigestPreview ? "Hide Digest Preview" : "Weekly Email Preview"}
@@ -1168,7 +1347,7 @@ export function KeystageApp({
                 <button
                   type="button"
                   onClick={exportSyllabusJson}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   <Download className="h-4 w-4" />
                   Export Syllabus JSON
@@ -1177,7 +1356,7 @@ export function KeystageApp({
                   <button
                     type="button"
                     onClick={handleResetDemo}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25"
                   >
                     <RotateCcw className="h-4 w-4" />
                     Reset Demo Data
@@ -1208,16 +1387,16 @@ export function KeystageApp({
                 rescuesCompleted: rescuesCompletedCount,
               });
               return (
-                <section className="space-y-2 rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5 shadow-xs">
+                <section className="space-y-2 rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5 shadow-xs dark:border-indigo-500/30 dark:bg-indigo-950/30">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-indigo-950">
+                    <h3 className="text-sm font-bold text-indigo-950 dark:text-indigo-200">
                       {digest.subject}
                     </h3>
-                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-indigo-200">
+                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-indigo-200 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-500/40">
                       Cron: /api/cron/weekly-digest
                     </span>
                   </div>
-                  <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl bg-white p-4 font-mono text-xs leading-relaxed text-slate-700 ring-1 ring-slate-200">
+                  <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl bg-white p-4 font-mono text-xs leading-relaxed text-slate-700 ring-1 ring-slate-200 dark:bg-slate-950 dark:text-slate-300 dark:ring-slate-800">
                     {digest.text}
                   </pre>
                 </section>
@@ -1226,27 +1405,27 @@ export function KeystageApp({
 
             {/* Summary KPIs */}
             <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <p className="text-xs font-medium text-slate-500">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Session Attempts Logged
                 </p>
-                <p className="mt-1 text-2xl font-bold text-slate-900">
+                <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
                   {attempts.length}
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <p className="text-xs font-medium text-slate-500">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Open Learning Flags
                 </p>
-                <p className="mt-1 text-2xl font-bold text-indigo-700">
+                <p className="mt-1 text-2xl font-bold text-indigo-700 dark:text-indigo-400">
                   {openFlags.length}
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <p className="text-xs font-medium text-slate-500">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Quarantined Questions
                 </p>
-                <p className="mt-1 text-2xl font-bold text-amber-600">
+                <p className="mt-1 text-2xl font-bold text-amber-600 dark:text-amber-400">
                   {questionReports.length}
                 </p>
               </div>
@@ -1254,12 +1433,12 @@ export function KeystageApp({
 
             <div className="grid gap-6 md:grid-cols-2">
               {/* Learning Flag Queue */}
-              <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <h3 className="text-sm font-bold text-slate-900">
+              <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   Learning Flag Queue
                 </h3>
                 {openFlags.length === 0 ? (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     No open conceptual flags right now.
                   </p>
                 ) : (
@@ -1268,13 +1447,13 @@ export function KeystageApp({
                     return (
                       <div
                         key={flag.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-purple-200 bg-purple-50/50 p-3"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-purple-200 bg-purple-50/50 p-3 dark:border-purple-500/30 dark:bg-purple-950/30"
                       >
                         <div>
-                          <p className="text-sm font-bold text-slate-900">
+                          <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
                             {topic?.title ?? flag.skill_id}
                           </p>
-                          <p className="text-xs text-slate-600">
+                          <p className="text-xs text-slate-600 dark:text-slate-400">
                             Raised by {flag.raised_by} • Auto-paused in queue
                           </p>
                         </div>
@@ -1293,13 +1472,13 @@ export function KeystageApp({
               </section>
 
               {/* Separate Question Quality Queue + Recurring Misconceptions */}
-              <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     Recurring Misconception Patterns
                   </h3>
                   {recurringMisconceptions.length === 0 ? (
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       Deterministic misconception tags will aggregate here as she practises.
                     </p>
                   ) : (
@@ -1307,10 +1486,10 @@ export function KeystageApp({
                       {recurringMisconceptions.map(([tag, count]) => (
                         <li
                           key={tag}
-                          className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5 text-xs"
+                          className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5 text-xs dark:bg-slate-800"
                         >
-                          <span className="font-mono text-rose-700">{tag}</span>
-                          <span className="font-semibold text-slate-700">
+                          <span className="font-mono text-rose-700 dark:text-rose-400">{tag}</span>
+                          <span className="font-semibold text-slate-700 dark:text-slate-200">
                             {count}×
                           </span>
                         </li>
@@ -1319,12 +1498,12 @@ export function KeystageApp({
                   )}
                 </div>
 
-                <div className="border-t border-slate-100 pt-3">
-                  <h3 className="text-sm font-bold text-slate-900">
+                <div className="border-t border-slate-100 pt-3 dark:border-slate-800">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     Question Quality Queue (Separate)
                   </h3>
                   {questionReports.length === 0 ? (
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       No reported or quarantined questions.
                     </p>
                   ) : (
@@ -1332,9 +1511,9 @@ export function KeystageApp({
                       {questionReports.map((qr) => (
                         <li
                           key={qr.id}
-                          className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-950"
+                          className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200"
                         >
-                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                           <div>
                             <p className="font-semibold">{qr.skill_title}</p>
                             <p>{qr.notes}</p>
@@ -1357,17 +1536,17 @@ export function KeystageApp({
             <ParentContentTools topics={topics} />
 
             {/* AI Access & Model Routing Status (BYOK via Supabase Vault) */}
-            <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
                     <Cpu className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                       Claude AI Pipeline, BYOK Vault &amp; Verification Gate
                     </h3>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                       Haiku handles novel slip labelling &amp; Pass-2 linking; Sonnet generates questions auto-checked by Compute Engine before publishing.
                     </p>
                   </div>
@@ -1375,8 +1554,8 @@ export function KeystageApp({
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
                     aiConfigured
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-slate-100 text-slate-700"
+                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300"
+                      : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                   }`}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
@@ -1388,10 +1567,10 @@ export function KeystageApp({
 
               <form
                 onSubmit={handleSaveParentAiSettings}
-                className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-xs"
+                className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-xs dark:border-slate-800"
               >
-                <div className="flex items-center gap-1.5 rounded-xl bg-slate-50 px-2.5 py-1.5 ring-1 ring-slate-200">
-                  <span className="font-semibold text-slate-600">Monthly Cap:</span>
+                <div className="flex items-center gap-1.5 rounded-xl bg-slate-50 px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-slate-800/80 dark:ring-slate-700">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">Monthly Cap:</span>
                   {([5, 10, 15, 25] as const).map((cap) => (
                     <button
                       key={cap}
@@ -1400,7 +1579,7 @@ export function KeystageApp({
                       className={`rounded-lg px-2 py-0.5 font-mono font-bold transition ${
                         monthlyAiCapGbp === cap
                           ? "bg-indigo-600 text-white"
-                          : "bg-white text-slate-600 hover:bg-slate-100"
+                          : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-700"
                       }`}
                     >
                       £{cap}
@@ -1413,18 +1592,18 @@ export function KeystageApp({
                   onChange={(e) => setByokKeyInput(e.target.value)}
                   placeholder="Optional BYOK key (sk-ant-...)"
                   autoComplete="off"
-                  className="min-w-[220px] flex-1 rounded-xl border border-slate-300 px-3 py-1.5 font-mono text-xs outline-none focus:border-indigo-500"
+                  className="min-w-[220px] flex-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
                 />
                 <button
                   type="submit"
                   disabled={byokSaving}
-                  className="rounded-xl bg-slate-900 px-3.5 py-1.5 font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
+                  className="rounded-xl bg-slate-900 px-3.5 py-1.5 font-semibold text-white hover:bg-slate-800 disabled:opacity-40 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                 >
                   {byokSaving ? "Saving..." : "Save to Vault"}
                 </button>
               </form>
               {byokSaveStatus && (
-                <p className="text-xs font-medium text-indigo-700">
+                <p className="text-xs font-medium text-indigo-700 dark:text-indigo-300">
                   {byokSaveStatus}
                 </p>
               )}

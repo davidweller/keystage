@@ -63,7 +63,7 @@ export function RichMathText({ text, className }: Props) {
       {tokens.map((tok, i) => {
         if (tok.type === "bold") {
           return (
-            <strong key={i} className="font-bold text-slate-900">
+            <strong key={i} className="font-bold text-slate-900 dark:text-slate-100">
               {tok.value}
             </strong>
           );
@@ -72,7 +72,7 @@ export function RichMathText({ text, className }: Props) {
           return (
             <span
               key={i}
-              className="mx-0.5 inline-block rounded bg-indigo-50/70 px-1 py-0.5 font-mono text-[0.92em] font-semibold text-indigo-950"
+              className="mx-0.5 inline-block rounded bg-indigo-50/70 px-1 py-0.5 font-mono text-[0.92em] font-semibold text-indigo-950 dark:bg-indigo-500/20 dark:text-indigo-200"
             >
               {renderMathExpression(tok.value, `m-${i}`)}
             </span>

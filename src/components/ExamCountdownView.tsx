@@ -153,29 +153,29 @@ export function ExamCountdownView({
   return (
     <div className="space-y-5">
       {/* Setup Card */}
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-indigo-600">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
               <CalendarClock className="h-4 w-4" />
               <span>Full Test Mode • FSRS Deadline Compression</span>
             </div>
-            <h2 className="mt-1 text-lg font-bold text-slate-900">
+            <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">
               Exam Countdown Planner
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Set an upcoming test date to project your FSRS recall curve onto test day and spot which topics need a compressed booster.
             </p>
           </div>
 
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+          <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold dark:bg-slate-800">
             <button
               type="button"
               onClick={() => switchSubject("ks3-maths")}
               className={`rounded-lg px-2.5 py-1 transition ${
                 subject === "ks3-maths"
-                  ? "bg-white text-indigo-700 shadow-2xs"
-                  : "text-slate-600"
+                  ? "bg-white text-indigo-700 shadow-2xs dark:bg-slate-700 dark:text-indigo-300"
+                  : "text-slate-600 dark:text-slate-400"
               }`}
             >
               Maths
@@ -185,8 +185,8 @@ export function ExamCountdownView({
               onClick={() => switchSubject("ks3-science")}
               className={`rounded-lg px-2.5 py-1 transition ${
                 subject === "ks3-science"
-                  ? "bg-white text-emerald-700 shadow-2xs"
-                  : "text-slate-600"
+                  ? "bg-white text-emerald-700 shadow-2xs dark:bg-slate-700 dark:text-emerald-300"
+                  : "text-slate-600 dark:text-slate-400"
               }`}
             >
               Science
@@ -196,8 +196,8 @@ export function ExamCountdownView({
               onClick={() => switchSubject("ks3-computing")}
               className={`rounded-lg px-2.5 py-1 transition ${
                 subject === "ks3-computing"
-                  ? "bg-white text-sky-700 shadow-2xs"
-                  : "text-slate-600"
+                  ? "bg-white text-sky-700 shadow-2xs dark:bg-slate-700 dark:text-sky-300"
+                  : "text-slate-600 dark:text-slate-400"
               }`}
             >
               CS
@@ -207,29 +207,29 @@ export function ExamCountdownView({
 
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-xs">
-            <span className="font-semibold text-slate-700">Assessment Name</span>
+            <span className="font-semibold text-slate-700 dark:text-slate-300">Assessment Name</span>
             <input
               type="text"
               value={examTitle}
               onChange={(e) => setExamTitle(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-indigo-400"
             />
           </label>
           <label className="space-y-1 text-xs">
-            <span className="font-semibold text-slate-700">Exam Date</span>
+            <span className="font-semibold text-slate-700 dark:text-slate-300">Exam Date</span>
             <input
               type="date"
               value={examDateStr}
               onChange={(e) => setExamDateStr(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm outline-none focus:border-indigo-500"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-indigo-400"
             />
           </label>
         </div>
 
         {/* Topic Pills */}
-        <div className="space-y-2 border-t border-slate-100 pt-3">
+        <div className="space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-slate-600">
+            <span className="font-semibold text-slate-600 dark:text-slate-300">
               Select topics on the test ({selectedIds.length} / 8):
             </span>
           </div>
@@ -243,8 +243,8 @@ export function ExamCountdownView({
                   onClick={() => toggleTopic(t.id)}
                   className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                     active
-                      ? "border-indigo-600 bg-indigo-50 text-indigo-800"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300"
+                      ? "border-indigo-600 bg-indigo-50 text-indigo-800 dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-200"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-400"
                   }`}
                 >
                   Y{t.year_group}: {t.title}
@@ -257,38 +257,38 @@ export function ExamCountdownView({
 
       {/* Exam Readiness Forecast */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-medium text-slate-500">Countdown</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Countdown</p>
+          <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
             {plan.daysUntilExam} day{plan.daysUntilExam === 1 ? "" : "s"}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-medium text-slate-500">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Predicted Recall on Test Day
           </p>
-          <p className="mt-1 text-2xl font-bold text-indigo-700">
+          <p className="mt-1 text-2xl font-bold text-indigo-700 dark:text-indigo-400">
             {plan.overallPredictedRecallPct}%
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="flex items-center gap-1 text-xs font-medium text-slate-500">
-            <Clock className="h-3.5 w-3.5 text-emerald-600" />
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <p className="flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <Clock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
             Compressed Daily Pace
           </p>
-          <p className="mt-1 text-2xl font-bold text-emerald-700">
+          <p className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-400">
             ~{plan.recommendedDailyMins} min/day
           </p>
         </div>
       </div>
 
       {/* Topic-by-Topic Booster Plan */}
-      <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <h3 className="text-sm font-bold text-slate-900">
+      <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
           Topic-by-Topic Exam-Day Forecast
         </h3>
         {plan.forecasts.length === 0 ? (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Pick at least one topic above to generate a compressed booster schedule.
           </p>
         ) : (
@@ -298,29 +298,29 @@ export function ExamCountdownView({
             return (
               <div
                 key={f.topicId}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 text-xs dark:border-slate-700 dark:bg-slate-800/60"
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-slate-900">{f.title}</span>
+                    <span className="font-bold text-slate-900 dark:text-slate-100">{f.title}</span>
                     {f.readiness === "ready" ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                         <CheckCircle2 className="h-3 w-3" />
                         Ready ({pct}%)
                       </span>
                     ) : f.readiness === "booster_needed" ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-500/20 dark:text-amber-300">
                         <Sparkles className="h-3 w-3" />
                         Booster ({pct}%)
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800 dark:bg-rose-500/20 dark:text-rose-300">
                         <Flame className="h-3 w-3" />
                         Priority ({pct}%)
                       </span>
                     )}
                   </div>
-                  <p className="text-slate-600">{f.recommendedAction}</p>
+                  <p className="text-slate-600 dark:text-slate-300">{f.recommendedAction}</p>
                 </div>
                 {topic && (
                   <button
@@ -339,14 +339,14 @@ export function ExamCountdownView({
       </div>
 
       {/* Post-Exam Calibration: Compare Actual School Test Score vs FSRS Forecast */}
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-2">
-          <Award className="h-4 w-4 text-emerald-600" />
-          <h3 className="text-sm font-bold text-slate-900">
+          <Award className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
             Post-Test Calibration (Actual Score vs FSRS Forecast)
           </h3>
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           After you get your school test back, log your actual percentage here to see how closely FSRS predicted your real exam performance.
         </p>
         <form
@@ -360,7 +360,7 @@ export function ExamCountdownView({
             value={actualScoreInput}
             onChange={(e) => setActualScoreInput(e.target.value)}
             placeholder="Actual test % (e.g. 88)"
-            className="w-48 rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs outline-none focus:border-indigo-500"
+            className="w-48 rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
           />
           <button
             type="submit"
@@ -378,29 +378,29 @@ export function ExamCountdownView({
               return (
                 <div
                   key={entry.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-slate-800/80"
                 >
                   <div>
-                    <span className="font-bold text-slate-900">
+                    <span className="font-bold text-slate-900 dark:text-slate-100">
                       {entry.examTitle}
                     </span>
-                    <span className="ml-2 text-slate-400">{entry.loggedAt}</span>
+                    <span className="ml-2 text-slate-400 dark:text-slate-500">{entry.loggedAt}</span>
                   </div>
                   <div className="flex items-center gap-2 font-mono">
-                    <span className="text-slate-600">
+                    <span className="text-slate-600 dark:text-slate-300">
                       Predicted: <strong>{entry.predictedPct}%</strong>
                     </span>
-                    <span className="text-slate-400">vs</span>
-                    <span className="text-indigo-700">
+                    <span className="text-slate-400 dark:text-slate-500">vs</span>
+                    <span className="text-indigo-700 dark:text-indigo-400">
                       Actual: <strong>{entry.actualPct}%</strong>
                     </span>
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                         Math.abs(delta) <= 8
-                          ? "bg-emerald-100 text-emerald-800"
+                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300"
                           : delta > 0
-                            ? "bg-sky-100 text-sky-800"
-                            : "bg-amber-100 text-amber-900"
+                            ? "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300"
+                            : "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300"
                       }`}
                     >
                       {delta >= 0 ? `+${delta}%` : `${delta}%`}

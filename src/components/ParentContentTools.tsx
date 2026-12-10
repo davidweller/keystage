@@ -231,25 +231,25 @@ export function ParentContentTools({ topics }: Props) {
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
             Curriculum &amp; Question Bank Tools
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Audit live auto-verified generators or preview diff-safe syllabus updates without risking FSRS history.
           </p>
         </div>
 
-        <div className="flex flex-wrap rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+        <div className="flex flex-wrap rounded-xl bg-slate-100 p-1 text-xs font-semibold dark:bg-slate-800">
           <button
             type="button"
             onClick={() => setSubTab("bank")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
               subTab === "bank"
-                ? "bg-white text-indigo-700 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-white text-indigo-700 shadow-2xs dark:bg-slate-700 dark:text-indigo-300"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
             }`}
           >
             <Database className="h-3.5 w-3.5" />
@@ -260,8 +260,8 @@ export function ParentContentTools({ topics }: Props) {
             onClick={() => setSubTab("importer")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
               subTab === "importer"
-                ? "bg-white text-indigo-700 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-white text-indigo-700 shadow-2xs dark:bg-slate-700 dark:text-indigo-300"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
             }`}
           >
             <FileDiff className="h-3.5 w-3.5" />
@@ -272,8 +272,8 @@ export function ParentContentTools({ topics }: Props) {
             onClick={() => setSubTab("linker")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
               subTab === "linker"
-                ? "bg-white text-indigo-700 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-white text-indigo-700 shadow-2xs dark:bg-slate-700 dark:text-indigo-300"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
             }`}
           >
             <GitBranch className="h-3.5 w-3.5" />
@@ -284,8 +284,8 @@ export function ParentContentTools({ topics }: Props) {
             onClick={() => setSubTab("pins")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
               subTab === "pins"
-                ? "bg-white text-indigo-700 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-white text-indigo-700 shadow-2xs dark:bg-slate-700 dark:text-indigo-300"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
             }`}
           >
             <MapPin className="h-3.5 w-3.5" />
@@ -296,8 +296,8 @@ export function ParentContentTools({ topics }: Props) {
             onClick={() => setSubTab("refs")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
               subTab === "refs"
-                ? "bg-white text-indigo-700 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-white text-indigo-700 shadow-2xs dark:bg-slate-700 dark:text-indigo-300"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
             }`}
           >
             <BookOpen className="h-3.5 w-3.5" />
@@ -326,7 +326,7 @@ export function ParentContentTools({ topics }: Props) {
                   className={`rounded-lg px-2.5 py-1 font-semibold transition ${
                     linkerSubject === s.subject.slug
                       ? "bg-indigo-600 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                   }`}
                 >
                   {s.subject.short_name}
@@ -337,7 +337,7 @@ export function ParentContentTools({ topics }: Props) {
               type="button"
               disabled={linkerLoading}
               onClick={runPass2Linker}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40 dark:bg-indigo-600 dark:hover:bg-indigo-500"
             >
               <GitBranch className="h-3.5 w-3.5" />
               {linkerLoading ? "Analysing..." : "Propose Cross-Year & Confusable Links"}
@@ -345,17 +345,17 @@ export function ParentContentTools({ topics }: Props) {
           </div>
 
           {linkerMode && (
-            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs dark:border-slate-700 dark:bg-slate-800/60">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-800">
+                <span className="font-bold text-slate-800 dark:text-slate-100">
                   Proposed Links ({proposedLinks.length})
                 </span>
-                <span className="rounded bg-white px-2 py-0.5 font-mono text-[10px] text-slate-600 ring-1 ring-slate-200">
+                <span className="rounded bg-white px-2 py-0.5 font-mono text-[10px] text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700">
                   Engine: {linkerMode === "ai_haiku" ? "Claude Haiku" : "Deterministic Spiral Analyser"}
                 </span>
               </div>
               {proposedLinks.length === 0 ? (
-                <p className="text-slate-600">
+                <p className="text-slate-600 dark:text-slate-300">
                   No additional missing cross-year or confusable links detected for this subject—your link graph is already comprehensive!
                 </p>
               ) : (
@@ -366,24 +366,24 @@ export function ParentContentTools({ topics }: Props) {
                     return (
                       <div
                         key={key}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white p-3 ring-1 ring-slate-200"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white p-3 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700"
                       >
                         <div className="space-y-0.5">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span
                               className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
                                 lnk.link_type === "prerequisite"
-                                  ? "bg-amber-100 text-amber-900"
-                                  : "bg-fuchsia-100 text-fuchsia-900"
+                                  ? "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300"
+                                  : "bg-fuchsia-100 text-fuchsia-900 dark:bg-fuchsia-500/20 dark:text-fuchsia-300"
                               }`}
                             >
                               {lnk.link_type}
                             </span>
-                            <span className="font-mono font-bold text-slate-900">
+                            <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
                               {lnk.topic_slug} → {lnk.related_topic_slug}
                             </span>
                           </div>
-                          <p className="text-slate-600">{lnk.rationale}</p>
+                          <p className="text-slate-600 dark:text-slate-400">{lnk.rationale}</p>
                         </div>
                         <button
                           type="button"
@@ -396,7 +396,7 @@ export function ParentContentTools({ topics }: Props) {
                           className={`rounded-lg px-3 py-1 text-[11px] font-semibold transition ${
                             approved
                               ? "bg-emerald-600 text-white"
-                              : "bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                              : "bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-500/20 dark:hover:text-emerald-300"
                           }`}
                         >
                           {approved ? "Approved ✓" : "Approve"}
@@ -404,7 +404,7 @@ export function ParentContentTools({ topics }: Props) {
                       </div>
                     );
                   })}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 dark:border-slate-700">
                     <button
                       type="button"
                       disabled={
@@ -417,7 +417,7 @@ export function ParentContentTools({ topics }: Props) {
                       {savingPersist ? "Saving..." : "Save Approved Links to DB"}
                     </button>
                     {persistMessage && (
-                      <span className="text-[11px] font-medium text-indigo-700">
+                      <span className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
                         {persistMessage}
                       </span>
                     )}
@@ -446,7 +446,7 @@ export function ParentContentTools({ topics }: Props) {
                   className={`rounded-lg px-2.5 py-1 font-semibold transition ${
                     bankSubject === s.slug
                       ? "bg-indigo-600 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                   }`}
                 >
                   {s.label}
@@ -462,8 +462,8 @@ export function ParentContentTools({ topics }: Props) {
                     onClick={() => setYearFilter(y)}
                     className={`rounded-lg px-2 py-1 font-semibold ${
                       yearFilter === y
-                        ? "bg-slate-900 text-white"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                        ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                     }`}
                   >
                     {y === "ALL" ? "All Years" : `Y${y}`}
@@ -471,7 +471,7 @@ export function ParentContentTools({ topics }: Props) {
                 ))}
               </div>
               <div className="flex items-center gap-1">
-                <span className="text-slate-400">Tier:</span>
+                <span className="text-slate-400 dark:text-slate-500">Tier:</span>
                 {([1, 2, 3] as DifficultyTier[]).map((t) => (
                   <button
                     key={t}
@@ -480,7 +480,7 @@ export function ParentContentTools({ topics }: Props) {
                     className={`rounded-lg px-2 py-1 font-mono font-bold ${
                       previewTier === t
                         ? "bg-indigo-600 text-white"
-                        : "bg-slate-100 text-slate-600"
+                        : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                     }`}
                   >
                     T{t}
@@ -493,20 +493,20 @@ export function ParentContentTools({ topics }: Props) {
               {bankTopics.map((topic) => (
                 <div
                   key={topic.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800/60"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-slate-900">
+                    <p className="truncate font-semibold text-slate-900 dark:text-slate-100">
                       Y{topic.year_group} • {topic.title}
                     </p>
-                    <p className="font-mono text-[10px] text-slate-500">
+                    <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
                       {topic.template_id}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => inspectTemplate(topic)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 ring-1 ring-slate-200 hover:bg-indigo-50"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 ring-1 ring-slate-200 hover:bg-indigo-50 dark:bg-slate-900 dark:text-indigo-300 dark:ring-slate-700 dark:hover:bg-indigo-950/50"
                   >
                     <FlaskConical className="h-3 w-3" />
                     Inspect
@@ -517,27 +517,27 @@ export function ParentContentTools({ topics }: Props) {
           </div>
 
           {/* Right: Live Verified Question Inspector */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/60">
             {previewLoading ? (
-              <p className="py-12 text-center text-xs text-slate-500">
+              <p className="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
                 Running Compute Engine verification gate...
               </p>
             ) : previewQuestion ? (
               <div className="space-y-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold text-slate-900">{previewTitle}</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                  <span className="font-bold text-slate-900 dark:text-slate-100">{previewTitle}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                     <ShieldCheck className="h-3 w-3" />
                     {previewQuestion.status} • {previewQuestion.answer_spec.check_mode}
                   </span>
                 </div>
-                <p className="rounded-lg bg-white p-3 text-sm font-semibold text-slate-900 shadow-2xs">
+                <p className="rounded-lg bg-white p-3 text-sm font-semibold text-slate-900 shadow-2xs dark:bg-slate-900 dark:text-slate-100">
                   {previewQuestion.prompt_markdown}
                 </p>
                 {previewQuestion.diagram_spec && (
                   <GeometryDiagram spec={previewQuestion.diagram_spec} />
                 )}
-                <div className="rounded-lg bg-emerald-50 p-2.5 text-emerald-950">
+                <div className="rounded-lg bg-emerald-50 p-2.5 text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-200">
                   <strong>Expected:</strong>{" "}
                   <span className="font-mono font-bold">
                     {formatMathDisplay(
@@ -547,14 +547,14 @@ export function ParentContentTools({ topics }: Props) {
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <p className="font-bold text-slate-600">
+                  <p className="font-bold text-slate-600 dark:text-slate-300">
                     Verified Distractors ({previewQuestion.distractors_json.length}):
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {previewQuestion.distractors_json.map((d, i) => (
                       <span
                         key={i}
-                        className="rounded-md bg-white px-2 py-1 font-mono text-[11px] text-rose-700 ring-1 ring-slate-200"
+                        className="rounded-md bg-white px-2 py-1 font-mono text-[11px] text-rose-700 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-rose-300 dark:ring-slate-700"
                       >
                         {formatMathDisplay(d.latex)} ({d.misconception_tag ?? "trap"})
                       </span>
@@ -563,8 +563,8 @@ export function ParentContentTools({ topics }: Props) {
                 </div>
               </div>
             ) : (
-              <div className="flex h-full min-h-[180px] flex-col items-center justify-center text-center text-xs text-slate-500">
-                <RefreshCw className="mb-2 h-5 w-5 text-slate-400" />
+              <div className="flex h-full min-h-[180px] flex-col items-center justify-center text-center text-xs text-slate-500 dark:text-slate-400">
+                <RefreshCw className="mb-2 h-5 w-5 text-slate-400 dark:text-slate-500" />
                 <p>Click &ldquo;Inspect&rdquo; on any template to generate and verify a live sample question.</p>
               </div>
             )}
@@ -573,13 +573,13 @@ export function ParentContentTools({ topics }: Props) {
       ) : (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Paste a Pass-1 JSON syllabus update for <code className="font-mono">ks3-maths</code> to preview slug-matched changes before saving.
             </p>
             <button
               type="button"
               onClick={loadSampleDiff}
-              className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+              className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-500/20 dark:text-indigo-300 dark:hover:bg-indigo-500/30"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Load Sample Diff Preview
@@ -591,7 +591,7 @@ export function ParentContentTools({ topics }: Props) {
             value={importJson}
             onChange={(e) => setImportJson(e.target.value)}
             placeholder='{"subject_slug": "ks3-maths", "topics": [...]}'
-            className="w-full rounded-xl border border-slate-300 p-3 font-mono text-xs text-slate-800 outline-none focus:border-indigo-500"
+            className="w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs text-slate-800 outline-none placeholder:text-slate-400 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
           />
 
           <div className="flex items-center gap-2">
@@ -599,19 +599,19 @@ export function ParentContentTools({ topics }: Props) {
               type="button"
               disabled={!importJson.trim()}
               onClick={runDiffPreview}
-              className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
+              className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40 dark:bg-indigo-600 dark:hover:bg-indigo-500"
             >
               Preview Diff &amp; Check FSRS Safety
             </button>
             {parseError && (
-              <span className="text-xs font-medium text-rose-700">{parseError}</span>
+              <span className="text-xs font-medium text-rose-700 dark:text-rose-400">{parseError}</span>
             )}
           </div>
 
           {diffReport && (
-            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs dark:border-slate-700 dark:bg-slate-800/60">
               {!diffReport.valid ? (
-                <div className="space-y-1 text-rose-700">
+                <div className="space-y-1 text-rose-700 dark:text-rose-400">
                   <p className="font-bold">Validation issues found:</p>
                   {diffReport.errors.map((err, i) => (
                     <p key={i}>• {err}</p>
@@ -620,17 +620,17 @@ export function ParentContentTools({ topics }: Props) {
               ) : (
                 <>
                   <div className="flex flex-wrap items-center gap-2 font-semibold">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                    <span className="text-emerald-800">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-emerald-800 dark:text-emerald-300">
                       Schema valid — 0 orphaned FSRS histories!
                     </span>
-                    <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">
+                    <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                       +{diffReport.summary.added} Added
                     </span>
-                    <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-900">
+                    <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300">
                       ~{diffReport.summary.updated} Updated
                     </span>
-                    <span className="rounded bg-slate-200 px-2 py-0.5 text-slate-700">
+                    <span className="rounded bg-slate-200 px-2 py-0.5 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                       {diffReport.summary.retainedNotInImport} Safely Retained
                     </span>
                   </div>
@@ -640,33 +640,33 @@ export function ParentContentTools({ topics }: Props) {
                       .map((item) => (
                         <div
                           key={item.slug}
-                          className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200"
+                          className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold text-slate-900">
+                            <span className="font-bold text-slate-900 dark:text-slate-100">
                               {item.title}
                             </span>
                             <span
                               className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
                                 item.status === "added"
-                                  ? "bg-emerald-100 text-emerald-800"
+                                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300"
                                   : item.status === "updated"
-                                    ? "bg-amber-100 text-amber-900"
-                                    : "bg-slate-100 text-slate-600"
+                                    ? "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300"
+                                    : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                               }`}
                             >
                               {item.status}
                             </span>
                           </div>
                           {item.changes.length > 0 && (
-                            <p className="mt-1 text-slate-600">
+                            <p className="mt-1 text-slate-600 dark:text-slate-400">
                               {item.changes.join(" • ")}
                             </p>
                           )}
                         </div>
                       ))}
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 dark:border-slate-700">
                     <button
                       type="button"
                       disabled={savingPersist}
@@ -676,7 +676,7 @@ export function ParentContentTools({ topics }: Props) {
                       {savingPersist ? "Applying..." : "Apply Diff to Syllabus DB"}
                     </button>
                     {persistMessage && (
-                      <span className="text-[11px] font-medium text-indigo-700">
+                      <span className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
                         {persistMessage}
                       </span>
                     )}

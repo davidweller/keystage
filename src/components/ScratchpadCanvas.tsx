@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Eraser, Eye, PenTool, Sparkles } from "lucide-react";
+import { useTheme } from "./ThemeProvider";
 
-const COLORS = ["#0f172a", "#4f46e5", "#0ea5e9", "#e11d48"];
+const LIGHT_COLORS = ["#0f172a", "#4f46e5", "#0ea5e9", "#e11d48"];
+const DARK_COLORS = ["#f8fafc", "#818cf8", "#38bdf8", "#fb7185"];
 
 interface Props {
   promptMarkdown?: string;
@@ -11,9 +13,13 @@ interface Props {
 }
 
 export function ScratchpadCanvas({ promptMarkdown, expectedLatex }: Props) {
+  const { resolvedMode } = useTheme();
+  const isDark = resolvedMode === "dark";
+  const palette = isDark ? DARK_COLORS : LIGHT_COLORS;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
-  const [color, setColor] = useState(COLORS[0]);
+  const [colorIndex, setColorIndex] = useState(0);
+  const color = palette[colorIndex] ?? palette[0];
   const [hasInk, setHasInk] = useState(false);
   const [checking, setChecking] = useState(false);
   const [visionNotice, setVisionNotice] = useState<string | null>(null);
@@ -22,6 +28,11 @@ export function ScratchpadCanvas({ promptMarkdown, expectedLatex }: Props) {
     feedback: string;
     confirmed: boolean;
   } | null>(null);
+
+  useEffect(() => {
+    // Keep selected swatch index aligned across theme switches
+    setColorIndex((idx) => (idx >= palette.length ? 0 : idx));
+  }, [palette.length]);
 
   function getPos(e: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;
@@ -82,13 +93,13 @@ export function ScratchpadCanvas({ promptMarkdown, expectedLatex }: Props) {
     setVisionDraft(null);
 
     try {
-      // Composite onto an opaque white downscaled canvas (540x180) to keep token cost tiny
+      // Composite onto an opaque downscaled canvas (540x180) to keep token cost tiny
       const exportCanvas = document.createElement("canvas");
       exportCanvas.width = 540;
       exportCanvas.height = 180;
       const ectx = exportCanvas.getContext("2d");
       if (!ectx) return;
-      ectx.fillStyle = "#ffffff";
+      ectx.fillStyle = isDark ? "#0f172a" : "#ffffff";
       ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
       ectx.drawImage(canvas, 0, 0, exportCanvas.width, exportCanvas.height);
       const imageDataUrl = exportCanvas.toDataURL("image/png");
@@ -120,21 +131,23 @@ export function ScratchpadCanvas({ promptMarkdown, expectedLatex }: Props) {
   }
 
   return (
-    <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3">
+    <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900/90">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
-          <PenTool className="h-3.5 w-3.5 text-indigo-600" />
+        <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+          <PenTool className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
           <span>Rough Scratchpad (private &amp; local by default)</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {COLORS.map((c) => (
+          {palette.map((c, idx) => (
             <button
               key={c}
               type="button"
-              onClick={() => setColor(c)}
+              onClick={() => setColorIndex(idx)}
               aria-label={`Select ink colour ${c}`}
               className={`h-5 w-5 rounded-full border-2 transition ${
-                color === c ? "scale-110 border-indigo-500" : "border-slate-200"
+                colorIndex === idx
+                  ? "scale-110 border-indigo-500 dark:border-indigo-400"
+                  : "border-slate-200 dark:border-slate-600"
               }`}
               style={{ backgroundColor: c }}
             />
@@ -144,7 +157,7 @@ export function ScratchpadCanvas({ promptMarkdown, expectedLatex }: Props) {
               type="button"
               disabled={!hasInk || checking}
               onClick={handleCheckWorking}
-              className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-40 dark:bg-indigo-500/20 dark:text-indigo-300 dark:hover:bg-indigo-500/30"
             >
               <Eye className="h-3.5 w-3.5" />
               {checking ? "Reading..." : "Check my working"}
@@ -153,7 +166,7 @@ export function ScratchpadCanvas({ promptMarkdown, expectedLatex }: Props) {
           <button
             type="button"
             onClick={clearCanvas}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             <Eraser className="h-3.5 w-3.5" />
             Clear
@@ -169,22 +182,22 @@ export function ScratchpadCanvas({ promptMarkdown, expectedLatex }: Props) {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="h-44 w-full touch-none rounded-lg border border-dashed border-slate-300 bg-slate-50/70"
+        className="h-44 w-full touch-none rounded-lg border border-dashed border-slate-300 bg-slate-50/70 dark:border-slate-700 dark:bg-slate-950/90"
       />
 
       {visionNotice && (
-        <p className="rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600">
+        <p className="rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
           {visionNotice}
         </p>
       )}
 
       {/* PRD §5.5: Always show transcription back to student for confirmation BEFORE showing/logging feedback */}
       {visionDraft && (
-        <div className="space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 text-xs">
-          <p className="font-bold text-indigo-900">
+        <div className="space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 text-xs dark:border-indigo-500/30 dark:bg-indigo-950/40">
+          <p className="font-bold text-indigo-900 dark:text-indigo-200">
             Step 1 — Did I read your handwriting right?
           </p>
-          <p className="rounded-lg bg-white p-2 font-mono text-slate-800 ring-1 ring-slate-200">
+          <p className="rounded-lg bg-white p-2 font-mono text-slate-800 ring-1 ring-slate-200 dark:bg-slate-950 dark:text-slate-200 dark:ring-slate-700">
             {visionDraft.transcription}
           </p>
           {!visionDraft.confirmed ? (
@@ -204,14 +217,14 @@ export function ScratchpadCanvas({ promptMarkdown, expectedLatex }: Props) {
               <button
                 type="button"
                 onClick={() => setVisionDraft(null)}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-50"
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               >
                 No, misread (dismiss)
               </button>
             </div>
           ) : (
-            <div className="flex items-start gap-2 rounded-lg bg-white p-2.5 text-slate-700 ring-1 ring-emerald-200">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+            <div className="flex items-start gap-2 rounded-lg bg-white p-2.5 text-slate-700 ring-1 ring-emerald-200 dark:bg-slate-950 dark:text-slate-200 dark:ring-emerald-500/40">
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               <p>{visionDraft.feedback}</p>
             </div>
           )}

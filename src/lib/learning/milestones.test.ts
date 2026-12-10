@@ -58,6 +58,10 @@ describe("Calibration insights and effort/mastery milestones", () => {
       makeAttempt({ activity_type: "flashcard", correct: true }),
       makeAttempt({ activity_type: "flashcard", correct: true }),
       makeAttempt({ activity_type: "flashcard", correct: true }),
+      makeAttempt({ activity_type: "connections_wall", correct: true }),
+      makeAttempt({ activity_type: "connections_wall", correct: true }),
+      makeAttempt({ activity_type: "connections_wall", correct: true }),
+      makeAttempt({ activity_type: "connections_wall", correct: true }),
     ];
 
     const strongState: ReviewStateRecord = {

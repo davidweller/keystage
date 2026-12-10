@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T07:34:07.621Z",
+  "generatedAt": "2026-12-09T20:39:51.012Z",
   "project": {
     "name": "Keystage",
     "subtitle": "KS3 Smart Revision PWA — Living Project Map & Completion Tracker",
@@ -72,6 +72,10 @@
           "exists": true
         },
         {
+          "path": "src/app/globals.css",
+          "exists": true
+        },
+        {
           "path": "src/app/login/page.tsx",
           "exists": true
         },
@@ -82,9 +86,25 @@
         {
           "path": "src/lib/storage/offline-queue.ts",
           "exists": true
+        },
+        {
+          "path": "src/lib/theme.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/theme.test.ts",
+          "exists": true
+        },
+        {
+          "path": "src/components/ThemeProvider.tsx",
+          "exists": true
+        },
+        {
+          "path": "src/components/ThemeToggle.tsx",
+          "exists": true
         }
       ],
-      "notes": "Installable Next.js 15 App Router PWA with service worker, local demo persistence, iOS Safari-safe offline sync queue, and Parent (email) + Student (username + PIN) login page.",
+      "notes": "Installable Next.js 15 App Router PWA with service worker, local demo persistence, iOS Safari-safe offline sync queue, full Light / System / Dark mode with zero-FOUC initialization, and Parent (email) + Student (username + PIN) login page.",
       "subtasks": [
         {
           "label": "Next.js 15 App Router + TypeScript + Tailwind v4 setup",
@@ -103,14 +123,18 @@
           "done": true
         },
         {
+          "label": "Light / System / Dark mode with anti-FOUC persistence across all views",
+          "done": true
+        },
+        {
           "label": "GitHub Actions CI pipeline (lint, typecheck, Vitest, build)",
           "done": true
         }
       ],
       "progress": 100,
       "liveMetricLabel": null,
-      "doneSubtasks": 5,
-      "totalSubtasks": 5
+      "doneSubtasks": 6,
+      "totalSubtasks": 6
     },
     {
       "id": "db-schema-rls",
@@ -249,6 +273,10 @@
         },
         {
           "path": "src/lib/math/grader.test.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/math/chemical.ts",
           "exists": true
         },
         {
@@ -471,6 +499,42 @@
           "exists": true
         },
         {
+          "path": "src/components/BeTheExaminerView.tsx",
+          "exists": true
+        },
+        {
+          "path": "src/components/WhichToolView.tsx",
+          "exists": true
+        },
+        {
+          "path": "src/components/StepScrambleWidget.tsx",
+          "exists": true
+        },
+        {
+          "path": "src/components/StepScrambleView.tsx",
+          "exists": true
+        },
+        {
+          "path": "src/components/ExpressionForgeView.tsx",
+          "exists": true
+        },
+        {
+          "path": "src/components/MatchUpView.tsx",
+          "exists": true
+        },
+        {
+          "path": "src/components/GridHuntView.tsx",
+          "exists": true
+        },
+        {
+          "path": "src/components/BalanceScaleView.tsx",
+          "exists": true
+        },
+        {
+          "path": "src/components/ConnectionsWallView.tsx",
+          "exists": true
+        },
+        {
           "path": "src/components/JeopardyBoardView.tsx",
           "exists": true
         },
@@ -481,9 +545,89 @@
         {
           "path": "src/components/StudentProfileView.tsx",
           "exists": true
+        },
+        {
+          "path": "src/lib/learning/be-the-examiner.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/be-the-examiner.test.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/which-tool.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/which-tool.test.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/step-scramble.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/step-scramble.test.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/expression-forge.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/expression-forge.test.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/match-up.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/match-up.test.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/grid-hunt.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/grid-hunt.test.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/balance-scale.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/balance-scale.test.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/connections-wall.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/connections-wall-bank.ts",
+          "exists": true
+        },
+        {
+          "path": "src/lib/learning/connections-wall.test.ts",
+          "exists": true
+        },
+        {
+          "path": "supabase/migrations/0005_connections_wall_activity_type.sql",
+          "exists": true
+        },
+        {
+          "path": "supabase/migrations/0006_new_game_activity_types.sql",
+          "exists": true
+        },
+        {
+          "path": "supabase/migrations/0007_tactile_puzzle_game_activity_types.sql",
+          "exists": true
         }
       ],
-      "notes": "All Pilot v1 practice modes (Free Response, MCQ, Spot the Mistake, Faded Examples, Paper Self-Check), 2-step Hints, curated touch keypad, DEG calculator, canvas scratchpad, Mini-Quiz, 5x5 Jeopardy, 60s Fluency Sprint, and Student Mastery Profile.",
+      "notes": "All Pilot v1 practice modes (Free Response, MCQ, Spot the Mistake, Faded Examples, Paper Self-Check), 2-step Hints, curated touch keypad, DEG calculator, canvas scratchpad, Mini-Quiz, Be the Examiner (5-question Glitch mini-paper with Green/Red pen marking, flaw diagnosis & full Good/Easy FSRS credit), Which Tool? Method Triage, Step Scramble, 4 Tactile & Puzzle Games (Countdown Expression Forge with live Compute Engine evaluation & 8-bit binary/hex byte register; Low-Stress Wind-Down Match-Up Memory Pairs & Looping Dominoes across all 7 subjects; Coordinate Battleships / Grid Hunt for 4-quadrant coords, y=mx+c, transformations & 4/6-figure Torbay OS Maps; Balance the Scale SVG equilibrium for Maths linear equations & Chemistry mhchem stoichiometry), Only Connect / Connections Wall (4x4 grid across all 7 subjects), 5x5 Jeopardy, 60s Fluency Sprint, and Student Mastery Profile.",
       "subtasks": [
         {
           "label": "Free-response, MCQ, Spot the Mistake, Faded Examples & Paper Self-Check",
@@ -498,7 +642,15 @@
           "done": true
         },
         {
-          "label": "Mini-Quiz ('Practice for a Test') & 5x5 Jeopardy Board",
+          "label": "Mini-Quiz ('Practice for a Test'), 4x4 Connections Wall (7 subjects) & 5x5 Jeopardy",
+          "done": true
+        },
+        {
+          "label": "Be the Examiner (Mark Glitch's Paper), Which Tool? Method Triage & Step Scramble",
+          "done": true
+        },
+        {
+          "label": "Tactile & Puzzle Games: Expression Forge, Wind-Down Match-Up Dominoes/Pairs, Grid Hunt (Coords & OS Maps) & Balance the Scale (Maths & Chemistry)",
           "done": true
         },
         {
@@ -512,8 +664,8 @@
       ],
       "progress": 100,
       "liveMetricLabel": null,
-      "doneSubtasks": 6,
-      "totalSubtasks": 6
+      "doneSubtasks": 8,
+      "totalSubtasks": 8
     },
     {
       "id": "ai-verification-gate",
@@ -708,6 +860,10 @@
         },
         {
           "path": "src/components/MultiSubjectPractice.tsx",
+          "exists": true
+        },
+        {
+          "path": "src/components/StepScrambleWidget.tsx",
           "exists": true
         },
         {
@@ -1136,8 +1292,8 @@
     "totalSkills": 127,
     "totalReferences": 28,
     "generatorCount": 55,
-    "testSuites": 16,
-    "testCases": 131
+    "testSuites": 25,
+    "testCases": 167
   },
   "subjects": [
     {
@@ -3048,7 +3204,7 @@
           "POST"
         ],
         "file": "src/app/api/grade/route.ts",
-        "lines": 36
+        "lines": 57
       },
       {
         "route": "/api/health",
@@ -3082,7 +3238,7 @@
           "POST"
         ],
         "file": "src/app/api/state/route.ts",
-        "lines": 142
+        "lines": 150
       },
       {
         "route": "/auth/signout",
@@ -3095,6 +3251,21 @@
     ],
     "components": [
       {
+        "name": "BalanceScaleView",
+        "file": "src/components/BalanceScaleView.tsx",
+        "lines": 956
+      },
+      {
+        "name": "BeTheExaminerView",
+        "file": "src/components/BeTheExaminerView.tsx",
+        "lines": 802
+      },
+      {
+        "name": "ConnectionsWallView",
+        "file": "src/components/ConnectionsWallView.tsx",
+        "lines": 909
+      },
+      {
         "name": "ConstellationMap",
         "file": "src/components/ConstellationMap.tsx",
         "lines": 1085
@@ -3102,7 +3273,7 @@
       {
         "name": "DailyQueueCard",
         "file": "src/components/DailyQueueCard.tsx",
-        "lines": 157
+        "lines": 166
       },
       {
         "name": "ExamCountdownView",
@@ -3110,14 +3281,24 @@
         "lines": 418
       },
       {
+        "name": "ExpressionForgeView",
+        "file": "src/components/ExpressionForgeView.tsx",
+        "lines": 694
+      },
+      {
         "name": "FluencySprintView",
         "file": "src/components/FluencySprintView.tsx",
-        "lines": 427
+        "lines": 429
       },
       {
         "name": "GeometryDiagram",
         "file": "src/components/GeometryDiagram.tsx",
-        "lines": 181
+        "lines": 192
+      },
+      {
+        "name": "GridHuntView",
+        "file": "src/components/GridHuntView.tsx",
+        "lines": 1195
       },
       {
         "name": "JeopardyBoardView",
@@ -3127,7 +3308,12 @@
       {
         "name": "KeystageApp",
         "file": "src/components/KeystageApp.tsx",
-        "lines": 1486
+        "lines": 1665
+      },
+      {
+        "name": "MatchUpView",
+        "file": "src/components/MatchUpView.tsx",
+        "lines": 614
       },
       {
         "name": "MathKeypad",
@@ -3137,7 +3323,7 @@
       {
         "name": "MathLiveInput",
         "file": "src/components/MathLiveInput.tsx",
-        "lines": 265
+        "lines": 256
       },
       {
         "name": "MiniQuizView",
@@ -3147,12 +3333,12 @@
       {
         "name": "MultiSubjectPractice",
         "file": "src/components/MultiSubjectPractice.tsx",
-        "lines": 840
+        "lines": 693
       },
       {
         "name": "OnboardingModal",
         "file": "src/components/OnboardingModal.tsx",
-        "lines": 191
+        "lines": 195
       },
       {
         "name": "ParentContentTools",
@@ -3162,7 +3348,7 @@
       {
         "name": "ParentHeatmap",
         "file": "src/components/ParentHeatmap.tsx",
-        "lines": 133
+        "lines": 140
       },
       {
         "name": "PinLabelEditor",
@@ -3197,12 +3383,22 @@
       {
         "name": "ScratchpadCanvas",
         "file": "src/components/ScratchpadCanvas.tsx",
-        "lines": 223
+        "lines": 236
       },
       {
         "name": "SkillTreeView",
         "file": "src/components/SkillTreeView.tsx",
-        "lines": 674
+        "lines": 678
+      },
+      {
+        "name": "StepScrambleView",
+        "file": "src/components/StepScrambleView.tsx",
+        "lines": 378
+      },
+      {
+        "name": "StepScrambleWidget",
+        "file": "src/components/StepScrambleWidget.tsx",
+        "lines": 366
       },
       {
         "name": "StudentProfileView",
@@ -3213,6 +3409,21 @@
         "name": "TestOutModal",
         "file": "src/components/TestOutModal.tsx",
         "lines": 377
+      },
+      {
+        "name": "ThemeProvider",
+        "file": "src/components/ThemeProvider.tsx",
+        "lines": 132
+      },
+      {
+        "name": "ThemeToggle",
+        "file": "src/components/ThemeToggle.tsx",
+        "lines": 62
+      },
+      {
+        "name": "WhichToolView",
+        "file": "src/components/WhichToolView.tsx",
+        "lines": 730
       }
     ],
     "libModules": [
@@ -3271,10 +3482,34 @@
         "lines": 171
       },
       {
+        "name": "balance-scale",
+        "group": "learning",
+        "file": "src/lib/learning/balance-scale.ts",
+        "lines": 754
+      },
+      {
+        "name": "be-the-examiner",
+        "group": "learning",
+        "file": "src/lib/learning/be-the-examiner.ts",
+        "lines": 612
+      },
+      {
         "name": "cloze",
         "group": "learning",
         "file": "src/lib/learning/cloze.ts",
         "lines": 76
+      },
+      {
+        "name": "connections-wall-bank",
+        "group": "learning",
+        "file": "src/lib/learning/connections-wall-bank.ts",
+        "lines": 1458
+      },
+      {
+        "name": "connections-wall",
+        "group": "learning",
+        "file": "src/lib/learning/connections-wall.ts",
+        "lines": 634
       },
       {
         "name": "escalation",
@@ -3289,22 +3524,58 @@
         "lines": 133
       },
       {
+        "name": "expression-forge",
+        "group": "learning",
+        "file": "src/lib/learning/expression-forge.ts",
+        "lines": 839
+      },
+      {
         "name": "fsrs",
         "group": "learning",
         "file": "src/lib/learning/fsrs.ts",
-        "lines": 532
+        "lines": 617
+      },
+      {
+        "name": "grid-hunt",
+        "group": "learning",
+        "file": "src/lib/learning/grid-hunt.ts",
+        "lines": 693
+      },
+      {
+        "name": "match-up",
+        "group": "learning",
+        "file": "src/lib/learning/match-up.ts",
+        "lines": 758
       },
       {
         "name": "milestones",
         "group": "learning",
         "file": "src/lib/learning/milestones.ts",
-        "lines": 193
+        "lines": 205
+      },
+      {
+        "name": "step-scramble",
+        "group": "learning",
+        "file": "src/lib/learning/step-scramble.ts",
+        "lines": 825
+      },
+      {
+        "name": "which-tool",
+        "group": "learning",
+        "file": "src/lib/learning/which-tool.ts",
+        "lines": 1065
       },
       {
         "name": "calc",
         "group": "math",
         "file": "src/lib/math/calc.ts",
         "lines": 197
+      },
+      {
+        "name": "chemical",
+        "group": "math",
+        "file": "src/lib/math/chemical.ts",
+        "lines": 120
       },
       {
         "name": "display",
@@ -3316,7 +3587,7 @@
         "name": "grader",
         "group": "math",
         "file": "src/lib/math/grader.ts",
-        "lines": 886
+        "lines": 878
       },
       {
         "name": "rich-text",
@@ -3370,7 +3641,7 @@
         "name": "repository",
         "group": "supabase",
         "file": "src/lib/supabase/repository.ts",
-        "lines": 340
+        "lines": 366
       },
       {
         "name": "server",
@@ -3379,10 +3650,16 @@
         "lines": 32
       },
       {
+        "name": "theme",
+        "group": "core",
+        "file": "src/lib/theme.ts",
+        "lines": 42
+      },
+      {
         "name": "types",
         "group": "core",
         "file": "src/lib/types.ts",
-        "lines": 190
+        "lines": 198
       }
     ],
     "supabase": {
@@ -3481,16 +3758,21 @@
     ]
   },
   "tests": {
-    "suiteCount": 16,
-    "totalCases": 131,
+    "suiteCount": 25,
+    "totalCases": 167,
     "liveTestRun": {
-      "ranAt": "2026-12-07T15:33:26.729Z",
-      "numTotalTests": 131,
-      "numPassedTests": 131,
+      "ranAt": "2026-12-09T20:39:50.709Z",
+      "numTotalTests": 167,
+      "numPassedTests": 167,
       "numFailedTests": 0,
-      "numTotalTestSuites": 33,
+      "numTotalTestSuites": 51,
       "success": true,
       "perFile": {
+        "src/lib/theme.test.ts": {
+          "passed": 5,
+          "failed": 0,
+          "total": 5
+        },
         "src/app/api/routes.test.ts": {
           "passed": 4,
           "failed": 0,
@@ -3526,25 +3808,65 @@
           "failed": 0,
           "total": 1
         },
+        "src/lib/learning/balance-scale.test.ts": {
+          "passed": 2,
+          "failed": 0,
+          "total": 2
+        },
+        "src/lib/learning/be-the-examiner.test.ts": {
+          "passed": 4,
+          "failed": 0,
+          "total": 4
+        },
         "src/lib/learning/cloze.test.ts": {
           "passed": 1,
           "failed": 0,
           "total": 1
+        },
+        "src/lib/learning/connections-wall.test.ts": {
+          "passed": 6,
+          "failed": 0,
+          "total": 6
         },
         "src/lib/learning/exam-planner.test.ts": {
           "passed": 1,
           "failed": 0,
           "total": 1
         },
-        "src/lib/learning/fsrs.test.ts": {
-          "passed": 10,
+        "src/lib/learning/expression-forge.test.ts": {
+          "passed": 3,
           "failed": 0,
-          "total": 10
+          "total": 3
+        },
+        "src/lib/learning/fsrs.test.ts": {
+          "passed": 13,
+          "failed": 0,
+          "total": 13
+        },
+        "src/lib/learning/grid-hunt.test.ts": {
+          "passed": 3,
+          "failed": 0,
+          "total": 3
+        },
+        "src/lib/learning/match-up.test.ts": {
+          "passed": 2,
+          "failed": 0,
+          "total": 2
         },
         "src/lib/learning/milestones.test.ts": {
           "passed": 3,
           "failed": 0,
           "total": 3
+        },
+        "src/lib/learning/step-scramble.test.ts": {
+          "passed": 4,
+          "failed": 0,
+          "total": 4
+        },
+        "src/lib/learning/which-tool.test.ts": {
+          "passed": 4,
+          "failed": 0,
+          "total": 4
         },
         "src/lib/math/calc.test.ts": {
           "passed": 3,
@@ -3624,10 +3946,31 @@
         "failed": 0
       },
       {
+        "name": "balance-scale.test.ts",
+        "file": "src/lib/learning/balance-scale.test.ts",
+        "cases": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "name": "be-the-examiner.test.ts",
+        "file": "src/lib/learning/be-the-examiner.test.ts",
+        "cases": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      {
         "name": "cloze.test.ts",
         "file": "src/lib/learning/cloze.test.ts",
         "cases": 1,
         "passed": 1,
+        "failed": 0
+      },
+      {
+        "name": "connections-wall.test.ts",
+        "file": "src/lib/learning/connections-wall.test.ts",
+        "cases": 6,
+        "passed": 6,
         "failed": 0
       },
       {
@@ -3638,10 +3981,31 @@
         "failed": 0
       },
       {
+        "name": "expression-forge.test.ts",
+        "file": "src/lib/learning/expression-forge.test.ts",
+        "cases": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      {
         "name": "fsrs.test.ts",
         "file": "src/lib/learning/fsrs.test.ts",
-        "cases": 10,
-        "passed": 10,
+        "cases": 13,
+        "passed": 13,
+        "failed": 0
+      },
+      {
+        "name": "grid-hunt.test.ts",
+        "file": "src/lib/learning/grid-hunt.test.ts",
+        "cases": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "name": "match-up.test.ts",
+        "file": "src/lib/learning/match-up.test.ts",
+        "cases": 2,
+        "passed": 2,
         "failed": 0
       },
       {
@@ -3649,6 +4013,20 @@
         "file": "src/lib/learning/milestones.test.ts",
         "cases": 3,
         "passed": 3,
+        "failed": 0
+      },
+      {
+        "name": "step-scramble.test.ts",
+        "file": "src/lib/learning/step-scramble.test.ts",
+        "cases": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "name": "which-tool.test.ts",
+        "file": "src/lib/learning/which-tool.test.ts",
+        "cases": 4,
+        "passed": 4,
         "failed": 0
       },
       {
@@ -3685,13 +4063,25 @@
         "cases": 2,
         "passed": 2,
         "failed": 0
+      },
+      {
+        "name": "theme.test.ts",
+        "file": "src/lib/theme.test.ts",
+        "cases": 5,
+        "passed": 5,
+        "failed": 0
       }
     ]
   },
   "git": {
     "branch": "main",
-    "headShort": "13c3b36",
+    "headShort": "638ea14",
     "commits": [
+      {
+        "hash": "638ea14",
+        "date": "2026-12-09",
+        "subject": "chore(deploy): live eu-west-2 Supabase + Vercel lhr1 deployment & Data API grants (0004)"
+      },
       {
         "hash": "13c3b36",
         "date": "2026-12-07",
@@ -3751,19 +4141,7 @@
     "dirtyFiles": [
       {
         "code": "M",
-        "file": "gitignore"
-      },
-      {
-        "code": "M",
-        "file": "README.md"
-      },
-      {
-        "code": "M",
-        "file": "docs/DEPLOYMENT.md"
-      },
-      {
-        "code": "M",
-        "file": "docs/project-map.history.json"
+        "file": "ocs/project-map.history.json"
       },
       {
         "code": "M",
@@ -3778,8 +4156,284 @@
         "file": "docs/project-map.snapshot.json"
       },
       {
+        "code": "M",
+        "file": "src/app/api/grade/route.ts"
+      },
+      {
+        "code": "M",
+        "file": "src/app/api/state/route.ts"
+      },
+      {
+        "code": "M",
+        "file": "src/app/globals.css"
+      },
+      {
+        "code": "M",
+        "file": "src/app/layout.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/app/login/page.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/ConstellationMap.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/DailyQueueCard.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/ExamCountdownView.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/FluencySprintView.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/GeometryDiagram.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/JeopardyBoardView.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/KeystageApp.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/MathKeypad.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/MathLiveInput.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/MiniQuizView.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/MultiSubjectPractice.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/OnboardingModal.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/ParentContentTools.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/ParentHeatmap.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/PinLabelEditor.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/PracticeArena.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/RecapFlashcardsModal.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/ReferenceMaterialsManager.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/RichMathText.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/ScientificCalculator.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/ScratchpadCanvas.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/SkillTreeView.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/StudentProfileView.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/components/TestOutModal.tsx"
+      },
+      {
+        "code": "M",
+        "file": "src/lib/learning/fsrs.test.ts"
+      },
+      {
+        "code": "M",
+        "file": "src/lib/learning/fsrs.ts"
+      },
+      {
+        "code": "M",
+        "file": "src/lib/learning/milestones.test.ts"
+      },
+      {
+        "code": "M",
+        "file": "src/lib/learning/milestones.ts"
+      },
+      {
+        "code": "M",
+        "file": "src/lib/math/grader.ts"
+      },
+      {
+        "code": "M",
+        "file": "src/lib/supabase/repository.ts"
+      },
+      {
+        "code": "M",
+        "file": "src/lib/types.ts"
+      },
+      {
         "code": "??",
-        "file": "supabase/migrations/0004_data_api_grants.sql"
+        "file": "src/components/BalanceScaleView.tsx"
+      },
+      {
+        "code": "??",
+        "file": "src/components/BeTheExaminerView.tsx"
+      },
+      {
+        "code": "??",
+        "file": "src/components/ConnectionsWallView.tsx"
+      },
+      {
+        "code": "??",
+        "file": "src/components/ExpressionForgeView.tsx"
+      },
+      {
+        "code": "??",
+        "file": "src/components/GridHuntView.tsx"
+      },
+      {
+        "code": "??",
+        "file": "src/components/MatchUpView.tsx"
+      },
+      {
+        "code": "??",
+        "file": "src/components/StepScrambleView.tsx"
+      },
+      {
+        "code": "??",
+        "file": "src/components/StepScrambleWidget.tsx"
+      },
+      {
+        "code": "??",
+        "file": "src/components/ThemeProvider.tsx"
+      },
+      {
+        "code": "??",
+        "file": "src/components/ThemeToggle.tsx"
+      },
+      {
+        "code": "??",
+        "file": "src/components/WhichToolView.tsx"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/balance-scale.test.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/balance-scale.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/be-the-examiner.test.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/be-the-examiner.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/connections-wall-bank.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/connections-wall.test.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/connections-wall.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/expression-forge.test.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/expression-forge.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/grid-hunt.test.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/grid-hunt.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/match-up.test.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/match-up.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/step-scramble.test.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/step-scramble.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/which-tool.test.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/learning/which-tool.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/math/chemical.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/theme.test.ts"
+      },
+      {
+        "code": "??",
+        "file": "src/lib/theme.ts"
+      },
+      {
+        "code": "??",
+        "file": "supabase/migrations/0005_connections_wall_activity_type.sql"
+      },
+      {
+        "code": "??",
+        "file": "supabase/migrations/0006_new_game_activity_types.sql"
+      },
+      {
+        "code": "??",
+        "file": "supabase/migrations/0007_tactile_puzzle_game_activity_types.sql"
       }
     ]
   },
@@ -3949,6 +4603,18 @@
       "generators": 55,
       "liveTopics": 77,
       "tests": 131
+    },
+    {
+      "date": "2026-12-09",
+      "timestamp": "2026-12-09T20:39:51.012Z",
+      "commit": "638ea14",
+      "overallProgress": 93,
+      "pilotV1": 100,
+      "phase2": 100,
+      "launchFuture": 57,
+      "generators": 55,
+      "liveTopics": 77,
+      "tests": 167
     }
   ]
 }

@@ -233,13 +233,13 @@ export function PinLabelEditor({ topics }: Props) {
   return (
     <div className="space-y-4 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-slate-600">
+        <p className="text-slate-600 dark:text-slate-400">
           Upload any blank Science or Geography diagram (SVG/PNG/JPG), click to place coordinate pins, and publish it directly into the student&apos;s Interactive Lab.
         </p>
         <button
           type="button"
           onClick={loadSampleLeafDiagram}
-          className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800 hover:bg-emerald-100"
+          className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-500/20 dark:text-emerald-300 dark:hover:bg-emerald-500/30"
         >
           <Sparkles className="h-3.5 w-3.5" />
           Load Sample Leaf Diagram
@@ -248,20 +248,20 @@ export function PinLabelEditor({ topics }: Props) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Left: Metadata & Interactive Coordinate Canvas */}
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/60">
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="space-y-1">
-              <span className="font-semibold text-slate-700">Diagram Title</span>
+              <span className="font-semibold text-slate-700 dark:text-slate-300">Diagram Title</span>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Heart Chambers or Coastal Stack"
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-indigo-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
               />
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-slate-700">Subject</span>
+              <span className="font-semibold text-slate-700 dark:text-slate-300">Subject</span>
               <select
                 value={subjectSlug}
                 onChange={(e) => {
@@ -270,7 +270,7 @@ export function PinLabelEditor({ topics }: Props) {
                   );
                   setTopicSlug("all");
                 }}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-indigo-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-indigo-400"
               >
                 <option value="ks3-science">Science</option>
                 <option value="ks3-geography">Geography</option>
@@ -280,11 +280,11 @@ export function PinLabelEditor({ topics }: Props) {
 
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="space-y-1">
-              <span className="font-semibold text-slate-700">Attach to Topic</span>
+              <span className="font-semibold text-slate-700 dark:text-slate-300">Attach to Topic</span>
               <select
                 value={topicSlug}
                 onChange={(e) => setTopicSlug(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-indigo-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-indigo-400"
               >
                 <option value="all">All topics in subject</option>
                 {subjectTopics.map((t) => (
@@ -305,7 +305,7 @@ export function PinLabelEditor({ topics }: Props) {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 font-semibold text-indigo-700 hover:bg-indigo-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-500/30 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
               >
                 <ImagePlus className="h-3.5 w-3.5" />
                 Upload SVG / Image
@@ -315,17 +315,17 @@ export function PinLabelEditor({ topics }: Props) {
 
           {/* Clickable Coordinate Placement Canvas */}
           <div className="space-y-1.5">
-            <p className="text-[11px] font-medium text-slate-500">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               {imageDataUrl
                 ? "Click anywhere on the diagram below to drop a numbered coordinate pin:"
                 : "Upload a diagram or click \"Load Sample Leaf Diagram\" to begin placing pins."}
             </p>
             <div
               onClick={handleCanvasClick}
-              className={`relative overflow-hidden rounded-xl border-2 border-dashed bg-white ${
+              className={`relative overflow-hidden rounded-xl border-2 border-dashed bg-white dark:bg-slate-950 ${
                 imageDataUrl
-                  ? "cursor-crosshair border-emerald-300"
-                  : "flex min-h-[180px] items-center justify-center border-slate-200"
+                  ? "cursor-crosshair border-emerald-300 dark:border-emerald-500/50"
+                  : "flex min-h-[180px] items-center justify-center border-slate-200 dark:border-slate-700"
               }`}
             >
               {imageDataUrl ? (
@@ -364,7 +364,7 @@ export function PinLabelEditor({ topics }: Props) {
                   })}
                 </>
               ) : (
-                <div className="p-6 text-center text-slate-400">
+                <div className="p-6 text-center text-slate-400 dark:text-slate-500">
                   <MapPin className="mx-auto mb-1.5 h-6 w-6" />
                   <p>No diagram uploaded yet</p>
                 </div>
@@ -374,10 +374,10 @@ export function PinLabelEditor({ topics }: Props) {
         </div>
 
         {/* Right: Pin Coordinates & Labels Table */}
-        <div className="flex flex-col justify-between space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+        <div className="flex flex-col justify-between space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/60">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-800">
+              <span className="font-bold text-slate-800 dark:text-slate-100">
                 Placed Coordinate Pins ({pins.length})
               </span>
               {pins.length > 0 && (
@@ -387,7 +387,7 @@ export function PinLabelEditor({ topics }: Props) {
                     setPins([]);
                     setSelectedPinId(null);
                   }}
-                  className="text-[11px] font-semibold text-rose-600 hover:underline"
+                  className="text-[11px] font-semibold text-rose-600 hover:underline dark:text-rose-400"
                 >
                   Clear All Pins
                 </button>
@@ -395,7 +395,7 @@ export function PinLabelEditor({ topics }: Props) {
             </div>
 
             {pins.length === 0 ? (
-              <p className="rounded-lg border border-slate-200 bg-white p-4 text-center text-slate-500">
+              <p className="rounded-lg border border-slate-200 bg-white p-4 text-center text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
                 Click on your uploaded diagram to add pins (minimum 2).
               </p>
             ) : (
@@ -404,18 +404,18 @@ export function PinLabelEditor({ topics }: Props) {
                   <div
                     key={pin.id}
                     onClick={() => setSelectedPinId(pin.id)}
-                    className={`space-y-1.5 rounded-lg border bg-white p-2.5 transition ${
+                    className={`space-y-1.5 rounded-lg border bg-white p-2.5 transition dark:bg-slate-900 ${
                       selectedPinId === pin.id
-                        ? "border-indigo-400 ring-1 ring-indigo-200"
-                        : "border-slate-200"
+                        ? "border-indigo-400 ring-1 ring-indigo-200 dark:border-indigo-400 dark:ring-indigo-500/30"
+                        : "border-slate-200 dark:border-slate-700"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-bold text-slate-900">
+                      <span className="inline-flex items-center gap-1.5 font-bold text-slate-900 dark:text-slate-100">
                         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-[10px] text-white">
                           {idx + 1}
                         </span>
-                        <span className="font-mono text-[10px] text-slate-500">
+                        <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
                           ({pin.xPct}%, {pin.yPct}%)
                         </span>
                       </span>
@@ -425,7 +425,7 @@ export function PinLabelEditor({ topics }: Props) {
                           ev.stopPropagation();
                           removePin(pin.id);
                         }}
-                        className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
                         aria-label="Remove pin"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -437,14 +437,14 @@ export function PinLabelEditor({ topics }: Props) {
                         value={pin.label}
                         onChange={(e) => updatePin(pin.id, { label: e.target.value })}
                         placeholder="Label (e.g. Chloroplast)"
-                        className="rounded border border-slate-200 px-2 py-1 text-xs font-semibold outline-none focus:border-indigo-500"
+                        className="rounded border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
                       />
                       <input
                         type="text"
                         value={pin.role}
                         onChange={(e) => updatePin(pin.id, { role: e.target.value })}
                         placeholder="Optional role / hint"
-                        className="rounded border border-slate-200 px-2 py-1 text-xs outline-none focus:border-indigo-500"
+                        className="rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
                       />
                     </div>
                   </div>
@@ -453,7 +453,7 @@ export function PinLabelEditor({ topics }: Props) {
             )}
           </div>
 
-          <div className="space-y-2 border-t border-slate-200 pt-3">
+          <div className="space-y-2 border-t border-slate-200 pt-3 dark:border-slate-700">
             <button
               type="button"
               onClick={handleSaveDiagram}
@@ -462,7 +462,7 @@ export function PinLabelEditor({ topics }: Props) {
               Save Custom Pin &amp; Label Diagram
             </button>
             {statusMsg && (
-              <p className="inline-flex items-center gap-1.5 font-medium text-emerald-800">
+              <p className="inline-flex items-center gap-1.5 font-medium text-emerald-800 dark:text-emerald-300">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                 <span>{statusMsg}</span>
               </p>
@@ -473,19 +473,19 @@ export function PinLabelEditor({ topics }: Props) {
 
       {/* Saved Custom Diagrams Library */}
       {savedDiagrams.length > 0 && (
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-          <h4 className="font-bold text-slate-900">
+        <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/60">
+          <h4 className="font-bold text-slate-900 dark:text-slate-100">
             Saved Household Diagrams ({savedDiagrams.length})
           </h4>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {savedDiagrams.map((d) => (
               <div
                 key={d.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2.5"
+                className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-900"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-bold text-slate-900">{d.title}</p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="truncate font-bold text-slate-900 dark:text-slate-100">{d.title}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     {d.subject_slug === "ks3-science" ? "Science" : "Geography"} •{" "}
                     {d.pins.length} pins
                   </p>
@@ -493,7 +493,7 @@ export function PinLabelEditor({ topics }: Props) {
                 <button
                   type="button"
                   onClick={() => handleDeleteDiagram(d.id)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
                   aria-label="Delete custom diagram"
                 >
                   <Trash2 className="h-3.5 w-3.5" />

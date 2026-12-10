@@ -107,6 +107,10 @@ export function evaluateMilestones(params: {
     (a) => a.activity_type === "flashcard"
   ).length;
 
+  const wallClearedRows = attempts.filter(
+    (a) => a.activity_type === "connections_wall" && a.correct
+  ).length;
+
   const cal = computeCalibrationInsight(attempts);
   const calibratedUnlocked =
     cal.highConfTotal >= 3 &&
@@ -179,6 +183,14 @@ export function evaluateMilestones(params: {
       rewardLabel: "Memory Architect badge",
       unlocked: flashcardCount >= 3,
       progressText: `${Math.min(3, flashcardCount)} / 3 cards`,
+    },
+    {
+      slug: "wall-cracker",
+      title: "Wall Cracker",
+      description: "Clear 4 Connections Wall rows (1 full 4×4 wall) across any subjects.",
+      rewardLabel: "Only Connect Pin",
+      unlocked: wallClearedRows >= 4,
+      progressText: `${Math.min(4, wallClearedRows)} / 4 rows`,
     },
     {
       slug: "star-builder",
